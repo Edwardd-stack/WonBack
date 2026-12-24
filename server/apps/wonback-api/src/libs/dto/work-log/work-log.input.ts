@@ -1,9 +1,9 @@
 import { Field, InputType, Int, OmitType, PartialType } from '@nestjs/graphql';
-import type { DateString } from '@wonback/wage-engine';
+import type { DateString, MonthString } from '@wonback/wage-engine';
 import { Type } from 'class-transformer';
 import { IsEnum, IsInt, IsMongoId, IsOptional, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import { WorkDayType, WorkStatus } from '../../enums/work-log.enum.js';
-import { IfSent, IsCalendarDate, IsInstant } from '../../validators.js';
+import { IfSent, IsCalendarDate, IsInstant, IsMonth } from '../../validators.js';
 import { PageInquiry } from '../common/pagination.js';
 
 @InputType()
@@ -82,4 +82,15 @@ export class WorkLogsInquiry extends PageInquiry {
 	@Type(() => WorkLogSearch)
 	@Field(() => WorkLogSearch)
 	search: WorkLogSearch;
+}
+
+@InputType()
+export class WorkLogSummaryInput {
+	@IsMongoId()
+	@Field(() => String)
+	workplaceId: string;
+
+	@IsMonth()
+	@Field(() => String, { description: 'Korean calendar month, YYYY-MM' })
+	month: MonthString;
 }

@@ -2,8 +2,13 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import type { Types } from 'mongoose';
-import { WorkLog, WorkLogs } from '../../libs/dto/work-log/work-log.js';
-import { WorkLogInput, WorkLogsInquiry, WorkLogUpdate } from '../../libs/dto/work-log/work-log.input.js';
+import { WorkLog, WorkLogs, WorkLogSummary } from '../../libs/dto/work-log/work-log.js';
+import {
+	WorkLogInput,
+	WorkLogsInquiry,
+	WorkLogSummaryInput,
+	WorkLogUpdate,
+} from '../../libs/dto/work-log/work-log.input.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -72,5 +77,15 @@ export class WorkLogResolver {
 		@AuthMember('_id') memberId: Types.ObjectId,
 	): Promise<WorkLogs> {
 		return await this.workLogService.getWorkLogs(memberId, input);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Query(() => WorkLogSummary)
+	public async getWorkLogSummary(
+		@Args('input') input: WorkLogSummaryInput,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<WorkLogSummary> {
+		return await this.workLogService.getWorkLogSummary(memberId, input);
 	}
 }

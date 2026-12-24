@@ -1,5 +1,5 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
-import type { DateString } from '@wonback/wage-engine';
+import type { DateString, MonthString, MonthSummary } from '@wonback/wage-engine';
 import type { Types } from 'mongoose';
 import { WorkDayType, WorkSource, WorkStatus } from '../../enums/work-log.enum.js';
 import { TotalCounter } from '../common/pagination.js';
@@ -70,4 +70,47 @@ export class WorkLogs {
 
 	@Field(() => [TotalCounter])
 	metaCounter: TotalCounter[];
+}
+
+@ObjectType({
+	description: 'Split by the same rules as the wage calculation. A shift belongs to the month it starts in',
+})
+export class WorkLogSummary implements MonthSummary {
+	@Field(() => String)
+	month: MonthString;
+
+	@Field(() => Int, { description: 'regular + overtime + holiday' })
+	workedMinutes: number;
+
+	@Field(() => Int)
+	regularMinutes: number;
+
+	@Field(() => Int, { description: 'Over 8 hours a day, over 40 a week, or over the agreed part-time hours' })
+	overtimeMinutes: number;
+
+	@Field(() => Int, { description: 'Work on a legal holiday' })
+	holidayMinutes: number;
+
+	@Field(() => Int, { description: '22:00-06:00, already part of the minutes above' })
+	nightMinutes: number;
+
+	@Field(() => Int)
+	workedDays: number;
+
+	@Field(() => Int)
+	absentDays: number;
+
+	@Field(() => Int)
+	paidLeaveDays: number;
+
+	@Field(() => Int)
+	employerClosedDays: number;
+
+	@Field(() => Int, { description: 'Shifts without an end, not counted in the hours' })
+	openShifts: number;
+
+	@Field(() => Boolean, {
+		description: 'The split depends on the number of employees, which is unknown. Shown as for a workplace under 5',
+	})
+	needsWorkplaceSize: boolean;
 }

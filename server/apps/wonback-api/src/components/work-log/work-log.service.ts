@@ -1,13 +1,19 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { isWithin, toKstDate } from '@wonback/wage-engine';
+import { getMonthLogRange, isWithin, summarizeMonth, toKstDate } from '@wonback/wage-engine';
 import { Model, type Types } from 'mongoose';
-import { WorkLog, WorkLogs, type WorkLogValues } from '../../libs/dto/work-log/work-log.js';
-import { WorkLogInput, WorkLogsInquiry, WorkLogUpdate } from '../../libs/dto/work-log/work-log.input.js';
+import { WorkLog, WorkLogs, WorkLogSummary, type WorkLogValues } from '../../libs/dto/work-log/work-log.js';
+import {
+	WorkLogInput,
+	WorkLogsInquiry,
+	WorkLogSummaryInput,
+	WorkLogUpdate,
+} from '../../libs/dto/work-log/work-log.input.js';
 import type { Workplace } from '../../libs/dto/workplace/workplace.js';
 import { Message } from '../../libs/enums/common.enum.js';
 import { WorkSource, WorkStatus } from '../../libs/enums/work-log.enum.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
+import { toContract, toEngineLog } from '../../libs/wage-input.js';
 import { OPEN_SHIFT } from '../../schemas/WorkLog.model.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
 import { getBreakMinutes, getDayType, getShiftMinutes, isValidShift } from './shift.js';
@@ -146,6 +152,23 @@ export class WorkLogService {
 			this.workLogModel.countDocuments(match).exec(),
 		]);
 		return { list, metaCounter: [{ total }] };
+	}
+
+	public async getWorkLogSummary(memberId: Types.ObjectId, input: WorkLogSummaryInput): Promise<WorkLogSummary> {
+		const workplace = await this.workplaceService.findMine(memberId, input.workplaceId);
+		const { from, to } = getMonthLogRange(input.month);
+		const workLogs = await this.workLogModel
+			.find({ workplaceId: workplace._id, workDate: { $gte: from, $lte: to }, deletedAt: null })
+			.select('-workHistory')
+			.lean<WorkLog[]>()
+			.exec();
+		try {
+			return summarizeMonth(toContract(workplace.toObject()), workLogs.map(toEngineLog), input.month);
+		} catch (err) {
+			// Records that contradict each other. The engine names the day, so the worker can correct it.
+			if (err instanceof RangeError) throw new ConflictException(err.message);
+			throw err;
+		}
 	}
 
 	/** Someone else's record gives the same answer as an unknown id. */

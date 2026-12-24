@@ -13,6 +13,9 @@ export const IsInstant = () =>
 		IsISO8601({ strict: true }),
 	);
 
+/** A calendar month in Korea, `YYYY-MM`. */
+export const IsMonth = () => Matches(/^20\d{2}-(0[1-9]|1[0-2])$/, { message: '$property must be YYYY-MM' });
+
 /** A real calendar day in Korea, `YYYY-MM-DD`. */
 export const IsCalendarDate = () =>
 	applyDecorators(
