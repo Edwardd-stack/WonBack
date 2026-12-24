@@ -148,6 +148,14 @@ export const UPDATE_CASE = graphql(`
 	}
 `);
 
+export const REMOVE_CASE = graphql(`
+	mutation RemoveCase($caseId: String!) {
+		removeCase(caseId: $caseId) {
+			_id
+		}
+	}
+`);
+
 export const CLOSE_CASE = graphql(`
 	mutation CloseCase($caseId: String!) {
 		closeCase(caseId: $caseId) {

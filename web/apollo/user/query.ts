@@ -238,6 +238,7 @@ export const GET_CASE_EVENTS = graphql(`
 		getCaseEvents(input: $input) {
 			list {
 				_id
+				actorId
 				eventType
 				fromStatus
 				toStatus
