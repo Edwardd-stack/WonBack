@@ -1,6 +1,7 @@
 import { addDays, toKstDate } from '@wonback/wage-engine';
+import { CaseService } from './../src/components/case/case.service.js';
 import { MemberType } from './../src/libs/enums/member.enum.js';
-import { CASE_INPUT, codeOf, startApi, WORKPLACE_INPUT } from './api.js';
+import { CASE_INPUT, codeOf, meetingPoint, startApi, WORKPLACE_INPUT } from './api.js';
 
 const CASE = `_id workplaceId caseStatus caseTypes caseRegion caseIndustry caseLanguage casePeriodStart casePeriodEnd
 	caseReportedAmount caseSettledAmount caseDesc filedAt resolvedAt`;
@@ -151,6 +152,21 @@ describe('cases (e2e)', () => {
 			const saved = await get(id);
 			expect(saved?.caseStatus).toBe(removed ? undefined : filed ? 'FILED' : 'DRAFT');
 		}
+	});
+
+	it('refuses the second of two changes that have read the same draft', async () => {
+		const id = await newId();
+		const service = api.app.get(CaseService);
+		const read = service.findMine.bind(service);
+		const meet = meetingPoint(2);
+		const spy = vi.spyOn(service, 'findMine').mockImplementation(async (...args) => {
+			const found = await read(...args);
+			await meet();
+			return found;
+		});
+		const results = await Promise.all([file(id), remove(id)]);
+		spy.mockRestore();
+		expect(results.map(codeOf).filter((code) => code === 'CONFLICT')).toHaveLength(1);
 	});
 
 	it('hides a removed draft', async () => {

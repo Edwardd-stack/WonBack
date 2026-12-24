@@ -94,4 +94,15 @@ export const startApi = async () => {
 	return { app, gql, members, signup, trySignup, uploadFile };
 };
 
+/** Holds the first `count` callers until all of them have arrived, so that requests really meet. */
+export const meetingPoint = (count: number) => {
+	let arrived = 0;
+	let open: () => void;
+	const opened = new Promise<void>((resolve) => (open = resolve));
+	return async (): Promise<void> => {
+		if (++arrived >= count) open();
+		await opened;
+	};
+};
+
 export const codeOf = (result: GqlResult) => result.errors?.[0]?.extensions.code;

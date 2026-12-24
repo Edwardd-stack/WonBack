@@ -2,7 +2,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { WageCalculation } from './../src/libs/dto/wage-calculation/wage-calculation.js';
 import { MemberType } from './../src/libs/enums/member.enum.js';
-import { codeOf, startApi, WORKPLACE_INPUT } from './api.js';
+import { codeOf, meetingPoint, startApi, WORKPLACE_INPUT } from './api.js';
 
 const SETTLEMENT = `dueAmount paidAmount difference estimatedInterest dueAt interestFrom expireAt isExpired`;
 const CALCULATION = `_id caseId calcVersion wageRuleIds calcEngineVersion calcAsOf inputHash createdAt
@@ -219,6 +219,23 @@ describe('wage calculations (e2e)', () => {
 			saved.map((_: unknown, i: number) => saved.length - i),
 		);
 		expect((await getCase(caseId)).caseCalcVersion).toBe(saved.length);
+	});
+
+	it('saves one version when two calculations take the same number', async () => {
+		const caseId = await newCase(await newWorkplace());
+		const model = api.app.get<Model<WageCalculation>>(getModelToken('WageCalculation'));
+		const create = model.create.bind(model) as (doc: object) => Promise<unknown>;
+		const meet = meetingPoint(2);
+		const spy = vi.spyOn(model, 'create').mockImplementation((async (doc: object) => {
+			await meet();
+			return await create(doc);
+		}) as never);
+		const [first, second] = await Promise.all([calculated(caseId), calculated(caseId)]);
+		expect(spy).toHaveBeenCalledTimes(2);
+		spy.mockRestore();
+		expect(first).toEqual(second);
+		expect(await versions(caseId)).toEqual([first]);
+		expect(await calculatedEvents(caseId)).toHaveLength(1);
 	});
 
 	it('gives both results when the workplace size is unknown', async () => {
