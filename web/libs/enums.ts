@@ -1,7 +1,23 @@
-import type { CaseStatus, CaseType, EvidenceType, ExemptType, Industry, Region, Weekday } from '@/gql/graphql';
+import type {
+	AgentStatus,
+	AgentType,
+	CaseStatus,
+	CaseType,
+	ConsultationStatus,
+	EvidenceType,
+	ExemptType,
+	Industry,
+	Language,
+	Region,
+	Weekday,
+} from '@/gql/graphql';
 
 /** The order in which the choices are shown. The API gives its enums as types only. */
 export const enumValues = {
+	language: ['KO', 'EN', 'UZ', 'RU', 'VI'],
+	agentType: ['LABOR_ATTORNEY', 'LAWYER', 'SUPPORT_CENTER'],
+	agentStatus: ['PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED'],
+	consultationStatus: ['REQUESTED', 'ACCEPTED', 'REJECTED', 'CANCELED', 'FINISHED'],
 	weekday: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
 	region: [
 		'SEOUL',
@@ -38,6 +54,10 @@ export const enumValues = {
 		'SHUTDOWN_ALLOWANCE',
 	],
 } as const satisfies {
+	language: Language[];
+	agentType: AgentType[];
+	agentStatus: AgentStatus[];
+	consultationStatus: ConsultationStatus[];
 	weekday: Weekday[];
 	region: Region[];
 	industry: Industry[];

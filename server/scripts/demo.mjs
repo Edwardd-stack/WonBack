@@ -4,7 +4,7 @@
  *   npm run demo            (server)
  *   npm run dev             (web)
  *
- * Accounts: demo_worker and demo_admin, password `wonback-demo`. Everything is gone after Ctrl+C.
+ * Accounts: demo_worker, demo_agent and demo_admin, password `wonback-demo`. Everything is gone after Ctrl+C.
  * The data is sent through the public API, so it follows the same rules as the data of a real member.
  */
 import { spawn } from 'node:child_process';
@@ -67,12 +67,22 @@ for (let i = 0; ; i++) {
 	}
 }
 
-const signup = (memberNick, memberPhone, memberLanguage) =>
+const signup = (memberNick, memberPhone, memberLanguage, memberType = 'USER') =>
 	gql('mutation ($input: MemberInput!) { signup(input: $input) { _id accessToken } }', {
-		input: { memberNick, memberPhone, memberLanguage, memberPassword: PASSWORD, memberAdultConfirmed: true },
+		input: {
+			memberNick,
+			memberPhone,
+			memberType,
+			memberLanguage,
+			memberPassword: PASSWORD,
+			memberAdultConfirmed: true,
+		},
 	});
 
 const worker = await signup('demo_worker', '010-0000-0001', 'KO');
+const agent = await signup('demo_agent', '010-0000-0003', 'KO', 'AGENT');
+const newAgent = await signup('demo_agent2', '010-0000-0004', 'KO', 'AGENT');
+const neighbour = await signup('demo_worker2', '010-0000-0005', 'UZ');
 const admin = await signup('demo_admin', '010-0000-0002', 'KO');
 // An administrator cannot be made through the API.
 const db = await mongoose.createConnection(uri).asPromise();
@@ -140,6 +150,77 @@ const checked = await asWorker('mutation ($input: CaseInput!) { createCase(input
 });
 await asWorker('mutation ($id: String!) { calculateWage(caseId: $id) { _id } }', { id: checked._id });
 
+// Two specialists: one can be found, the other one waits for the administrator.
+const profileOf = async (member, input) =>
+	await gql(
+		'mutation ($input: AgentProfileInput!) { createAgentProfile(input: $input) { _id agentVersion } }',
+		{ input },
+		member.accessToken,
+	);
+const specialist = await profileOf(agent, {
+	agentType: 'LABOR_ATTORNEY',
+	agentName: '김샘플 노무사',
+	agentOrganization: '샘플 노무법인',
+	agentLicenseNo: 'SAMPLE-0001',
+	agentLanguages: ['KO', 'EN', 'UZ'],
+	agentRegions: ['GYEONGGI', 'SEOUL'],
+	agentCaseTypes: ['OVERTIME', 'NIGHT', 'WEEKLY_HOLIDAY'],
+	agentIntro: '둘러보기용으로 만든 가상의 전문가예요.',
+});
+await profileOf(newAgent, {
+	agentType: 'SUPPORT_CENTER',
+	agentName: '샘플 지원센터',
+	agentOrganization: '샘플 지원센터',
+	agentLicenseNo: 'SAMPLE-0002',
+	agentLanguages: ['KO', 'VI'],
+	agentRegions: ['DAEJEON'],
+	agentCaseTypes: ['BASE_WAGE', 'SEVERANCE'],
+	agentIntro: '둘러보기용으로 만든 가상의 기관이에요.',
+});
+await gql(
+	'mutation ($input: AgentVerifyInput!) { verifyAgentProfileByAdmin(input: $input) { _id } }',
+	{ input: { ...specialist, agentStatus: 'VERIFIED' } },
+	admin.accessToken,
+);
+
+// An open request of another worker. The specialist sees only the summary.
+const otherPlace = await gql(
+	'mutation ($input: WorkplaceInput!) { createWorkplace(input: $input) { _id } }',
+	{
+		input: {
+			workplaceName: '샘플 물류센터',
+			workplaceRegion: 'SEOUL',
+			workplaceIndustry: 'LOGISTICS',
+			workplaceSize: 'UNDER_5',
+			workplaceExemptType: 'NONE',
+			wageType: 'HOURLY',
+			wageAmount: 11_500,
+			weeklyHours: 40,
+			workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
+			payDay: 10,
+			breakMinutes: 60,
+			hasContract: true,
+			startedAt: day(-2, 1),
+		},
+	},
+	neighbour.accessToken,
+);
+const openCase = await gql(
+	'mutation ($input: CaseInput!) { createCase(input: $input) { _id } }',
+	{
+		input: {
+			workplaceId: otherPlace._id,
+			caseTypes: ['WEEKLY_HOLIDAY'],
+			caseLanguage: 'UZ',
+			casePeriodStart: day(-1, 1),
+			casePeriodEnd: day(0, 0),
+			caseReportedAmount: 0,
+		},
+	},
+	neighbour.accessToken,
+);
+await gql('mutation ($id: String!) { submitCase(caseId: $id) { _id } }', { id: openCase._id }, neighbour.accessToken);
+
 const NOTICES = [
 	['NOTICE', 'KO', '샘플 데이터 안내', '이 화면의 사업장, 근무 기록, 금액은 모두 만들어 낸 예시입니다.'],
 	[
@@ -181,4 +262,4 @@ for (const [noticeCategory, noticeLanguage, noticeTitle, noticeContent] of NOTIC
 	);
 }
 
-console.log(`Demo API: ${API}/graphql\nAccounts: demo_worker, demo_admin (password ${PASSWORD})`);
+console.log(`Demo API: ${API}/graphql\nAccounts: demo_worker, demo_agent, demo_admin (password ${PASSWORD})`);

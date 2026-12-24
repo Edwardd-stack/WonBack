@@ -38,5 +38,21 @@ export const GET_ALL_CASES = graphql(`
 		caseLanguage
 		caseAmountRange
 		casePeriodMonths
+		meLiked
+	}
+`);
+
+export const GET_ALL_AGENTS = graphql(`
+	query GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {
+		getAllAgentProfilesByAdmin(input: $input) {
+			list {
+				...AgentFields
+				agentLicenseNo
+				agentStatusReason
+			}
+			metaCounter {
+				total
+			}
+		}
 	}
 `);

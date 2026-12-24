@@ -48,3 +48,20 @@ export const UPDATE_WAGE_RULE = graphql(`
 		}
 	}
 `);
+
+export const VERIFY_AGENT = graphql(`
+	mutation VerifyAgentProfileByAdmin($input: AgentVerifyInput!) {
+		verifyAgentProfileByAdmin(input: $input) {
+			_id
+			agentStatus
+		}
+	}
+`);
+
+export const CLOSE_CASE_BY_ADMIN = graphql(`
+	mutation CloseCaseByAdmin($caseId: String!) {
+		closeCaseByAdmin(caseId: $caseId) {
+			...CaseSummaryFields
+		}
+	}
+`);

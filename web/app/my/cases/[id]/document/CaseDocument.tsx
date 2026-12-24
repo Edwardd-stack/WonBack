@@ -47,6 +47,8 @@ const Editor = ({
 	const [petitionLanguage, setLanguage] = useState<Language>(draft?.petitionLanguage ?? locale);
 	const [petitionStory, setStory] = useState(draft?.petitionStory ?? '');
 	const [korean, setKorean] = useState(draft?.petitionContentKo ?? '');
+	/** Of the text in the fields. */
+	const [version, setVersion] = useState(draft?.petitionVersion ?? 0);
 	/** The text and the calculation that the last preview showed. */
 	const [previewed, setPreviewed] = useState<string | null>(null);
 	const [isAsking, setAsking] = useState(false);
@@ -67,10 +69,13 @@ const Editor = ({
 	const save = async (): Promise<string | undefined> => {
 		const fields = { petitionLanguage, petitionStory, petitionContentKo: isKorean ? null : korean.trim() || null };
 		if (draft) {
-			const { data } = await update({ variables: { input: { _id: draft._id, ...fields } } });
+			// A correction that a specialist made since this page was opened is not overwritten.
+			const { data } = await update({ variables: { input: { _id: draft._id, petitionVersion: version, ...fields } } });
+			if (data) setVersion(data.updatePetition.petitionVersion);
 			return data?.updatePetition._id;
 		}
 		const { data } = await create({ variables: { input: { caseId, ...fields } } });
+		if (data) setVersion(data.createPetition.petitionVersion);
 		return data?.createPetition._id;
 	};
 	const run = (action: () => Promise<unknown>) => {
@@ -89,13 +94,14 @@ const Editor = ({
 		if (!petitionId) return;
 		const { data } = await translate({ variables: { petitionId } });
 		setKorean(data?.translatePetition.petitionContentKo ?? '');
+		if (data) setVersion(data.translatePetition.petitionVersion);
 	};
 	/** Only as long as both texts are the ones it was made from. */
 	const backTranslation =
 		draft?.petitionStory === petitionStory && draft.petitionContentKo === korean ? draft.petitionBackTranslation : null;
 	const finish = async () => {
 		if (!draft) return;
-		await confirm({ variables: { input: { _id: draft._id, calcVersion } } });
+		await confirm({ variables: { input: { _id: draft._id, calcVersion, petitionVersion: version } } });
 	};
 
 	return (

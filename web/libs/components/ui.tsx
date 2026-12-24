@@ -100,6 +100,7 @@ export const Tag = ({ icon, children }: { icon?: IconName; children: ReactNode }
 		component="span"
 		sx={{
 			alignSelf: 'flex-start',
+			justifySelf: 'start',
 			display: 'inline-flex',
 			alignItems: 'center',
 			gap: 0.75,

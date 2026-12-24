@@ -49,7 +49,10 @@
 		"skip": "본문으로 건너뛰기",
 		"members": "회원",
 		"notices": "공지",
-		"demo": "둘러보기용 샘플 데이터예요. 이름과 금액은 모두 만들어 낸 예시예요."
+		"demo": "둘러보기용 샘플 데이터예요. 이름과 금액은 모두 만들어 낸 예시예요.",
+		"consultations": "상담",
+		"openCases": "상담 신청",
+		"agents": "전문가"
 	},
 	"notFound": {
 		"title": "페이지를 찾을 수 없어요",
@@ -138,7 +141,16 @@
 		"AI_ALREADY_RUNNING": "이미 이 자료를 읽고 있어요.",
 		"WRONG_AI_DOCUMENT": "근로계약서와 급여명세서만 읽을 수 있어요.",
 		"HIDE_ID_NUMBER": "글에서 외국인등록번호를 먼저 지워 주세요.",
-		"NOTHING_TO_TRANSLATE": "번역할 내용이 없어요."
+		"NOTHING_TO_TRANSLATE": "번역할 내용이 없어요.",
+		"AGENT_PROFILE_EXISTS": "이미 전문가 정보가 있어요.",
+		"AGENT_NOT_VERIFIED": "자격 확인이 끝난 뒤에 할 수 있어요.",
+		"REASON_REQUIRED": "사유를 적어 주세요.",
+		"CONSULTATION_EXISTS": "이미 답을 기다리는 요청이 있어요.",
+		"CONSULTATION_REFUSED": "이미 거절된 제안이라 다시 보낼 수 없어요.",
+		"WRONG_CONSULTATION_STATUS": "지금 상담 상태에서는 할 수 없어요.",
+		"CONSENT_SCOPES_REQUIRED": "보여 줄 정보를 골라 주세요.",
+		"SENDER_AI_CONSENT_REQUIRED": "보낸 사람이 AI 번역에 동의하지 않아 번역할 수 없어요.",
+		"KOREAN_STORY_IS_OWN_TEXT": "근로자가 한국어로 직접 쓴 글이라 고칠 수 없어요."
 	},
 	"landing": {
 		"title": "일한 시간을 기록하고\n급여를 확인해 보세요",
@@ -179,7 +191,8 @@
 		"demo": "샘플 계정으로 둘러보기",
 		"demoRole": {
 			"USER": "근로자로 보기",
-			"ADMIN": "관리자로 보기"
+			"ADMIN": "관리자로 보기",
+			"AGENT": "전문가로 보기"
 		}
 	},
 	"consent": {
@@ -394,7 +407,7 @@
 	"evidence": {
 		"title": "자료",
 		"intro": "계약서와 급여명세서를\n한곳에 보관하세요",
-		"introText": "본인만 볼 수 있어요. JPG, PNG, PDF 10MB 이하.",
+		"introText": "공유에 동의하기 전에는 본인만 볼 수 있어요. JPG, PNG, PDF 10MB 이하.",
 		"choose": "파일 선택",
 		"other": "다른 파일 선택",
 		"chosen": "{size} · 선택됨",
@@ -568,8 +581,8 @@
 		"event": {
 			"STATUS_CHANGED": "{from} → {to}",
 			"CALCULATED": "급여를 계산했어요",
-			"CASE_VIEWED": "다른 사람이 내용을 봤어요",
-			"EVIDENCE_VIEWED": "다른 사람이 자료를 봤어요",
+			"CASE_VIEWED": "전문가가 내용을 봤어요",
+			"EVIDENCE_VIEWED": "전문가가 자료를 열었어요",
 			"PETITION_CONFIRMED": "서류를 확정했어요",
 			"CONSENT_GIVEN": "정보 공유에 동의했어요",
 			"CONSENT_REVOKED": "정보 공유를 철회했어요"
@@ -735,7 +748,9 @@
 			"limitationYears": "청구 기한 (년)",
 			"ruleSourceUrls": "공식 출처",
 			"ruleCheckedAt": "출처 확인일"
-		}
+		},
+		"closeCase": "신청 종료",
+		"closeCaseAsk": "이 상담 신청을 종료할까요? 되돌릴 수 없어요."
 	},
 	"summary": {
 		"months": "{n}개월",
@@ -746,5 +761,144 @@
 			"FROM_5M_TO_10M": "500만–1,000만원",
 			"OVER_10M": "1,000만원 이상"
 		}
+	},
+	"agents": {
+		"title": "전문가 찾기",
+		"verifiedNote": "관리자가 자격을 확인한 전문가만 보여요.",
+		"verified": "자격 확인됨",
+		"language": "언어",
+		"languages": "상담 언어",
+		"regions": "지역",
+		"caseTypes": "상담 분야",
+		"type": "유형",
+		"types": {
+			"LABOR_ATTORNEY": "공인노무사",
+			"LAWYER": "변호사",
+			"SUPPORT_CENTER": "지원센터"
+		},
+		"onlySaved": "저장한 것만 보기",
+		"save": "저장",
+		"saved": "저장됨",
+		"none": "조건에 맞는 전문가가 없어요. 조건을 바꿔 보세요.",
+		"loginToAsk": "로그인하고 상담 요청하기",
+		"myProfile": "내 전문가 정보",
+		"newProfile": "전문가 정보 등록",
+		"editProfile": "전문가 정보 수정",
+		"verifyNote": "관리자가 자격을 확인하면 검색에 보여요. 유형, 이름, 소속, 번호를 바꾸면 다시 확인해요.",
+		"name": "이름",
+		"organization": "소속",
+		"license": "자격 번호",
+		"licenseHelp": "지원센터는 기관 등록 번호를 적어 주세요. 회원에게는 보이지 않아요.",
+		"intro": "소개",
+		"askVerify": "확인 요청하기",
+		"saveChanges": "저장",
+		"reason": "사유",
+		"reasonHelp": "전문가가 볼 수 있어요.",
+		"status": {
+			"PENDING": "확인 대기",
+			"VERIFIED": "확인됨",
+			"REJECTED": "확인 안 됨",
+			"SUSPENDED": "이용 중지"
+		},
+		"statusText": {
+			"PENDING": "관리자가 자격을 확인하고 있어요. 결과는 알림으로 알려 드려요.",
+			"VERIFIED": "회원이 전문가 찾기에서 이 정보를 볼 수 있어요.",
+			"REJECTED": "사유를 확인하고 정보를 수정하면 다시 확인해요.",
+			"SUSPENDED": "지금은 상담과 공유된 정보를 볼 수 없어요."
+		},
+		"openCases": "공개된 상담 신청",
+		"openCasesText": "도움을 제안할 수 있어요",
+		"openCasesNote": "신청한 사람이 동의하기 전에는 개인을 알 수 있는 정보가 보이지 않아요.",
+		"noOpenCases": "지금은 공개된 상담 신청이 없어요.",
+		"adminNote": "자격 번호를 공식 명부에서 확인한 뒤 결정해 주세요.",
+		"decide": {
+			"VERIFIED": "확인 완료",
+			"REJECTED": "확인 거절",
+			"SUSPENDED": "이용 중지"
+		},
+		"decideAsk": {
+			"VERIFIED": "{name}의 자격을 확인했나요? 검색에 바로 보여요.",
+			"REJECTED": "{name}의 확인을 거절할까요?",
+			"SUSPENDED": "{name}의 이용을 중지할까요? 공유된 정보도 바로 볼 수 없게 돼요."
+		}
+	},
+	"consult": {
+		"title": "상담",
+		"none": "아직 상담이 없어요",
+		"noneText": "자격이 확인된 전문가에게 급여 계산 결과를 보여 주고 물어볼 수 있어요.",
+		"noneAgent": "공개된 상담 신청에 도움을 제안해 보세요.",
+		"anonymous": "근로자",
+		"unread": "새 메시지 {n}개",
+		"status": {
+			"REQUESTED": "답을 기다리는 중",
+			"ACCEPTED": "상담 중",
+			"REJECTED": "거절됨",
+			"CANCELED": "취소됨",
+			"FINISHED": "상담 끝"
+		},
+		"request": "상담 요청",
+		"needCase": "먼저 급여를 확인하면, 그 결과로 상담을 요청할 수 있어요.",
+		"case": "상담할 급여 확인",
+		"message": "물어볼 내용",
+		"messageHelp": "이름, 등록번호, 회사 이름은 적지 마세요.",
+		"agreeAndSend": "선택한 정보 공유에 동의하고 요청하기",
+		"scopeTitle": "전문가에게 보여 줄 정보",
+		"scope": {
+			"CASE_DETAIL": "급여 계산 결과와 메모",
+			"WORK_LOG": "근무 기록",
+			"EVIDENCE": "연결한 자료",
+			"PETITION": "한국어 서류"
+		},
+		"scopeHelp": {
+			"CASE_DETAIL": "상담에 꼭 필요해서 항상 포함돼요",
+			"WORK_LOG": "확인한 기간의 기록만",
+			"EVIDENCE": "이 급여 확인에 연결한 파일만",
+			"PETITION": "노무사와 변호사는 한국어 초안을 고칠 수 있어요"
+		},
+		"scopeNote": "전문가가 수락한 뒤에만 보이고, 언제든지 공유를 끝낼 수 있어요.",
+		"step": {
+			"accept": "수락",
+			"reject": "거절",
+			"cancel": "요청 취소",
+			"revoke": "공유 철회",
+			"finish": "상담 끝내기"
+		},
+		"ask": {
+			"accept": "이 상담을 시작할까요?",
+			"reject": "이 요청을 거절할까요?",
+			"cancel": "요청을 취소할까요?",
+			"revoke": "정보 공유를 철회할까요? 전문가는 바로 볼 수 없게 되고 상담도 끝나요.",
+			"finish": "상담을 끝낼까요? 전문가는 급여 정보를 더 볼 수 없어요."
+		},
+		"shared": "공유하는 정보",
+		"isShared": "공유",
+		"notShared": "공유 안 함",
+		"viewsNote": "전문가가 언제 봤는지는 급여 확인의 처리 이력에 남아요.",
+		"revoked": "공유를 철회해서 전문가가 더는 볼 수 없어요.",
+		"toCase": "급여 확인 보기",
+		"summary": "신청 요약",
+		"messages": "메시지",
+		"noMessages": "첫 메시지를 보내 보세요.",
+		"older": "이전 메시지",
+		"newer": "다음 메시지",
+		"write": "메시지 쓰기",
+		"send": "보내기",
+		"read": "읽음",
+		"byAi": "AI 번역 · 틀릴 수 있어요",
+		"ended": "끝난 상담이에요. 메시지는 읽을 수만 있어요.",
+		"offer": "도움 제안",
+		"offerHelp": "수락하기 전에는 상대방이 누구인지 보이지 않아요.",
+		"review": "한국어 글 고치기",
+		"reviewHelp": "근로자가 직접 쓴 글은 그대로 남고, 확정은 근로자만 할 수 있어요.",
+		"korean": "서류에 들어갈 한국어",
+		"noDocument": "아직 서류가 없어요.",
+		"draft": "초안",
+		"confirmed": "확정된 서류",
+		"findText": "한 명을 골라 직접 요청해요",
+		"open": "익명으로 상담 신청 공개",
+		"openAsk": "상담 신청을 공개할까요?",
+		"openText": "전문가에게 지역, 업종, 언어, 기간, 금액 범위만 보여요. 이름, 회사, 정확한 금액은 보이지 않아요.",
+		"isOpen": "상담 신청이 익명으로 공개돼 있어요. 전문가가 제안하면 알려 드려요.",
+		"withdraw": "공개 취소"
 	}
 }

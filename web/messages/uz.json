@@ -49,7 +49,10 @@
 		"skip": "Asosiy qismga oʻtish",
 		"members": "Aʼzolar",
 		"notices": "Eʼlonlar",
-		"demo": "Koʻrib chiqish uchun namuna. Barcha ism va summalar oʻylab topilgan."
+		"demo": "Koʻrib chiqish uchun namuna. Barcha ism va summalar oʻylab topilgan.",
+		"consultations": "Maslahat",
+		"openCases": "Soʻrovlar",
+		"agents": "Mutaxassislar"
 	},
 	"notFound": {
 		"title": "Sahifa topilmadi",
@@ -138,7 +141,16 @@
 		"AI_ALREADY_RUNNING": "Bu hujjat allaqachon oʻqilmoqda.",
 		"WRONG_AI_DOCUMENT": "Faqat shartnoma va ish haqi varaqasini oʻqish mumkin.",
 		"HIDE_ID_NUMBER": "Avval matndan ID raqamini oʻchiring.",
-		"NOTHING_TO_TRANSLATE": "Tarjima qilinadigan matn yoʻq."
+		"NOTHING_TO_TRANSLATE": "Tarjima qilinadigan matn yoʻq.",
+		"AGENT_PROFILE_EXISTS": "Profilingiz allaqachon bor.",
+		"AGENT_NOT_VERIFIED": "Bu litsenziya tekshirilgandan keyin mumkin.",
+		"REASON_REQUIRED": "Sababini yozing.",
+		"CONSULTATION_EXISTS": "Javob kutayotgan soʻrov allaqachon bor.",
+		"CONSULTATION_REFUSED": "Taklif rad etilgan, qayta yuborib boʻlmaydi.",
+		"WRONG_CONSULTATION_STATUS": "Maslahatning hozirgi holatida bu mumkin emas.",
+		"CONSENT_SCOPES_REQUIRED": "Nimani ulashishni tanlang.",
+		"SENDER_AI_CONSENT_REQUIRED": "Yuboruvchi AI tarjimaga rozilik bermagan.",
+		"KOREAN_STORY_IS_OWN_TEXT": "Buni ishchi koreyscha oʻzi yozgan, oʻzgartirib boʻlmaydi."
 	},
 	"landing": {
 		"title": "Ish vaqtingizni yozing\nva ish haqingizni tekshiring",
@@ -179,7 +191,8 @@
 		"demo": "Namuna hisob bilan koʻrish",
 		"demoRole": {
 			"USER": "Ishchi sifatida",
-			"ADMIN": "Administrator sifatida"
+			"ADMIN": "Administrator sifatida",
+			"AGENT": "Mutaxassis sifatida"
 		}
 	},
 	"consent": {
@@ -394,7 +407,7 @@
 	"evidence": {
 		"title": "Hujjatlar",
 		"intro": "Shartnoma va ish haqi varaqalarini\nbir joyda saqlang",
-		"introText": "Faqat oʻzingiz koʻrasiz. JPG, PNG, PDF, 10 MB gacha.",
+		"introText": "Ulashishga rozi boʻlmaguningizcha faqat siz koʻrasiz. JPG, PNG yoki PDF, 10 MB gacha.",
 		"choose": "Fayl tanlash",
 		"other": "Boshqa fayl tanlash",
 		"chosen": "{size} · tanlandi",
@@ -568,8 +581,8 @@
 		"event": {
 			"STATUS_CHANGED": "{from} → {to}",
 			"CALCULATED": "Ish haqi hisoblandi",
-			"CASE_VIEWED": "Tekshiruvni boshqa kishi koʻrdi",
-			"EVIDENCE_VIEWED": "Hujjatni boshqa kishi koʻrdi",
+			"CASE_VIEWED": "Mutaxassis tekshiruvni koʻrdi",
+			"EVIDENCE_VIEWED": "Mutaxassis faylni ochdi",
 			"PETITION_CONFIRMED": "Hujjat tasdiqlandi",
 			"CONSENT_GIVEN": "Ulashishga rozilik berildi",
 			"CONSENT_REVOKED": "Ulashish toʻxtatildi"
@@ -735,7 +748,9 @@
 			"limitationYears": "Talab muddati (yil)",
 			"ruleSourceUrls": "Rasmiy manbalar",
 			"ruleCheckedAt": "Manba tekshirilgan kun"
-		}
+		},
+		"closeCase": "Yopish",
+		"closeCaseAsk": "Soʻrov yopilsinmi? Buni qaytarib boʻlmaydi."
 	},
 	"summary": {
 		"months": "{n} oy",
@@ -746,5 +761,144 @@
 			"FROM_5M_TO_10M": "5–10 mln von",
 			"OVER_10M": "10 mln vondan koʻp"
 		}
+	},
+	"agents": {
+		"title": "Mutaxassis topish",
+		"verifiedNote": "Faqat litsenziyasi administrator tomonidan tekshirilgan mutaxassislar koʻrsatiladi.",
+		"verified": "Litsenziya tekshirilgan",
+		"language": "Til",
+		"languages": "Maslahat tillari",
+		"regions": "Hudud",
+		"caseTypes": "Yoʻnalishlar",
+		"type": "Turi",
+		"types": {
+			"LABOR_ATTORNEY": "Mehnat huquqshunosi (공인노무사)",
+			"LAWYER": "Advokat (변호사)",
+			"SUPPORT_CENTER": "Koʻmak markazi"
+		},
+		"onlySaved": "Faqat saqlanganlar",
+		"save": "Saqlash",
+		"saved": "Saqlangan",
+		"none": "Mos mutaxassis topilmadi. Boshqa shartni sinab koʻring.",
+		"loginToAsk": "Maslahat soʻrash uchun kiring",
+		"myProfile": "Mutaxassis profilim",
+		"newProfile": "Profilni toʻldirish",
+		"editProfile": "Profilni tahrirlash",
+		"verifyNote": "Administrator litsenziyani tekshirgach, qidiruvda koʻrinasiz. Tur, ism, tashkilot yoki raqam oʻzgarsa, qayta tekshiriladi.",
+		"name": "Ism",
+		"organization": "Tashkilot",
+		"license": "Litsenziya raqami",
+		"licenseHelp": "Koʻmak markazlari roʻyxat raqamini yozadi. Aʼzolarga koʻrinmaydi.",
+		"intro": "Oʻzingiz haqingizda",
+		"askVerify": "Tekshirishga yuborish",
+		"saveChanges": "Saqlash",
+		"reason": "Sabab",
+		"reasonHelp": "Mutaxassis buni oʻqiy oladi.",
+		"status": {
+			"PENDING": "Tekshirilmoqda",
+			"VERIFIED": "Tasdiqlangan",
+			"REJECTED": "Rad etilgan",
+			"SUSPENDED": "Toʻxtatilgan"
+		},
+		"statusText": {
+			"PENDING": "Administrator litsenziyangizni tekshirmoqda. Natijani bildirishnomada aytamiz.",
+			"VERIFIED": "Aʼzolar bu profilni topa oladi.",
+			"REJECTED": "Sababni oʻqib, profilni tuzating, qayta tekshiriladi.",
+			"SUSPENDED": "Hozir maslahat va ulashilgan maʼlumotlarni ocha olmaysiz."
+		},
+		"openCases": "Ochiq soʻrovlar",
+		"openCasesText": "Yordam taklif qilishingiz mumkin",
+		"openCasesNote": "Rozilik berilmaguncha shaxsni bildiradigan maʼlumot koʻrsatilmaydi.",
+		"noOpenCases": "Hozircha ochiq soʻrov yoʻq.",
+		"adminNote": "Qaror qilishdan oldin raqamni rasmiy roʻyxatdan tekshiring.",
+		"decide": {
+			"VERIFIED": "Tasdiqlash",
+			"REJECTED": "Rad etish",
+			"SUSPENDED": "Toʻxtatish"
+		},
+		"decideAsk": {
+			"VERIFIED": "{name} litsenziyasini tekshirdingizmi? Profil darhol koʻrinadi.",
+			"REJECTED": "{name} rad etilsinmi?",
+			"SUSPENDED": "{name} toʻxtatilsinmi? Ulashilgan maʼlumotlar ham darhol yopiladi."
+		}
+	},
+	"consult": {
+		"title": "Maslahatlar",
+		"none": "Hali maslahat yoʻq",
+		"noneText": "Hisob natijasini tekshirilgan mutaxassisga koʻrsatib, maslahat soʻrashingiz mumkin.",
+		"noneAgent": "Ochiq soʻrovlarga yordam taklif qiling.",
+		"anonymous": "Ishchi",
+		"unread": "{n} ta yangi",
+		"status": {
+			"REQUESTED": "Javob kutilmoqda",
+			"ACCEPTED": "Maslahat davom etmoqda",
+			"REJECTED": "Rad etilgan",
+			"CANCELED": "Bekor qilingan",
+			"FINISHED": "Tugagan"
+		},
+		"request": "Maslahat soʻrash",
+		"needCase": "Avval oylikni tekshiring, soʻng natija boʻyicha maslahat soʻraysiz.",
+		"case": "Qaysi tekshiruv",
+		"message": "Xabaringiz",
+		"messageHelp": "Ism, ID raqam va kompaniya nomini yozmang.",
+		"agreeAndSend": "Ulashishga rozilik berib yuborish",
+		"scopeTitle": "Mutaxassisga nima koʻrinadi",
+		"scope": {
+			"CASE_DETAIL": "Hisob natijasi va izoh",
+			"WORK_LOG": "Ish vaqti yozuvlari",
+			"EVIDENCE": "Bogʻlangan fayllar",
+			"PETITION": "Koreyscha hujjat"
+		},
+		"scopeHelp": {
+			"CASE_DETAIL": "Maslahat uchun zarur, doim qoʻshiladi",
+			"WORK_LOG": "Faqat tekshirilgan davr",
+			"EVIDENCE": "Faqat shu tekshiruvga bogʻlangan fayllar",
+			"PETITION": "Huquqshunoslar koreyscha qoralamani tuzatishi mumkin"
+		},
+		"scopeNote": "Faqat mutaxassis qabul qilgandan keyin koʻrinadi. Istalgan payt toʻxtatasiz.",
+		"step": {
+			"accept": "Qabul qilish",
+			"reject": "Rad etish",
+			"cancel": "Soʻrovni bekor qilish",
+			"revoke": "Ulashishni toʻxtatish",
+			"finish": "Tugatish"
+		},
+		"ask": {
+			"accept": "Maslahat boshlansinmi?",
+			"reject": "Soʻrov rad etilsinmi?",
+			"cancel": "Soʻrov bekor qilinsinmi?",
+			"revoke": "Ulashish toʻxtatilsinmi? Mutaxassis darhol kira olmaydi va maslahat tugaydi.",
+			"finish": "Tugatilsinmi? Mutaxassis oylik maʼlumotlarini boshqa ocha olmaydi."
+		},
+		"shared": "Ulashilgan maʼlumotlar",
+		"isShared": "Ulashilgan",
+		"notShared": "Ulashilmagan",
+		"viewsNote": "Mutaxassis qachon koʻrgani tekshiruv tarixida qoladi.",
+		"revoked": "Ulashish toʻxtatilgan. Mutaxassisda ruxsat yoʻq.",
+		"toCase": "Tekshiruvni ochish",
+		"summary": "Qisqacha",
+		"messages": "Xabarlar",
+		"noMessages": "Birinchi xabarni yozing.",
+		"older": "Oldingi xabarlar",
+		"newer": "Keyingi xabarlar",
+		"write": "Xabar yozish",
+		"send": "Yuborish",
+		"read": "oʻqilgan",
+		"byAi": "AI tarjima · xato boʻlishi mumkin",
+		"ended": "Maslahat tugagan. Xabarlarni faqat oʻqish mumkin.",
+		"offer": "Yordam taklif qilish",
+		"offerHelp": "Qabul qilinmaguncha kimligi koʻrinmaydi.",
+		"review": "Koreyscha matnni tuzatish",
+		"reviewHelp": "Ishchining oʻz matni oʻzgarmaydi, tasdiqlash faqat ishchida.",
+		"korean": "Hujjatdagi koreyscha matn",
+		"noDocument": "Hali hujjat yoʻq.",
+		"draft": "Qoralama",
+		"confirmed": "Tasdiqlangan",
+		"findText": "Birini tanlab toʻgʻridan-toʻgʻri soʻrang",
+		"open": "Anonim soʻrov ochish",
+		"openAsk": "Soʻrov ochilsinmi?",
+		"openText": "Mutaxassislar faqat hudud, soha, til, davr va summa oraligʻini koʻradi. Ism, kompaniya va aniq summa koʻrinmaydi.",
+		"isOpen": "Anonim soʻrovingiz ochiq. Taklif kelganda xabar beramiz.",
+		"withdraw": "Soʻrovni yopish"
 	}
 }

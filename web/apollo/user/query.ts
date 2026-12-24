@@ -347,6 +347,7 @@ export const GET_PETITIONS = graphql(`
 		petitionStory
 		petitionContentKo
 		petitionBackTranslation
+		petitionVersion
 		confirmedAt
 		updatedAt
 	}

@@ -49,7 +49,10 @@
 		"skip": "Skip to content",
 		"members": "Members",
 		"notices": "Notices",
-		"demo": "Sample data to look around. All names and amounts are made up."
+		"demo": "Sample data to look around. All names and amounts are made up.",
+		"consultations": "Advice",
+		"openCases": "Open requests",
+		"agents": "Specialists"
 	},
 	"notFound": {
 		"title": "We cannot find this page",
@@ -138,7 +141,16 @@
 		"AI_ALREADY_RUNNING": "This file is being read already.",
 		"WRONG_AI_DOCUMENT": "Only contracts and payslips can be read.",
 		"HIDE_ID_NUMBER": "Please remove ID numbers from the text first.",
-		"NOTHING_TO_TRANSLATE": "There is nothing to translate."
+		"NOTHING_TO_TRANSLATE": "There is nothing to translate.",
+		"AGENT_PROFILE_EXISTS": "You already have a profile.",
+		"AGENT_NOT_VERIFIED": "This is possible after your licence was checked.",
+		"REASON_REQUIRED": "Please enter a reason.",
+		"CONSULTATION_EXISTS": "There is already a request waiting for an answer.",
+		"CONSULTATION_REFUSED": "This offer was declined and cannot be repeated.",
+		"WRONG_CONSULTATION_STATUS": "This is not possible in the current status.",
+		"CONSENT_SCOPES_REQUIRED": "Please choose what to share.",
+		"SENDER_AI_CONSENT_REQUIRED": "The sender has not agreed to AI translation.",
+		"KOREAN_STORY_IS_OWN_TEXT": "The worker wrote this in Korean, so it cannot be changed here."
 	},
 	"landing": {
 		"title": "Record your hours\nand check your pay",
@@ -179,7 +191,8 @@
 		"demo": "Look around with a sample account",
 		"demoRole": {
 			"USER": "As a worker",
-			"ADMIN": "As an administrator"
+			"ADMIN": "As an administrator",
+			"AGENT": "As a specialist"
 		}
 	},
 	"consent": {
@@ -394,7 +407,7 @@
 	"evidence": {
 		"title": "Files",
 		"intro": "Keep your contract and payslips\nin one place",
-		"introText": "Only you can see them. JPG, PNG or PDF up to 10 MB.",
+		"introText": "Only you can see them unless you agree to share. JPG, PNG or PDF up to 10 MB.",
 		"choose": "Choose a file",
 		"other": "Choose another file",
 		"chosen": "{size} · chosen",
@@ -568,8 +581,8 @@
 		"event": {
 			"STATUS_CHANGED": "{from} → {to}",
 			"CALCULATED": "Pay calculated",
-			"CASE_VIEWED": "Somebody viewed the check",
-			"EVIDENCE_VIEWED": "Somebody viewed a file",
+			"CASE_VIEWED": "The specialist viewed the check",
+			"EVIDENCE_VIEWED": "The specialist opened a file",
 			"PETITION_CONFIRMED": "Document confirmed",
 			"CONSENT_GIVEN": "You agreed to share",
 			"CONSENT_REVOKED": "You stopped sharing"
@@ -735,7 +748,9 @@
 			"limitationYears": "Claim period (years)",
 			"ruleSourceUrls": "Official sources",
 			"ruleCheckedAt": "Sources checked on"
-		}
+		},
+		"closeCase": "Close",
+		"closeCaseAsk": "Close this request? This cannot be undone."
 	},
 	"summary": {
 		"months": "{n} months",
@@ -746,5 +761,144 @@
 			"FROM_5M_TO_10M": "₩5M–10M",
 			"OVER_10M": "over ₩10M"
 		}
+	},
+	"agents": {
+		"title": "Find a specialist",
+		"verifiedNote": "Only specialists whose licence was checked by an administrator are shown.",
+		"verified": "Licence checked",
+		"language": "Language",
+		"languages": "Languages",
+		"regions": "Region",
+		"caseTypes": "Topics",
+		"type": "Kind",
+		"types": {
+			"LABOR_ATTORNEY": "Labor attorney (공인노무사)",
+			"LAWYER": "Lawyer (변호사)",
+			"SUPPORT_CENTER": "Support center"
+		},
+		"onlySaved": "Only the ones I saved",
+		"save": "Save",
+		"saved": "Saved",
+		"none": "No specialist matches. Try other filters.",
+		"loginToAsk": "Log in to ask for advice",
+		"myProfile": "My specialist profile",
+		"newProfile": "Set up your profile",
+		"editProfile": "Edit your profile",
+		"verifyNote": "You appear in the search after an administrator has checked your licence. Changing the kind, name, organization or number starts a new check.",
+		"name": "Name",
+		"organization": "Organization",
+		"license": "Licence number",
+		"licenseHelp": "Support centers enter their registration number. Members do not see it.",
+		"intro": "About you",
+		"askVerify": "Ask for the check",
+		"saveChanges": "Save",
+		"reason": "Reason",
+		"reasonHelp": "The specialist can read it.",
+		"status": {
+			"PENDING": "Waiting for the check",
+			"VERIFIED": "Checked",
+			"REJECTED": "Not accepted",
+			"SUSPENDED": "Suspended"
+		},
+		"statusText": {
+			"PENDING": "An administrator is checking your licence. We will notify you.",
+			"VERIFIED": "Members can find this profile.",
+			"REJECTED": "Read the reason and correct the profile to be checked again.",
+			"SUSPENDED": "You cannot open consultations or shared data now."
+		},
+		"openCases": "Open requests",
+		"openCasesText": "You can offer your help",
+		"openCasesNote": "Nothing that identifies a person is shown before they agree.",
+		"noOpenCases": "There are no open requests now.",
+		"adminNote": "Look the number up in the official register before you decide.",
+		"decide": {
+			"VERIFIED": "Accept",
+			"REJECTED": "Refuse",
+			"SUSPENDED": "Suspend"
+		},
+		"decideAsk": {
+			"VERIFIED": "Have you checked the licence of {name}? The profile is shown at once.",
+			"REJECTED": "Refuse {name}?",
+			"SUSPENDED": "Suspend {name}? Shared data is closed at once."
+		}
+	},
+	"consult": {
+		"title": "Consultations",
+		"none": "No consultations yet",
+		"noneText": "You can show your calculation to a checked specialist and ask.",
+		"noneAgent": "Offer your help for an open request.",
+		"anonymous": "Worker",
+		"unread": "{n} new",
+		"status": {
+			"REQUESTED": "Waiting for an answer",
+			"ACCEPTED": "In consultation",
+			"REJECTED": "Declined",
+			"CANCELED": "Canceled",
+			"FINISHED": "Finished"
+		},
+		"request": "Ask for advice",
+		"needCase": "Check your pay first. Then you can ask about the result.",
+		"case": "Pay check",
+		"message": "Your message",
+		"messageHelp": "Leave out names, ID numbers and the company.",
+		"agreeAndSend": "Agree to share this and ask",
+		"scopeTitle": "What the specialist may see",
+		"scope": {
+			"CASE_DETAIL": "Calculation and note",
+			"WORK_LOG": "Work records",
+			"EVIDENCE": "Linked files",
+			"PETITION": "Korean document"
+		},
+		"scopeHelp": {
+			"CASE_DETAIL": "Always included, because advice needs it",
+			"WORK_LOG": "Only the period of this check",
+			"EVIDENCE": "Only files linked to this check",
+			"PETITION": "Attorneys and lawyers can correct the Korean draft"
+		},
+		"scopeNote": "Visible only after the specialist accepts. You can stop sharing at any time.",
+		"step": {
+			"accept": "Accept",
+			"reject": "Decline",
+			"cancel": "Cancel the request",
+			"revoke": "Stop sharing",
+			"finish": "Finish"
+		},
+		"ask": {
+			"accept": "Start this consultation?",
+			"reject": "Decline this request?",
+			"cancel": "Cancel the request?",
+			"revoke": "Stop sharing? The specialist loses access at once and the consultation ends.",
+			"finish": "Finish? The specialist can no longer open the pay data."
+		},
+		"shared": "Shared data",
+		"isShared": "Shared",
+		"notShared": "Not shared",
+		"viewsNote": "The history of the pay check shows when the specialist looked.",
+		"revoked": "Sharing was stopped. The specialist has no access.",
+		"toCase": "Open the pay check",
+		"summary": "Summary",
+		"messages": "Messages",
+		"noMessages": "Send the first message.",
+		"older": "Older messages",
+		"newer": "Newer messages",
+		"write": "Write a message",
+		"send": "Send",
+		"read": "read",
+		"byAi": "AI translation · can be wrong",
+		"ended": "This consultation has ended. Messages are read only.",
+		"offer": "Offer help",
+		"offerHelp": "You see who it is only after they accept.",
+		"review": "Correct the Korean text",
+		"reviewHelp": "The worker's own text stays as it is, and only the worker can confirm.",
+		"korean": "Korean text of the document",
+		"noDocument": "No document yet.",
+		"draft": "Draft",
+		"confirmed": "Confirmed",
+		"findText": "Choose one and ask directly",
+		"open": "Open an anonymous request",
+		"openAsk": "Open this request?",
+		"openText": "Specialists see the region, industry, language, length and amount range only. Not your name, company or exact amounts.",
+		"isOpen": "Your anonymous request is open. We tell you when a specialist offers help.",
+		"withdraw": "Close the request"
 	}
 }

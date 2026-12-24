@@ -28,10 +28,16 @@ const LINKS: Record<MemberType, NavLink[]> = {
 		{ href: '/my/worklogs', key: 'workLogs', icon: 'calendar' },
 		{ href: '/my/cases', key: 'cases', icon: 'won' },
 		{ href: '/my/evidences', key: 'evidences', icon: 'file' },
+		{ href: '/my/consultations', key: 'consultations', icon: 'chat' },
 	],
-	AGENT: [{ href: '/agent', key: 'home', icon: 'home' }],
+	AGENT: [
+		{ href: '/agent', key: 'home', icon: 'home' },
+		{ href: '/agent/cases', key: 'openCases', icon: 'won' },
+		{ href: '/my/consultations', key: 'consultations', icon: 'chat' },
+	],
 	ADMIN: [
 		{ href: '/admin/members', key: 'members', icon: 'people' },
+		{ href: '/admin/agents', key: 'agents', icon: 'check' },
 		{ href: '/admin/cases', key: 'cases', icon: 'won' },
 		{ href: '/admin/notices', key: 'notices', icon: 'chat' },
 		{ href: '/admin/rules', key: 'rules', icon: 'calendar' },
