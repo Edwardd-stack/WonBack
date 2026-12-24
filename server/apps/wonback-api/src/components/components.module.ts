@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.js';
 import { MemberModule } from './member/member.module.js';
 import { PrivacyConsentModule } from './privacy-consent/privacy-consent.module.js';
+import { WorkLogModule } from './work-log/work-log.module.js';
 import { WorkplaceModule } from './workplace/workplace.module.js';
 
-@Module({ imports: [AuthModule, MemberModule, PrivacyConsentModule, WorkplaceModule] })
+@Module({ imports: [AuthModule, MemberModule, PrivacyConsentModule, WorkplaceModule, WorkLogModule] })
 export class ComponentsModule {}

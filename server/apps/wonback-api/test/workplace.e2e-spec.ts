@@ -3,7 +3,7 @@ import { addDays, toKstDate } from '@wonback/wage-engine';
 import type { Model } from 'mongoose';
 import type { Workplace } from './../src/libs/dto/workplace/workplace.js';
 import { MemberType } from './../src/libs/enums/member.enum.js';
-import { codeOf, startApi } from './api.js';
+import { codeOf, startApi, WORKPLACE_INPUT as INPUT } from './api.js';
 
 const WORKPLACE = `_id workplaceName workplaceAddress workplaceRegion workplaceIndustry workplaceSize
 	workplaceExemptType breakMinutes hasContract
@@ -15,22 +15,6 @@ const REMOVE = `mutation ($id: String!) { removeWorkplace(workplaceId: $id) { _i
 const MINE = `query ($input: OrdinaryInquiry!) {
 	getMyWorkplaces(input: $input) { list { ${WORKPLACE} } metaCounter { total } }
 }`;
-
-const INPUT = {
-	workplaceName: 'Sample Factory',
-	workplaceRegion: 'DAEJEON',
-	workplaceIndustry: 'MANUFACTURING',
-	workplaceSize: 'UNDER_5',
-	workplaceExemptType: 'NONE',
-	wageType: 'HOURLY',
-	wageAmount: 11_000,
-	weeklyHours: 40,
-	workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
-	payDay: 10,
-	breakMinutes: 60,
-	hasContract: true,
-	startedAt: '2026-01-05',
-};
 
 describe('workplaces (e2e)', () => {
 	let api: Awaited<ReturnType<typeof startApi>>;

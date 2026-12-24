@@ -3,15 +3,20 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type DateString, toKstDate } from '@wonback/wage-engine';
 import mongoose, { type HydratedDocument, Model, type Types } from 'mongoose';
 import { OrdinaryInquiry } from '../../libs/dto/common/pagination.js';
+import { WorkLog } from '../../libs/dto/work-log/work-log.js';
 import { Workplace, Workplaces } from '../../libs/dto/workplace/workplace.js';
 import { WorkplaceInput, WorkplaceUpdate } from '../../libs/dto/workplace/workplace.input.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { OPEN_SHIFT } from '../../schemas/WorkLog.model.js';
 import type { WorkplaceSize } from '../../libs/enums/workplace.enum.js';
 import { changeSize, moveStart } from './size-history.js';
 
 @Injectable()
 export class WorkplaceService {
-	constructor(@InjectModel('Workplace') private readonly workplaceModel: Model<Workplace>) {}
+	constructor(
+		@InjectModel('Workplace') private readonly workplaceModel: Model<Workplace>,
+		@InjectModel('WorkLog') private readonly workLogModel: Model<WorkLog>,
+	) {}
 
 	public async createWorkplace(memberId: Types.ObjectId, input: WorkplaceInput): Promise<Workplace> {
 		this.checkPeriod(input.startedAt, input.endedAt);
@@ -38,6 +43,10 @@ export class WorkplaceService {
 	// TODO(task 27): refuse while the workplace has an active case, once cases exist.
 	public async removeWorkplace(memberId: Types.ObjectId, workplaceId: Types.ObjectId): Promise<Workplace> {
 		const workplace = await this.findMine(memberId, workplaceId);
+		// A hidden workplace would leave a shift that nobody can find and close.
+		if (await this.workLogModel.exists({ ...OPEN_SHIFT, memberId, workplaceId })) {
+			throw new ConflictException(Message.SHIFT_IS_OPEN);
+		}
 		workplace.deletedAt = new Date();
 		return await this.save(workplace);
 	}
@@ -59,7 +68,7 @@ export class WorkplaceService {
 	}
 
 	/** The only way to load one workplace. Someone else's gives the same answer as an unknown id. */
-	private async findMine(
+	public async findMine(
 		memberId: Types.ObjectId,
 		workplaceId: Types.ObjectId | string,
 	): Promise<HydratedDocument<Workplace>> {

@@ -51,6 +51,11 @@ export enum Message {
 	SIZE_CHANGE_DATE_REQUIRED = 'Please send workplaceSize together with the date it applies from!',
 	WRONG_SIZE_CHANGE_DATE = 'The size change date must be within the work period and not in the future!',
 	CHANGED_MEANWHILE = 'The data was changed meanwhile, please reload and try again!',
+	OUT_OF_WORK_PERIOD = 'Today is outside the work period of this workplace!',
+	ALREADY_CLOCKED_IN = 'You are already clocked in, please clock out first!',
+	ALREADY_CLOCKED_OUT = 'You have already clocked out of this shift!',
+	WRONG_SHIFT_LENGTH = 'A shift must be between 1 minute and 24 hours, please enter the end time by hand!',
+	SHIFT_IS_OPEN = 'You are still clocked in at this workplace, please clock out first!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }

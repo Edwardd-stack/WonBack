@@ -4,4 +4,4 @@ export { LEGAL_BASIS, type LegalBasisCode, type WageItemType } from './legal-bas
 export * from './severance.js';
 export * from './types.js';
 export { DEFAULT_WAGE_RULES, findWageRule } from './wage-rule.js';
-export { addDays, isWithin, toKstDate } from './date.js';
+export { addDays, isWithin, toKstDate, toKstMinutes, weekdayOf } from './date.js';

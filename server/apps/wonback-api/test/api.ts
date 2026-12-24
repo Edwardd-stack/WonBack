@@ -17,6 +17,23 @@ const SIGNUP = `mutation ($input: MemberInput!) {
 	signup(input: $input) { _id memberNick memberType memberPhone memberLanguage memberStatus accessToken }
 }`;
 
+/** A made-up workplace: Monday to Friday, 40 hours, one hour break. */
+export const WORKPLACE_INPUT = {
+	workplaceName: 'Sample Factory',
+	workplaceRegion: 'DAEJEON',
+	workplaceIndustry: 'MANUFACTURING',
+	workplaceSize: 'UNDER_5',
+	workplaceExemptType: 'NONE',
+	wageType: 'HOURLY',
+	wageAmount: 11_000,
+	weeklyHours: 40,
+	workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
+	payDay: 10,
+	breakMinutes: 60,
+	hasContract: true,
+	startedAt: '2026-01-05',
+};
+
 let phone = 10_000_000;
 
 /** Starts the real app on the temporary database, with short helpers for GraphQL calls. */

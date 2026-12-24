@@ -12,7 +12,7 @@ Clear work-hour records and transparent pay calculation for foreign workers in K
 
 ```
 server/                  NestJS 모노레포
-├── apps/wonback-api     GraphQL API (회원·동의·근무지 완료, 나머지 준비 중)
+├── apps/wonback-api     GraphQL API (회원·동의·근무지·출퇴근 완료, 나머지 준비 중)
 ├── apps/wonback-batch   알림 배치 (준비 중)
 └── libs/wage-engine     급여 계산 엔진 (순수 TypeScript)
 ```
