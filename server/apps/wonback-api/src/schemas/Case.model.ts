@@ -4,6 +4,11 @@ import { CaseStatus, CaseType } from '../libs/enums/case.enum.js';
 import { Language, Region } from '../libs/enums/common.enum.js';
 import { Industry } from '../libs/enums/workplace.enum.js';
 
+const CasePaymentSchema = new Schema(
+	{ month: { type: String, required: true }, amount: { type: Number, required: true } },
+	{ _id: false },
+);
+
 const CaseSchema = new Schema<Case>(
 	{
 		memberId: { type: Schema.Types.ObjectId, ref: 'Member', required: true, immutable: true },
@@ -16,6 +21,12 @@ const CaseSchema = new Schema<Case>(
 		casePeriodStart: { type: String, required: true },
 		casePeriodEnd: { type: String, required: true },
 		caseReportedAmount: { type: Number, required: true },
+		casePayments: { type: [CasePaymentSchema], default: [] },
+		caseSeverancePaid: { type: Number, default: null },
+		caseCalcVersion: { type: Number, default: 0 },
+		caseCalcAmount: { type: Number, default: null },
+		caseExpireAt: { type: String, default: null },
+		caseExpiredAmount: { type: Number, default: null },
 		caseSettledAmount: { type: Number, default: null },
 		caseDesc: { type: String, default: null },
 		filedAt: { type: String, default: null },
@@ -27,6 +38,7 @@ const CaseSchema = new Schema<Case>(
 
 CaseSchema.index({ caseStatus: 1, caseRegion: 1, caseIndustry: 1, createdAt: 1 });
 CaseSchema.index({ memberId: 1, createdAt: 1 });
+CaseSchema.index({ caseExpireAt: 1 });
 CaseSchema.index({ workplaceId: 1, caseStatus: 1 });
 
 export default CaseSchema;

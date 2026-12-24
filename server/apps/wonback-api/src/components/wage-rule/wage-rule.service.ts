@@ -6,7 +6,7 @@ import {
 	type OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { addDays, type DateString, toKstDate } from '@wonback/wage-engine';
+import { addDays, type DateRange, type DateString, toKstDate } from '@wonback/wage-engine';
 import { Model, type Types } from 'mongoose';
 import { WageRule } from '../../libs/dto/wage-rule/wage-rule.js';
 import { WageRuleInput, WageRuleUpdate } from '../../libs/dto/wage-rule/wage-rule.input.js';
@@ -37,6 +37,21 @@ export class WageRuleService implements OnModuleInit {
 			...rule,
 			effectiveTo: i + 1 < rules.length ? addDays(rules[i + 1].effectiveFrom, -1) : null,
 		}));
+	}
+
+	/**
+	 * The rules that are valid on any day of these ranges. They are locked first and read again after that,
+	 * so an admin cannot change a rule while a calculation is using it.
+	 */
+	public async takeRules(ranges: DateRange[]): Promise<WageRule[]> {
+		const needed = (await this.getWageRules()).filter(({ effectiveFrom, effectiveTo }) =>
+			ranges.some(({ from, to }) => effectiveFrom <= to && (effectiveTo === null || effectiveTo >= from)),
+		);
+		const ids = needed.map(({ _id }) => _id);
+		await this.wageRuleModel
+			.updateMany({ _id: { $in: ids }, ruleUsedAt: null }, { $set: { ruleUsedAt: new Date() } })
+			.exec();
+		return (await this.getWageRules()).filter(({ _id }) => ids.some((id) => id.equals(_id)));
 	}
 
 	/** ADMIN **/

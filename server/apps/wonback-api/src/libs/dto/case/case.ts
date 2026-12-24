@@ -1,10 +1,19 @@
-import { Field, Int, ObjectType } from '@nestjs/graphql';
-import type { DateString } from '@wonback/wage-engine';
+import { Field, Float, Int, ObjectType } from '@nestjs/graphql';
+import type { DateString, MonthString } from '@wonback/wage-engine';
 import type { Types } from 'mongoose';
 import { CaseAmountRange, CaseStatus, CaseType } from '../../enums/case.enum.js';
 import { Language, Region } from '../../enums/common.enum.js';
 import { Industry } from '../../enums/workplace.enum.js';
 import { TotalCounter } from '../common/pagination.js';
+
+@ObjectType()
+export class CasePayment {
+	@Field(() => String)
+	month: MonthString;
+
+	@Field(() => Int, { description: 'Won, gross: before tax and insurance (세전)' })
+	amount: number;
+}
 
 @ObjectType({ description: 'A question about the pay of one period. Seen by its owner only' })
 export class Case {
@@ -39,6 +48,27 @@ export class Case {
 
 	@Field(() => Int, { description: 'Difference in won, as the worker sees it' })
 	caseReportedAmount: number;
+
+	@Field(() => [CasePayment], { description: 'What was paid for each month. A missing month is unknown' })
+	casePayments: CasePayment[];
+
+	@Field(() => Int, { nullable: true })
+	caseSeverancePaid: number | null;
+
+	@Field(() => Int, { description: 'Version of the last calculation. 0 = not calculated yet' })
+	caseCalcVersion: number;
+
+	@Field(() => Float, {
+		nullable: true,
+		description: 'Difference in the last calculation. The lower one when the workplace size is unknown',
+	})
+	caseCalcAmount: number | null;
+
+	@Field(() => String, { nullable: true, description: 'Nearest limitation date that has not passed' })
+	caseExpireAt: DateString | null;
+
+	@Field(() => Float, { nullable: true, description: 'Part of the difference whose limitation date has passed' })
+	caseExpiredAmount: number | null;
 
 	@Field(() => Int, { nullable: true, description: 'Won, agreed and paid' })
 	caseSettledAmount: number | null;

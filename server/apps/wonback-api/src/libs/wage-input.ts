@@ -1,4 +1,5 @@
-import type { Contract, WorkLog as EngineWorkLog } from '@wonback/wage-engine';
+import type { Contract, WageRule as EngineWageRule, WorkLog as EngineWorkLog } from '@wonback/wage-engine';
+import type { WageRule } from './dto/wage-rule/wage-rule.js';
 import type { WorkLog } from './dto/work-log/work-log.js';
 import type { Workplace } from './dto/workplace/workplace.js';
 
@@ -35,4 +36,17 @@ export const toEngineLog = (log: WorkLog): EngineWorkLog => ({
 	startAt: log.workStartAt,
 	endAt: log.workEndAt,
 	breakMinutes: log.workBreakMinutes,
+});
+
+export const toEngineRule = (rule: WageRule): EngineWageRule => ({
+	effectiveFrom: rule.effectiveFrom,
+	effectiveTo: rule.effectiveTo,
+	minHourlyWage: rule.minHourlyWage,
+	overtimeRate: rule.overtimeRate,
+	nightRate: rule.nightRate,
+	holidayRate: rule.holidayRate,
+	holidayOver8Rate: rule.holidayOver8Rate,
+	lateInterestRate: rule.lateInterestRate,
+	probationMinRate: rule.probationMinRate,
+	limitationYears: rule.limitationYears,
 });

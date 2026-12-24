@@ -1,8 +1,8 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type DateString, isWithin, toKstDate } from '@wonback/wage-engine';
+import { addDays, type DateString, isWithin, toKstDate } from '@wonback/wage-engine';
 import { Model, type QueryFilter, type Types } from 'mongoose';
-import { Case, Cases, CaseSummaries } from '../../libs/dto/case/case.js';
+import { Case, CasePayment, Cases, CaseSummaries } from '../../libs/dto/case/case.js';
 import { CaseEvents, CaseEventsInquiry } from '../../libs/dto/case/case-event.js';
 import {
 	AllCasesInquiry,
@@ -16,9 +16,10 @@ import type { Evidence } from '../../libs/dto/evidence/evidence.js';
 import type { Workplace } from '../../libs/dto/workplace/workplace.js';
 import { CaseEventType, CaseStatus } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import type { CaseResult } from '../wage-calculation/calculation.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
 import { CaseEventService } from './case-event.service.js';
-import { canChangeStatus, EDITABLE_STATUSES } from './case-status.js';
+import { ACTIVE_STATUSES, canChangeStatus, EDITABLE_STATUSES } from './case-status.js';
 import { SUMMARY_FIELDS, toCaseSummary } from './case-summary.js';
 
 @Injectable()
@@ -32,7 +33,7 @@ export class CaseService {
 
 	public async createCase(memberId: Types.ObjectId, input: CaseInput): Promise<Case> {
 		const workplace = await this.workplaceService.findMine(memberId, input.workplaceId);
-		this.checkPeriod(workplace, input.casePeriodStart, input.casePeriodEnd);
+		this.checkPeriod(workplace, input.casePeriodStart, input.casePeriodEnd, input.casePayments);
 		const created = await this.caseModel.create(
 			Object.assign({}, input, {
 				memberId,
@@ -50,9 +51,13 @@ export class CaseService {
 		const current = await this.findMine(memberId, _id);
 		if (!EDITABLE_STATUSES.includes(current.caseStatus)) throw new ConflictException(Message.CASE_IS_FILED);
 
-		const { casePeriodStart = current.casePeriodStart, casePeriodEnd = current.casePeriodEnd } = fields;
+		const {
+			casePeriodStart = current.casePeriodStart,
+			casePeriodEnd = current.casePeriodEnd,
+			casePayments = current.casePayments,
+		} = fields;
 		const workplace = await this.workplaceService.findMine(memberId, current.workplaceId);
-		this.checkPeriod(workplace, casePeriodStart, casePeriodEnd);
+		this.checkPeriod(workplace, casePeriodStart, casePeriodEnd, casePayments);
 		return await this.save(current, {
 			...fields,
 			// The worker may have corrected the workplace since.
@@ -107,6 +112,22 @@ export class CaseService {
 		const found = await this.caseModel.findOne({ _id: caseId, memberId, deletedAt: null }).lean<Case>().exec();
 		if (!found) throw new NotFoundException(Message.NO_DATA_FOUND);
 		return found;
+	}
+
+	/** The workplace may have been corrected since the case was written, so the period is checked again. */
+	public async findForCalculation(memberId: Types.ObjectId, caseId: Types.ObjectId) {
+		const found = await this.findMine(memberId, caseId);
+		if (!ACTIVE_STATUSES.includes(found.caseStatus)) throw new ConflictException(Message.WRONG_CASE_STATUS);
+		const workplace = (await this.workplaceService.findMine(memberId, found.workplaceId)).toObject();
+		this.checkPeriod(workplace, found.casePeriodStart, found.casePeriodEnd, found.casePayments);
+		return { found, workplace };
+	}
+
+	/** Not a change by the member, so `__v` stays. An older calculation cannot replace a newer one. */
+	public async saveResult(caseId: Types.ObjectId, caseCalcVersion: number, result: CaseResult): Promise<void> {
+		await this.caseModel
+			.updateOne({ _id: caseId, caseCalcVersion: { $lte: caseCalcVersion } }, { $set: { ...result, caseCalcVersion } })
+			.exec();
 	}
 
 	/** ADMIN **/
@@ -173,10 +194,26 @@ export class CaseService {
 		return saved;
 	}
 
-	private checkPeriod({ startedAt, endedAt }: Workplace, start: DateString, end: DateString): void {
+	/** Pay is compared month by month, so a part of a month would always show a difference. */
+	private checkPeriod(
+		{ startedAt, endedAt }: Pick<Workplace, 'startedAt' | 'endedAt'>,
+		start: DateString,
+		end: DateString,
+		payments: CasePayment[] = [],
+	): void {
 		const employment = { from: startedAt, to: endedAt };
 		const isValid =
-			start <= end && end <= toKstDate(new Date()) && isWithin(start, employment) && isWithin(end, employment);
+			start <= end &&
+			end <= toKstDate(new Date()) &&
+			isWithin(start, employment) &&
+			isWithin(end, employment) &&
+			(start === startedAt || start.endsWith('-01')) &&
+			(end === endedAt || addDays(end, 1).endsWith('-01'));
 		if (!isValid) throw new BadRequestException(Message.WRONG_CASE_PERIOD);
+
+		const months = { from: start.slice(0, 7), to: end.slice(0, 7) };
+		if (!payments.every(({ month }) => isWithin(month, months))) {
+			throw new BadRequestException(Message.WRONG_PAYMENT_MONTH);
+		}
 	}
 }
