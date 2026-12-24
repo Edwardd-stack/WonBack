@@ -74,6 +74,9 @@ export enum Message {
 	WRONG_FILED_DATE = 'The filing date cannot be in the future!',
 	CASE_IS_FILED = 'A filed or finished case cannot be changed!',
 	WORKPLACE_HAS_CASE = 'This workplace has a case in progress, please finish it first!',
+	USED_RULE_DATE = 'There is already a rule from this day!',
+	RULE_IS_USED = 'This rule was used in a calculation and cannot be changed. Please add a new one!',
+	WRONG_CHECK_DATE = 'The check date cannot be in the future!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }
