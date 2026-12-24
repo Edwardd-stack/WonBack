@@ -46,6 +46,7 @@ export enum Message {
 	BLOCKED_USER = 'You have been blocked!',
 	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',
 	ONLY_SPECIFIC_ROLES_ALLOWED = 'Allowed only for members with specific roles!',
+	OUTDATED_CONSENT_VERSION = 'This consent text is out of date, please read the current one!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }
