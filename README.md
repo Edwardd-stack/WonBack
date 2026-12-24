@@ -12,7 +12,7 @@ Clear work-hour records and transparent pay calculation for foreign workers in K
 
 ```
 server/                  NestJS 모노레포
-├── apps/wonback-api     GraphQL API (준비 중)
+├── apps/wonback-api     GraphQL API (회원 API 완료, 나머지 준비 중)
 ├── apps/wonback-batch   알림 배치 (준비 중)
 └── libs/wage-engine     급여 계산 엔진 (순수 TypeScript)
 ```
@@ -24,8 +24,8 @@ Node.js 22 이상과 MongoDB 연결 주소가 필요합니다.
 ```bash
 cd server
 npm install
-cp .env.example .env      # MONGO_URI 등 값을 입력
-npm run start:dev         # http://localhost:3003/health
+cp .env.example .env      # MONGO_URI, SECRET_TOKEN 입력
+npm run start:dev         # http://localhost:3003/graphql
 npm run start:dev:batch   # http://localhost:3004/health
 npm test                  # 단위 테스트
 npm run test:e2e          # 임시 MongoDB를 자동으로 띄워 API까지 확인

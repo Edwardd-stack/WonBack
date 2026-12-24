@@ -1,0 +1,60 @@
+import type { INestApplication } from '@nestjs/common';
+import { getModelToken } from '@nestjs/mongoose';
+import { Test } from '@nestjs/testing';
+import type { Model } from 'mongoose';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { AppModule } from './../src/app.module.js';
+import { setupApp } from './../src/app.setup.js';
+import type { Member } from './../src/libs/dto/member/member.js';
+import type { MemberType } from './../src/libs/enums/member.enum.js';
+
+export interface GqlResult {
+	data: Record<string, any> | null;
+	errors?: { message: string; extensions: { code: string } }[];
+}
+
+const SIGNUP = `mutation ($input: MemberInput!) {
+	signup(input: $input) { _id memberNick memberType memberPhone memberLanguage memberStatus accessToken }
+}`;
+
+let phone = 10_000_000;
+
+/** Starts the real app on the temporary database, with short helpers for GraphQL calls. */
+export const startApi = async () => {
+	const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+	const app: INestApplication<App> = moduleRef.createNestApplication();
+	setupApp(app);
+	await app.init();
+
+	const members = app.get<Model<Member>>(getModelToken('Member'));
+
+	const gql = async (query: string, variables: object = {}, token?: string): Promise<GqlResult> => {
+		const req = request(app.getHttpServer()).post('/graphql').send({ query, variables });
+		if (token) void req.set('Authorization', `Bearer ${token}`);
+		return (await req).body as GqlResult;
+	};
+
+	const memberInput = (memberNick: string, extra: object = {}) => ({
+		memberNick,
+		memberPassword: 'test-password',
+		memberPhone: `010${phone++}`,
+		memberLanguage: 'UZ',
+		memberAdultConfirmed: true,
+		...extra,
+	});
+
+	const trySignup = (memberNick: string, extra: object = {}) => gql(SIGNUP, { input: memberInput(memberNick, extra) });
+
+	/** Signs up a member and, when asked, gives a role that signup refuses (ADMIN). */
+	const signup = async (memberNick: string, memberType?: MemberType) => {
+		const { data, errors } = await trySignup(memberNick);
+		if (!data) throw new Error(JSON.stringify(errors));
+		if (memberType) await members.updateOne({ memberNick }, { memberType });
+		return data.signup as { _id: string; accessToken: string } & Record<string, string>;
+	};
+
+	return { app, gql, members, signup, trySignup };
+};
+
+export const codeOf = (result: GqlResult) => result.errors?.[0]?.extensions.code;

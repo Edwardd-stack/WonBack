@@ -1,12 +1,17 @@
 import { validateEnv } from './env.js';
 
 describe('validateEnv', () => {
+	const env = { MONGO_URI: 'mongodb://127.0.0.1/test', SECRET_TOKEN: 'x'.repeat(32), OTHER: '1' };
+
 	it('names every missing setting', () => {
-		expect(() => validateEnv({})).toThrow('MONGO_URI');
+		expect(() => validateEnv({})).toThrow('MONGO_URI, SECRET_TOKEN');
+	});
+
+	it('rejects a short token secret', () => {
+		expect(() => validateEnv({ ...env, SECRET_TOKEN: 'short' })).toThrow('at least 32');
 	});
 
 	it('returns the settings unchanged when complete', () => {
-		const env = { MONGO_URI: 'mongodb://127.0.0.1/test', OTHER: '1' };
 		expect(validateEnv(env)).toBe(env);
 	});
 });

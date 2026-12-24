@@ -35,3 +35,13 @@ export enum Direction {
 	DESC = -1,
 }
 registerEnumType(Direction, { name: 'Direction' });
+
+export enum Message {
+	SOMETHING_WENT_WRONG = 'Something went wrong!',
+	NO_DATA_FOUND = 'No data found!',
+	USED_MEMBER_NICK_OR_PHONE = 'Already used member nick or phone!',
+	WRONG_NICK_OR_PASSWORD = 'Wrong member nick or password!',
+	BLOCKED_USER = 'You have been blocked!',
+	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',
+	ONLY_SPECIFIC_ROLES_ALLOWED = 'Allowed only for members with specific roles!',
+}
