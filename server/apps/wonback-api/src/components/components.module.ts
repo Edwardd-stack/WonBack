@@ -3,6 +3,8 @@ import { AuthModule } from './auth/auth.module.js';
 import { CaseModule } from './case/case.module.js';
 import { EvidenceModule } from './evidence/evidence.module.js';
 import { MemberModule } from './member/member.module.js';
+import { NoticeModule } from './notice/notice.module.js';
+import { NotificationModule } from './notification/notification.module.js';
 import { PetitionModule } from './petition/petition.module.js';
 import { PrivacyConsentModule } from './privacy-consent/privacy-consent.module.js';
 import { WageCalculationModule } from './wage-calculation/wage-calculation.module.js';
@@ -22,6 +24,8 @@ import { WorkplaceModule } from './workplace/workplace.module.js';
 		WageRuleModule,
 		WageCalculationModule,
 		PetitionModule,
+		NotificationModule,
+		NoticeModule,
 	],
 })
 export class ComponentsModule {}
