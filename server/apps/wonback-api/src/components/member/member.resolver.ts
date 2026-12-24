@@ -37,6 +37,12 @@ export class MemberResolver {
 		return memberNick;
 	}
 
+	@UseGuards(AuthGuard)
+	@Query(() => Member)
+	public async getMyProfile(@AuthMember('_id') memberId: Types.ObjectId): Promise<Member> {
+		return await this.memberService.getMember(memberId, memberId);
+	}
+
 	@UseGuards(WithoutGuard)
 	@Query(() => Member)
 	public async getMember(

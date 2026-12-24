@@ -768,6 +768,7 @@ type Query {
   getMember(memberId: String!): Member!
   getMyCases(input: MyCasesInquiry!): Cases!
   getMyPrivacyConsents: [PrivacyConsent!]!
+  getMyProfile: Member!
   getMyWorkplaces(input: OrdinaryInquiry!): Workplaces!
 
   """Open to everyone. Admins also see notices on HOLD"""
@@ -1016,6 +1017,16 @@ enum Weekday {
   WED
 }
 
+type WorkDaySummary {
+  date: String!
+  holidayMinutes: Int!
+
+  """Already part of the minutes above"""
+  nightMinutes: Int!
+  overtimeMinutes: Int!
+  regularMinutes: Int!
+}
+
 enum WorkDayType {
   OFF_DAY
   PUBLIC_HOLIDAY
@@ -1096,6 +1107,9 @@ Split by the same rules as the wage calculation. A shift belongs to the month it
 """
 type WorkLogSummary {
   absentDays: Int!
+
+  """Days with finished work, in order"""
+  days: [WorkDaySummary!]!
   employerClosedDays: Int!
 
   """Work on a legal holiday"""

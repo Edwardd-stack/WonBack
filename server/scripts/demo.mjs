@@ -1,0 +1,155 @@
+/**
+ * Starts the API on a temporary database with made-up data, to try the service without any setup:
+ *
+ *   npm run demo            (server)
+ *   npm run dev             (web)
+ *
+ * Accounts: demo_worker and demo_admin, password `wonback-demo`. Everything is gone after Ctrl+C.
+ * The data is sent through the public API, so it follows the same rules as the data of a real member.
+ */
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import mongoose from 'mongoose';
+
+const PORT = process.env.PORT_API ?? '3003';
+const API = `http://127.0.0.1:${PORT}`;
+const PASSWORD = 'wonback-demo';
+
+const mongod = await MongoMemoryServer.create();
+const uri = mongod.getUri('wonback-demo');
+const files = await mkdtemp(join(tmpdir(), 'wonback-demo-'));
+
+const api = spawn(process.execPath, ['dist/apps/wonback-api/main.js'], {
+	stdio: ['ignore', 'ignore', 'inherit'],
+	env: {
+		...process.env,
+		PORT_API: PORT,
+		MONGO_URI: uri,
+		SECRET_TOKEN: randomBytes(32).toString('hex'),
+		UPLOAD_DIR: join(files, 'uploads'),
+		EVIDENCE_DIR: join(files, 'evidences'),
+	},
+});
+
+const stop = async () => {
+	api.kill();
+	// Nothing here is kept, so there is no reason to wait until it is written to the disk.
+	mongod.instanceInfo?.instance.mongodProcess?.kill('SIGKILL');
+	await rm(files, { recursive: true, force: true });
+	process.exit(api.exitCode ?? 0);
+};
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
+api.on('exit', stop);
+
+const gql = async (query, variables, token) => {
+	const response = await fetch(`${API}/graphql`, {
+		method: 'POST',
+		headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) },
+		body: JSON.stringify({ query, variables }),
+	});
+	const { data, errors } = await response.json();
+	if (errors) throw new Error(`${errors[0].message} (${query.slice(0, 60)})`);
+	return Object.values(data)[0];
+};
+
+for (let i = 0; ; i++) {
+	try {
+		await gql('{ getWageRules { _id } }');
+		break;
+	} catch (err) {
+		if (i > 100) throw err;
+		await new Promise((resolve) => setTimeout(resolve, 200));
+	}
+}
+
+const signup = (memberNick, memberPhone, memberLanguage) =>
+	gql('mutation ($input: MemberInput!) { signup(input: $input) { _id accessToken } }', {
+		input: { memberNick, memberPhone, memberLanguage, memberPassword: PASSWORD, memberAdultConfirmed: true },
+	});
+
+const worker = await signup('demo_worker', '010-0000-0001', 'KO');
+const admin = await signup('demo_admin', '010-0000-0002', 'KO');
+// An administrator cannot be made through the API.
+const db = await mongoose.createConnection(uri).asPromise();
+await db.collection('members').updateOne({ memberNick: 'demo_admin' }, { $set: { memberType: 'ADMIN' } });
+await db.close();
+
+const asWorker = (query, variables) => gql(query, variables, worker.accessToken);
+
+// Two finished months and the current one, so that the demo looks the same on any day.
+const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const [year, month] = today.split('-').map(Number);
+const day = (monthOffset, date) => new Date(Date.UTC(year, month - 1 + monthOffset, date)).toISOString().slice(0, 10);
+const nextDay = (date) => new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
+
+const workplace = await asWorker('mutation ($input: WorkplaceInput!) { createWorkplace(input: $input) { _id } }', {
+	input: {
+		workplaceName: '샘플 제조업체',
+		workplaceRegion: 'GYEONGGI',
+		workplaceIndustry: 'MANUFACTURING',
+		workplaceSize: 'FROM_5_TO_29',
+		workplaceExemptType: 'NONE',
+		wageType: 'HOURLY',
+		wageAmount: 11_000,
+		wageIncludesWeeklyHoliday: false,
+		weeklyHours: 40,
+		workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
+		weeklyHolidayDay: 'SUN',
+		payDay: 10,
+		payMonthOffset: 1,
+		breakMinutes: 60,
+		hasContract: true,
+		startedAt: day(-2, 1),
+	},
+});
+
+for (let date = day(-2, 1), i = 0; date < today; date = nextDay(date)) {
+	if ([0, 6].includes(new Date(date).getUTCDay())) continue;
+	i++;
+	const end = i % 9 === 0 ? '22:30' : i % 4 === 0 ? '20:00' : '18:00';
+	const log = await asWorker('mutation ($input: WorkLogInput!) { createWorkLog(input: $input) { _id workDayType } }', {
+		input: {
+			workplaceId: workplace._id,
+			workDate: date,
+			workStatus: 'WORKED',
+			workStartAt: `${date}T09:00:00+09:00`,
+			workEndAt: `${date}T${end}:00+09:00`,
+		},
+	});
+	if (log.workDayType !== 'WORKDAY') {
+		await asWorker('mutation ($id: String!) { removeWorkLog(workLogId: $id) { _id } }', { id: log._id });
+	}
+}
+
+const checked = await asWorker('mutation ($input: CaseInput!) { createCase(input: $input) { _id } }', {
+	input: {
+		workplaceId: workplace._id,
+		caseTypes: ['OVERTIME', 'NIGHT'],
+		caseLanguage: 'KO',
+		casePeriodStart: day(-1, 1),
+		casePeriodEnd: day(0, 0),
+		caseReportedAmount: 0,
+		casePayments: [{ month: day(-1, 1).slice(0, 7), amount: 2_376_000 }],
+	},
+});
+await asWorker('mutation ($id: String!) { calculateWage(caseId: $id) { _id } }', { id: checked._id });
+
+const NOTICES = {
+	KO: ['샘플 데이터 안내', '이 화면의 사업장, 근무 기록, 금액은 모두 만들어 낸 예시입니다.'],
+	EN: ['About the sample data', 'The workplace, the working hours and the amounts shown here are all made up.'],
+	UZ: ['Namuna maʼlumotlar haqida', 'Bu yerdagi ish joyi, ish vaqtlari va summalar oʻylab topilgan namunadir.'],
+};
+for (const [noticeLanguage, [noticeTitle, noticeContent]] of Object.entries(NOTICES)) {
+	await gql(
+		'mutation ($input: NoticeInput!) { createNoticeByAdmin(input: $input) { _id } }',
+		{ input: { noticeCategory: 'NOTICE', noticeStatus: 'ACTIVE', noticeLanguage, noticeTitle, noticeContent } },
+		admin.accessToken,
+	);
+}
+
+console.log(`Demo API: ${API}/graphql\nAccounts: demo_worker, demo_admin (password ${PASSWORD})`);

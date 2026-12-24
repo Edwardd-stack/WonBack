@@ -1,7 +1,17 @@
 import { addDays, dayOfMonth, monthOf } from './date.js';
 import { getPayPolicy, getWorkplaceSize } from './policy.js';
-import { Contract, DateRange, KnownWorkplaceSize, MonthString, WorkLog, WorkStatus } from './types.js';
+import { Contract, DateRange, DateString, KnownWorkplaceSize, MonthString, WorkLog, WorkStatus } from './types.js';
 import { classifyWorkTime, isClosedShift } from './work-time.js';
+
+export interface DaySummary {
+	date: DateString;
+	regularMinutes: number;
+	overtimeMinutes: number;
+	/** Work on a legal holiday, hours over 8 included. */
+	holidayMinutes: number;
+	/** 22:00–06:00. Already part of the minutes above. */
+	nightMinutes: number;
+}
 
 export interface MonthSummary {
 	month: MonthString;
@@ -21,6 +31,8 @@ export interface MonthSummary {
 	openShifts: number;
 	/** The split depends on the number of employees, which is unknown. Shown as for a workplace under 5. */
 	needsWorkplaceSize: boolean;
+	/** Days with finished work, by the day the shift starts on. */
+	days: DaySummary[];
 }
 
 /** Logs needed for a month: a week may begin in the month before, and its hours count toward the weekly limit. */
@@ -39,12 +51,20 @@ export const summarizeMonth = (contract: Contract, workLogs: WorkLog[], month: M
 		const days = classifyWorkTime(workLogs, contract, (date) => {
 			const size = getWorkplaceSize(contract, date);
 			return getPayPolicy(size === 'UNKNOWN' ? unknownSize : size, contract);
-		}).filter(({ date }) => monthOf(date) === month);
-		const sum = (pick: (day: (typeof days)[number]) => number) => days.reduce((total, day) => total + pick(day), 0);
+		})
+			.filter(({ date }) => monthOf(date) === month)
+			.map((day): DaySummary => ({
+				date: day.date,
+				regularMinutes: day.regularMinutes,
+				overtimeMinutes: day.overtimeMinutes,
+				holidayMinutes: day.holidayMinutes + day.holidayOver8Minutes,
+				nightMinutes: day.nightMinutes,
+			}));
+		const sum = (pick: (day: DaySummary) => number) => days.reduce((total, day) => total + pick(day), 0);
 
 		const regularMinutes = sum((day) => day.regularMinutes);
 		const overtimeMinutes = sum((day) => day.overtimeMinutes);
-		const holidayMinutes = sum((day) => day.holidayMinutes + day.holidayOver8Minutes);
+		const holidayMinutes = sum((day) => day.holidayMinutes);
 		return {
 			workedMinutes: regularMinutes + overtimeMinutes + holidayMinutes,
 			regularMinutes,
@@ -52,6 +72,7 @@ export const summarizeMonth = (contract: Contract, workLogs: WorkLog[], month: M
 			holidayMinutes,
 			nightMinutes: sum((day) => day.nightMinutes),
 			workedDays: days.length,
+			days,
 		};
 	};
 

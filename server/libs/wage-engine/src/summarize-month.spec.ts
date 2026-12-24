@@ -17,7 +17,16 @@ const summarize = (logs: WorkLog[], month: string, overrides = {}) =>
 describe('summarizeMonth', () => {
 	it('adds up a normal month', () => {
 		// March 2026 has 22 weekdays.
-		expect(summarize(fullDays('2026-03-01', '2026-03-31'), '2026-03')).toEqual({
+		const { days, ...summary } = summarize(fullDays('2026-03-01', '2026-03-31'), '2026-03');
+		expect(days).toHaveLength(22);
+		expect(days[0]).toEqual({
+			date: '2026-03-02',
+			regularMinutes: 480,
+			overtimeMinutes: 0,
+			holidayMinutes: 0,
+			nightMinutes: 0,
+		});
+		expect(summary).toEqual({
 			month: '2026-03',
 			workedMinutes: 22 * 480,
 			regularMinutes: 22 * 480,

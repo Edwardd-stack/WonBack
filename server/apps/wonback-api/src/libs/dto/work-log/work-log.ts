@@ -1,5 +1,5 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
-import type { DateString, MonthString, MonthSummary } from '@wonback/wage-engine';
+import type { DateString, DaySummary, MonthString, MonthSummary } from '@wonback/wage-engine';
 import type { Types } from 'mongoose';
 import { WorkDayType, WorkSource, WorkStatus } from '../../enums/work-log.enum.js';
 import { TotalCounter } from '../common/pagination.js';
@@ -72,6 +72,24 @@ export class WorkLogs {
 	metaCounter: TotalCounter[];
 }
 
+@ObjectType()
+export class WorkDaySummary implements DaySummary {
+	@Field(() => String)
+	date: DateString;
+
+	@Field(() => Int)
+	regularMinutes: number;
+
+	@Field(() => Int)
+	overtimeMinutes: number;
+
+	@Field(() => Int)
+	holidayMinutes: number;
+
+	@Field(() => Int, { description: 'Already part of the minutes above' })
+	nightMinutes: number;
+}
+
 @ObjectType({
 	description: 'Split by the same rules as the wage calculation. A shift belongs to the month it starts in',
 })
@@ -113,4 +131,7 @@ export class WorkLogSummary implements MonthSummary {
 		description: 'The split depends on the number of employees, which is unknown. Shown as for a workplace under 5',
 	})
 	needsWorkplaceSize: boolean;
+
+	@Field(() => [WorkDaySummary], { description: 'Days with finished work, in order' })
+	days: WorkDaySummary[];
 }
