@@ -1,8 +1,9 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import type { Types } from 'mongoose';
-import { WorkLog } from '../../libs/dto/work-log/work-log.js';
+import { WorkLog, WorkLogs } from '../../libs/dto/work-log/work-log.js';
+import { WorkLogInput, WorkLogsInquiry, WorkLogUpdate } from '../../libs/dto/work-log/work-log.input.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -31,5 +32,45 @@ export class WorkLogResolver {
 		@AuthMember('_id') memberId: Types.ObjectId,
 	): Promise<WorkLog> {
 		return await this.workLogService.clockOut(memberId, workLogId);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Mutation(() => WorkLog, { description: 'Records a past day by hand' })
+	public async createWorkLog(
+		@Args('input') input: WorkLogInput,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<WorkLog> {
+		return await this.workLogService.createWorkLog(memberId, input);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Mutation(() => WorkLog, { description: 'Corrects a record. The old values stay in workHistory' })
+	public async updateWorkLog(
+		@Args('input') input: WorkLogUpdate,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<WorkLog> {
+		return await this.workLogService.updateWorkLog(memberId, input);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Mutation(() => WorkLog)
+	public async removeWorkLog(
+		@Args('workLogId', { type: () => String }, ParseObjectIdPipe) workLogId: Types.ObjectId,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<WorkLog> {
+		return await this.workLogService.removeWorkLog(memberId, workLogId);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Query(() => WorkLogs)
+	public async getWorkLogs(
+		@Args('input') input: WorkLogsInquiry,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<WorkLogs> {
+		return await this.workLogService.getWorkLogs(memberId, input);
 	}
 }
