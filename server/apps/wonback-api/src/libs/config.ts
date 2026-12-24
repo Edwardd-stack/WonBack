@@ -40,3 +40,8 @@ export const CONSENT_VERSIONS: Record<PrivacyConsentType, string> = {
 	[PrivacyConsentType.SERVICE]: '1.0',
 	[PrivacyConsentType.AI_OVERSEAS_TRANSFER]: '1.0',
 };
+
+/** Days before a limitation date on which a worker is reminded. */
+export const DEADLINE_REMINDER_DAYS = [90, 30, 7];
+/** A shift without an end is probably forgotten after this time. */
+export const OPEN_SHIFT_REMINDER_HOURS = 12;

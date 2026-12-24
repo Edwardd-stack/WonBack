@@ -71,7 +71,11 @@ export class WageCalculationService {
 			inputHash: hashInput(input),
 		});
 
-		await this.caseService.saveResult(found._id, calculation.calcVersion, toCaseResult(scenarios));
+		await this.caseService.saveResult(
+			found._id,
+			calculation.calcVersion,
+			toCaseResult(scenarios, calculation.calcAsOf),
+		);
 		if (isNew) {
 			const eventType = CaseEventType.CALCULATED;
 			await this.caseEventService.record({ caseId, actorId: memberId, eventType, eventRefId: calculation._id });

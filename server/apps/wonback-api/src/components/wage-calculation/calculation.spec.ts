@@ -1,5 +1,5 @@
 import type { MonthlySettlement, WageCalculationInput, WageScenario } from '@wonback/wage-engine';
-import { getPaidRanges, hashInput, toCaseResult, withWeekBefore } from './calculation.js';
+import { getNextExpireAt, getPaidRanges, hashInput, toCaseResult, withWeekBefore } from './calculation.js';
 
 const settlement = (extra: Partial<MonthlySettlement>): MonthlySettlement => ({
 	month: '2026-03',
@@ -46,37 +46,54 @@ describe('getPaidRanges', () => {
 });
 
 describe('toCaseResult', () => {
+	const asOf = '2026-07-20';
+
 	it('takes the nearest date that has not passed and sums what has expired', () => {
-		const result = toCaseResult([
-			scenario(
-				[
-					settlement({ difference: 30, expireAt: '2026-01-10', isExpired: true }),
-					settlement({ difference: 0, expireAt: '2026-02-10' }),
-					settlement({ difference: 50, expireAt: '2027-05-10' }),
-					settlement({ difference: 20, expireAt: '2027-04-10' }),
-				],
-				settlement({ difference: 5, expireAt: '2027-03-01' }),
-			),
-		]);
+		const result = toCaseResult(
+			[
+				scenario(
+					[
+						settlement({ difference: 30, expireAt: '2026-01-10', isExpired: true }),
+						settlement({ difference: 0, expireAt: '2026-02-10' }),
+						settlement({ difference: 50, expireAt: '2027-05-10' }),
+						settlement({ difference: 20, expireAt: '2027-04-10' }),
+					],
+					settlement({ difference: 5, expireAt: '2027-03-01' }),
+				),
+			],
+			asOf,
+		);
 		expect(result).toEqual({ caseCalcAmount: 105, caseExpireAt: '2027-03-01', caseExpiredAmount: 30 });
 	});
 
 	it('shows 0 when the pay was correct or higher', () => {
-		const result = toCaseResult([scenario([settlement({}), settlement({ difference: -10 })])]);
+		const result = toCaseResult([scenario([settlement({}), settlement({ difference: -10 })])], asOf);
 		expect(result).toEqual({ caseCalcAmount: 0, caseExpireAt: null, caseExpiredAmount: 0 });
 	});
 
 	it('shows no amount when no payment was entered', () => {
-		const result = toCaseResult([scenario([settlement({ paidAmount: null, difference: null })])]);
+		const result = toCaseResult([scenario([settlement({ paidAmount: null, difference: null })])], asOf);
 		expect(result).toEqual({ caseCalcAmount: null, caseExpireAt: null, caseExpiredAmount: null });
 	});
 
 	it('shows the lower of two results, but keeps a date that only one of them has', () => {
-		const result = toCaseResult([
-			scenario([settlement({ difference: 70 })]),
-			scenario([settlement({ difference: 0 })]),
-		]);
+		const result = toCaseResult(
+			[scenario([settlement({ difference: 70 })]), scenario([settlement({ difference: 0 })])],
+			asOf,
+		);
 		expect(result).toEqual({ caseCalcAmount: 0, caseExpireAt: '2029-04-10', caseExpiredAmount: 0 });
+	});
+
+	it('moves on to the next date when the nearest one has passed', () => {
+		const scenarios = [
+			scenario([
+				settlement({ difference: 10, expireAt: '2027-04-10' }),
+				settlement({ difference: 10, expireAt: '2027-05-10' }),
+			]),
+		];
+		expect(getNextExpireAt(scenarios, '2027-04-10')).toBe('2027-04-10');
+		expect(getNextExpireAt(scenarios, '2027-04-11')).toBe('2027-05-10');
+		expect(getNextExpireAt(scenarios, '2027-05-11')).toBeNull();
 	});
 });
 
