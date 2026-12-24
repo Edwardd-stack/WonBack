@@ -125,7 +125,8 @@
 		"RULE_IS_USED": "This rule was used in a calculation. Please add a new one.",
 		"WRONG_CHECK_DATE": "The check date cannot be in the future.",
 		"NOT_ALLOWED_REQUEST": "This request is not allowed.",
-		"PROVIDE_ALLOWED_FORMAT": "Only JPG and PNG pictures are possible."
+		"PROVIDE_ALLOWED_FORMAT": "Only JPG and PNG pictures are possible.",
+		"unavailable": "This cannot be loaded right now. Please try again soon."
 	},
 	"landing": {
 		"title": "Record your hours\nand check your pay",
@@ -583,5 +584,55 @@
 		"UZ": "Uzbek",
 		"RU": "Russian",
 		"VI": "Vietnamese"
+	},
+	"rules": {
+		"title": "Calculation rules",
+		"intro": "WonBack uses the rules that were in force on the day of work. Every rule links to its official source.",
+		"current": "Rules of {year}",
+		"minWage": "Minimum wage (최저임금)",
+		"minWageText": "The lowest pay for one hour.",
+		"overtime": "Overtime (연장근로)",
+		"overtimeText": "Hours over 8 a day or 40 a week. For workplaces with 5 people or more.",
+		"night": "Night work (야간근로)",
+		"nightText": "From 22:00 to 06:00. For workplaces with 5 people or more.",
+		"holiday": "Holiday work (휴일근로)",
+		"holidayText": "The first number is up to 8 hours, the second is for the hours after that.",
+		"weekly": "Weekly holiday pay (주휴수당)",
+		"weeklyValue": "From 15 hours a week",
+		"weeklyText": "One paid day off for a week in which you worked every agreed day.",
+		"probation": "Minimum wage in probation (수습)",
+		"probationText": "Only in the first 3 months of a contract of a year or longer, and not for simple labor.",
+		"interest": "Late interest (지연이자)",
+		"interestText": "The yearly rate for wages paid after the deadline. WonBack only shows an estimate.",
+		"limitation": "Time to claim",
+		"limitationValue": "{n} years",
+		"limitationText": "Counted from the day the wage was due.",
+		"extra": "+{n}%",
+		"percent": "{n}%",
+		"yearly": "{n}% a year",
+		"source": "Official source",
+		"years": "Minimum wage by year",
+		"checked": "Sources checked on {date}."
+	},
+	"cs": {
+		"title": "News and help",
+		"notices": "News",
+		"faq": "Questions and answers",
+		"terms": "Terms",
+		"none": "Nothing here yet."
+	},
+	"notif": {
+		"title": "Notifications",
+		"none": "No notifications.",
+		"readAll": "Mark all as read",
+		"new": "New",
+		"DEADLINE": "The time to claim ends on {date}",
+		"OPEN_SHIFT": "Please enter the end of your shift on {date}",
+		"CASE_STATUS": "The status of a pay check changed",
+		"AGENT_VERIFIED": "Your specialist profile was reviewed",
+		"CONSULTATION": "There is news about a consultation",
+		"MESSAGE": "You have a new message",
+		"COMMENT": "There is a new comment on your post",
+		"LIKE": "Somebody liked your post"
 	}
 }

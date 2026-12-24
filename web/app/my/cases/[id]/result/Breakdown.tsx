@@ -4,9 +4,9 @@ import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { Icon } from '@/libs/components/icons';
+import { SourceLink } from '@/libs/components/SourceLink';
 import { Section } from '@/libs/components/ui';
 import { useFormat } from '@/libs/hooks/useFormat';
 import { groupItems, type Scenario, type WageItem } from '../../result';
@@ -38,7 +38,6 @@ const Formula = ({ item, showMonth }: { item: WageItem; showMonth: boolean }) =>
 /** Every amount with the numbers behind it, a plain explanation and the law it follows. */
 export const Breakdown = ({ scenario }: { scenario: Scenario }) => {
 	const t = useTranslations('result');
-	const common = useTranslations('common');
 	const { won } = useFormat();
 	return (
 		<Section divided title={t('breakdown')} sx={{ gap: 0.5 }}>
@@ -73,22 +72,9 @@ export const Breakdown = ({ scenario }: { scenario: Scenario }) => {
 									{t(`explain.${type as 'OVERTIME'}`)}
 								</Typography>
 								{[...sources.values()].map(({ title, url }) => (
-									<Link
-										key={title}
-										href={url}
-										target="_blank"
-										rel="noreferrer"
-										sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 14 }}
-									>
+									<SourceLink key={title} href={url}>
 										{title}
-										<Icon name="external" size={16} />
-										<Box
-											component="span"
-											sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}
-										>
-											{common('newWindow')}
-										</Box>
-									</Link>
+									</SourceLink>
 								))}
 							</Box>
 						</AccordionDetails>

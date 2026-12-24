@@ -125,7 +125,8 @@
 		"RULE_IS_USED": "Hisobda ishlatilgan qoida oʻzgartirilmaydi. Yangisini qoʻshing.",
 		"WRONG_CHECK_DATE": "Tekshirilgan sana bugundan kech boʻlishi mumkin emas.",
 		"NOT_ALLOWED_REQUEST": "Bu amalga ruxsat yoʻq.",
-		"PROVIDE_ALLOWED_FORMAT": "Faqat JPG va PNG rasmlar yuklanadi."
+		"PROVIDE_ALLOWED_FORMAT": "Faqat JPG va PNG rasmlar yuklanadi.",
+		"unavailable": "Hozir yuklab boʻlmadi. Birozdan keyin qayta urinib koʻring."
 	},
 	"landing": {
 		"title": "Ish vaqtingizni yozing\nva ish haqingizni tekshiring",
@@ -583,5 +584,55 @@
 		"UZ": "Oʻzbekcha",
 		"RU": "Ruscha",
 		"VI": "Vyetnamcha"
+	},
+	"rules": {
+		"title": "Hisoblash qoidalari",
+		"intro": "WonBack ish kunida amal qilgan qoidalar boʻyicha hisoblaydi. Har bir qoidada rasmiy manba havolasi bor.",
+		"current": "{year}-yil qoidalari",
+		"minWage": "Eng kam ish haqi (최저임금)",
+		"minWageText": "Bir soat uchun eng kam haq.",
+		"overtime": "Qoʻshimcha ish (연장근로)",
+		"overtimeText": "Kuniga 8 yoki haftasiga 40 soatdan oshgan vaqt. 5 va undan koʻp kishilik joylarda.",
+		"night": "Tungi ish (야간근로)",
+		"nightText": "22:00 dan 06:00 gacha. 5 va undan koʻp kishilik joylarda.",
+		"holiday": "Dam olish kunidagi ish (휴일근로)",
+		"holidayText": "Birinchi raqam 8 soatgacha, ikkinchisi undan keyingi vaqt uchun.",
+		"weekly": "Haftalik dam haqi (주휴수당)",
+		"weeklyValue": "Haftasiga 15 soatdan",
+		"weeklyText": "Kelishilgan barcha kunlar ishlangan haftada bir kunlik haq beriladi.",
+		"probation": "Sinov muddatida eng kam haq (수습)",
+		"probationText": "Faqat bir yil va undan uzoq shartnomaning birinchi 3 oyida, oddiy mehnat ishlaridan tashqari.",
+		"interest": "Kechikish foizi (지연이자)",
+		"interestText": "Muddatidan keyin toʻlangan haq uchun yillik foiz. WonBack faqat taxminini koʻrsatadi.",
+		"limitation": "Talab qilish muddati",
+		"limitationValue": "{n} yil",
+		"limitationText": "Haq toʻlanishi kerak boʻlgan kundan hisoblanadi.",
+		"extra": "+{n}%",
+		"percent": "{n}%",
+		"yearly": "yiliga {n}%",
+		"source": "Rasmiy manba",
+		"years": "Yillar boʻyicha eng kam haq",
+		"checked": "Manbalar {date} da tekshirilgan."
+	},
+	"cs": {
+		"title": "Eʼlonlar va yordam",
+		"notices": "Eʼlonlar",
+		"faq": "Koʻp soʻraladigan savollar",
+		"terms": "Shartlar",
+		"none": "Hozircha eʼlon yoʻq."
+	},
+	"notif": {
+		"title": "Bildirishnomalar",
+		"none": "Bildirishnoma yoʻq.",
+		"readAll": "Hammasini oʻqilgan qilish",
+		"new": "Yangi",
+		"DEADLINE": "Talab qilish muddati {date} da tugaydi",
+		"OPEN_SHIFT": "{date} dagi smenaning ketish vaqtini kiriting",
+		"CASE_STATUS": "Tekshiruv holati oʻzgardi",
+		"AGENT_VERIFIED": "Mutaxassis maʼlumotingiz koʻrib chiqildi",
+		"CONSULTATION": "Maslahat boʻyicha yangilik bor",
+		"MESSAGE": "Yangi xabar keldi",
+		"COMMENT": "Postingizga yangi izoh yozildi",
+		"LIKE": "Postingiz kimgadir yoqdi"
 	}
 }
