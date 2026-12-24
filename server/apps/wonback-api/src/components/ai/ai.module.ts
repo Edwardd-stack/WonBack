@@ -8,6 +8,6 @@ import { GeminiClient } from './gemini.client.js';
 @Module({
 	imports: [PrivacyConsentModule, MongooseModule.forFeature([{ name: 'AiUsage', schema: AiUsageSchema }])],
 	providers: [AiService, GeminiClient],
-	exports: [AiService],
+	exports: [MongooseModule, AiService],
 })
 export class AiModule {}

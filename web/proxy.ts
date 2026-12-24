@@ -9,4 +9,4 @@ export const proxy = (request: NextRequest): NextResponse => {
 	return NextResponse.redirect(url);
 };
 
-export const config = { matcher: ['/my/:path*', '/admin/:path*', '/agent/:path*'] };
+export const config = { matcher: ['/my/:path*', '/admin/:path*', '/agent/:path*', '/community/write'] };

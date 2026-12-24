@@ -10,6 +10,8 @@ registerEnumType(BoardArticleCategory, { name: 'BoardArticleCategory' });
 
 export enum BoardArticleStatus {
 	ACTIVE = 'ACTIVE',
+	/** Hidden by an admin. The writer still sees it. */
+	HOLD = 'HOLD',
 	DELETE = 'DELETE',
 }
 registerEnumType(BoardArticleStatus, { name: 'BoardArticleStatus' });

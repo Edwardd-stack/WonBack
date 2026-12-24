@@ -15,6 +15,6 @@ import { AgentService } from './agent.service.js';
 		MongooseModule.forFeature([{ name: 'AgentProfile', schema: AgentProfileSchema }]),
 	],
 	providers: [AgentResolver, AgentService],
-	exports: [AgentService],
+	exports: [MongooseModule, AgentService],
 })
 export class AgentModule {}

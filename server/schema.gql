@@ -126,6 +126,18 @@ input AllAgentsSearch {
   agentStatus: AgentStatus
 }
 
+input AllBoardArticlesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: AllBoardArticlesSearch!
+}
+
+input AllBoardArticlesSearch {
+  articleCategory: BoardArticleCategory
+  articleStatus: BoardArticleStatus
+}
+
 input AllCasesInquiry {
   direction: Direction
   limit: Int!
@@ -137,6 +149,84 @@ input AllCasesSearch {
   caseIndustry: Industry
   caseRegion: Region
   caseStatus: CaseStatus
+}
+
+type BoardArticle {
+  _id: String!
+  articleCategory: BoardArticleCategory!
+  articleComments: Int!
+
+  """Plain text"""
+  articleContent: String!
+  articleLanguage: Language!
+  articleLikes: Int!
+  articleStatus: BoardArticleStatus!
+  articleTitle: String!
+  createdAt: DateTime!
+  isMine: Boolean!
+  meLiked: Boolean!
+  updatedAt: DateTime!
+  writer: Writer!
+}
+
+enum BoardArticleCategory {
+  FREE
+  GUIDE
+  NEWS
+  QUESTION
+}
+
+input BoardArticleInput {
+  """GUIDE and NEWS are written by admins"""
+  articleCategory: BoardArticleCategory!
+  articleContent: String!
+  articleLanguage: Language!
+  articleTitle: String!
+}
+
+enum BoardArticleStatus {
+  ACTIVE
+  DELETE
+  HOLD
+}
+
+input BoardArticleStatusInput {
+  _id: String!
+  articleStatus: BoardArticleStatus!
+}
+
+input BoardArticleUpdate {
+  _id: String!
+  articleCategory: BoardArticleCategory
+  articleContent: String
+  articleLanguage: Language
+  articleTitle: String
+}
+
+type BoardArticles {
+  list: [BoardArticle!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input BoardArticlesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: BoardArticlesSearch!
+
+  """createdAt | articleLikes"""
+  sort: String
+}
+
+input BoardArticlesSearch {
+  articleCategory: BoardArticleCategory
+  articleLanguage: Language
+
+  """Written by the reader"""
+  isMine: Boolean
+
+  """Part of the title or the text"""
+  text: String
 }
 
 """
@@ -332,6 +422,13 @@ enum CaseType {
   WEEKLY_HOLIDAY
 }
 
+type CaseTypeCount {
+  key: CaseType!
+
+  """Rounded down to a multiple of `minimum`"""
+  workers: Int!
+}
+
 input CaseUpdate {
   _id: String!
   caseDesc: String
@@ -351,6 +448,44 @@ input CaseUpdate {
 type Cases {
   list: [Case!]!
   metaCounter: [TotalCounter!]!
+}
+
+type Comment {
+  _id: String!
+  articleId: String!
+
+  """Plain text"""
+  commentContent: String!
+  createdAt: DateTime!
+  isMine: Boolean!
+  updatedAt: DateTime!
+  writer: Writer!
+}
+
+input CommentInput {
+  articleId: String!
+  commentContent: String!
+}
+
+input CommentUpdate {
+  _id: String!
+  commentContent: String!
+}
+
+type Comments {
+  list: [Comment!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input CommentsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: CommentsSearch!
+}
+
+input CommentsSearch {
+  articleId: String!
 }
 
 enum ConsentScope {
@@ -454,6 +589,22 @@ input ConsultationsInquiry {
 input ConsultationsSearch {
   caseId: String
   consultationStatus: ConsultationStatus
+}
+
+type DashboardStats {
+  activeConsultations: Int!
+
+  """In the last 24 hours"""
+  aiRequests: Int!
+  articles: Int!
+  members: Int!
+
+  """In the last 30 days"""
+  newMembers: Int!
+  openCases: Int!
+
+  """Specialists who wait for the check"""
+  waitingAgents: Int!
 }
 
 """
@@ -636,6 +787,13 @@ enum Industry {
   MANUFACTURING
   RESTAURANT
   SERVICE
+}
+
+type IndustryCount {
+  key: Industry!
+
+  """Rounded down to a multiple of `minimum`"""
+  workers: Int!
 }
 
 enum Language {
@@ -833,7 +991,9 @@ type Mutation {
 
   """Waits for an admin before anyone can see it"""
   createAgentProfile(input: AgentProfileInput!): AgentProfile!
+  createBoardArticle(input: BoardArticleInput!): BoardArticle!
   createCase(input: CaseInput!): Case!
+  createComment(input: CommentInput!): Comment!
   createMessage(input: MessageInput!): ConsultationMessage!
   createNoticeByAdmin(input: NoticeInput!): Notice!
 
@@ -856,6 +1016,9 @@ type Mutation {
   """Saves a specialist, or takes it back"""
   likeTargetAgent(agentId: String!): AgentProfile!
 
+  """Likes an article, or takes it back"""
+  likeTargetBoardArticle(articleId: String!): BoardArticle!
+
   """Saves an open case, or takes it back"""
   likeTargetCase(caseId: String!): CaseSummary!
   login(input: LoginInput!): Member!
@@ -875,9 +1038,12 @@ type Mutation {
 
   """By the one who was asked"""
   rejectConsultation(consultationId: String!): Consultation!
+  removeBoardArticle(articleId: String!): BoardArticle!
 
   """Drafts only"""
   removeCase(caseId: String!): Case!
+  removeComment(commentId: String!): Comment!
+  removeCommentByAdmin(commentId: String!): Comment!
 
   """Erases the file"""
   removeEvidence(evidenceId: String!): Evidence!
@@ -912,9 +1078,14 @@ type Mutation {
   """Opens the shift again, only within 5 minutes after clocking out"""
   undoClockOut(workLogId: String!): WorkLog!
   updateAgentProfile(input: AgentProfileUpdate!): AgentProfile!
+  updateBoardArticle(input: BoardArticleUpdate!): BoardArticle!
+
+  """Hides an article or shows it again. The text belongs to its writer"""
+  updateBoardArticleByAdmin(input: BoardArticleStatusInput!): BoardArticle!
 
   """Until the case is filed"""
   updateCase(input: CaseUpdate!): Case!
+  updateComment(input: CommentUpdate!): Comment!
   updateEvidence(input: EvidenceUpdate!): Evidence!
   updateMember(input: MemberUpdate!): Member!
   updateMemberByAdmin(input: MemberUpdateByAdmin!): Member!
@@ -1183,6 +1354,15 @@ enum PrivacyConsentType {
   SERVICE
 }
 
+type PublicStats {
+  byCaseType: [CaseTypeCount!]!
+  byIndustry: [IndustryCount!]!
+  byRegion: [RegionCount!]!
+
+  """Groups with fewer workers are left out"""
+  minimum: Int!
+}
+
 type Query {
   checkAuth: String!
 
@@ -1194,15 +1374,22 @@ type Query {
 
   """The longest waiting first"""
   getAllAgentProfilesByAdmin(input: AllAgentsInquiry!): AgentProfiles!
+
+  """Also the hidden ones"""
+  getAllBoardArticlesByAdmin(input: AllBoardArticlesInquiry!): BoardArticles!
   getAllCasesByAdmin(input: AllCasesInquiry!): CaseSummaries!
   getAllMembersByAdmin(input: MembersInquiry!): Members!
+  getBoardArticle(articleId: String!): BoardArticle!
+  getBoardArticles(input: BoardArticlesInquiry!): BoardArticles!
 
   """The owner, and a specialist with the consent CASE_DETAIL"""
   getCase(caseId: String!): Case!
 
   """Who changed or opened the case, and when"""
   getCaseEvents(input: CaseEventsInquiry!): CaseEvents!
+  getComments(input: CommentsInquiry!): Comments!
   getConsultation(consultationId: String!): Consultation!
+  getDashboardStatsByAdmin: DashboardStats!
 
   """A link to the file that works for 5 minutes"""
   getEvidenceUrl(evidenceId: String!): SignedUrl!
@@ -1235,6 +1422,9 @@ type Query {
 
   """Newest first"""
   getPetitions(caseId: String!): [Petition!]!
+
+  """Rounded numbers of workers. Small groups are left out"""
+  getPublicStats: PublicStats!
   getUnreadNotificationCount: Int!
 
   """Newest first"""
@@ -1264,6 +1454,13 @@ enum Region {
   SEJONG
   SEOUL
   ULSAN
+}
+
+type RegionCount {
+  key: Region!
+
+  """Rounded down to a multiple of `minimum`"""
+  workers: Int!
 }
 
 type SignedUrl {
@@ -1789,4 +1986,15 @@ input WorkplaceUpdate {
 type Workplaces {
   list: [Workplace!]!
   metaCounter: [TotalCounter!]!
+}
+
+type Writer {
+  """For the page of a verified specialist"""
+  agentId: String
+
+  """AGENT only while the specialist is verified"""
+  memberType: MemberType!
+
+  """The nick, or the name of a verified specialist"""
+  name: String!
 }

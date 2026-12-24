@@ -1,4 +1,8 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { AdminHome } from './AdminHome';
 
-const AdminPage = () => redirect('/admin/members');
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations('nav'))('home') });
+
+const AdminPage = () => <AdminHome />;
 export default AdminPage;

@@ -22,9 +22,13 @@ type Documents = {
     "\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.UpdateWageRuleByAdminDocument,
     "\n\tmutation VerifyAgentProfileByAdmin($input: AgentVerifyInput!) {\n\t\tverifyAgentProfileByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tagentStatus\n\t\t}\n\t}\n": typeof types.VerifyAgentProfileByAdminDocument,
     "\n\tmutation CloseCaseByAdmin($caseId: String!) {\n\t\tcloseCaseByAdmin(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": typeof types.CloseCaseByAdminDocument,
+    "\n\tmutation UpdateBoardArticleByAdmin($input: BoardArticleStatusInput!) {\n\t\tupdateBoardArticleByAdmin(input: $input) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n": typeof types.UpdateBoardArticleByAdminDocument,
+    "\n\tmutation RemoveCommentByAdmin($commentId: String!) {\n\t\tremoveCommentByAdmin(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveCommentByAdminDocument,
     "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetAllMembersByAdminDocument,
     "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t\tmeLiked\n\t}\n": typeof types.GetAllCasesByAdminDocument,
     "\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetAllAgentProfilesByAdminDocument,
+    "\n\tquery GetAllBoardArticlesByAdmin($input: AllBoardArticlesInquiry!) {\n\t\tgetAllBoardArticlesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetAllBoardArticlesByAdminDocument,
+    "\n\tquery GetDashboardStatsByAdmin {\n\t\tgetDashboardStatsByAdmin {\n\t\t\tmembers\n\t\t\tnewMembers\n\t\t\twaitingAgents\n\t\t\topenCases\n\t\t\tactiveConsultations\n\t\t\tarticles\n\t\t\taiRequests\n\t\t}\n\t}\n": typeof types.GetDashboardStatsByAdminDocument,
     "\n\tmutation CreateAgentProfile($input: AgentProfileInput!) {\n\t\tcreateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": typeof types.CreateAgentProfileDocument,
     "\n\tmutation UpdateAgentProfile($input: AgentProfileUpdate!) {\n\t\tupdateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": typeof types.UpdateAgentProfileDocument,
     "\n\tmutation LikeTargetAgent($agentId: String!) {\n\t\tlikeTargetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": typeof types.LikeTargetAgentDocument,
@@ -49,6 +53,17 @@ type Documents = {
     "\n\tquery GetMyConsultations($input: ConsultationsInquiry!) {\n\t\tgetMyConsultations(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ConsultationFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ConsultationFields on Consultation {\n\t\t_id\n\t\tcaseId\n\t\tagentId\n\t\trequestedBy\n\t\tconsultationStatus\n\t\tconsentScopes\n\t\tconsentGivenAt\n\t\tconsentRevokedAt\n\t\tconsultationMessage\n\t\tcreatedAt\n\t\tworkerNick\n\t\tagentName\n\t\tagentType\n\t\tunreadMessages\n\t\tcaseSummary {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": typeof types.GetMyConsultationsDocument,
     "\n\tquery GetConsultation($consultationId: String!) {\n\t\tgetConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.GetConsultationDocument,
     "\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n": typeof types.GetMessagesDocument,
+    "\n\tmutation CreateBoardArticle($input: BoardArticleInput!) {\n\t\tcreateBoardArticle(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.CreateBoardArticleDocument,
+    "\n\tmutation UpdateBoardArticle($input: BoardArticleUpdate!) {\n\t\tupdateBoardArticle(input: $input) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n": typeof types.UpdateBoardArticleDocument,
+    "\n\tmutation RemoveBoardArticle($articleId: String!) {\n\t\tremoveBoardArticle(articleId: $articleId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveBoardArticleDocument,
+    "\n\tmutation LikeTargetBoardArticle($articleId: String!) {\n\t\tlikeTargetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n": typeof types.LikeTargetBoardArticleDocument,
+    "\n\tmutation CreateComment($input: CommentInput!) {\n\t\tcreateComment(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.CreateCommentDocument,
+    "\n\tmutation UpdateComment($input: CommentUpdate!) {\n\t\tupdateComment(input: $input) {\n\t\t\t...CommentFields\n\t\t}\n\t}\n": typeof types.UpdateCommentDocument,
+    "\n\tmutation RemoveComment($commentId: String!) {\n\t\tremoveComment(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveCommentDocument,
+    "\n\tquery GetBoardArticles($input: BoardArticlesInquiry!) {\n\t\tgetBoardArticles(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ArticleFields on BoardArticle {\n\t\t_id\n\t\tarticleCategory\n\t\tarticleStatus\n\t\tarticleLanguage\n\t\tarticleTitle\n\t\tarticleLikes\n\t\tarticleComments\n\t\tcreatedAt\n\t\tisMine\n\t\tmeLiked\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n\tfragment WriterFields on Writer {\n\t\tname\n\t\tmemberType\n\t\tagentId\n\t}\n": typeof types.GetBoardArticlesDocument,
+    "\n\tquery GetBoardArticle($articleId: String!) {\n\t\tgetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n": typeof types.GetBoardArticleDocument,
+    "\n\tquery GetComments($input: CommentsInquiry!) {\n\t\tgetComments(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CommentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CommentFields on Comment {\n\t\t_id\n\t\tcommentContent\n\t\tcreatedAt\n\t\tisMine\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n": typeof types.GetCommentsDocument,
+    "\n\tquery GetPublicStats {\n\t\tgetPublicStats {\n\t\t\tminimum\n\t\t\tbyCaseType {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyRegion {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyIndustry {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetPublicStatsDocument,
     "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.SignupDocument,
     "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.LoginDocument,
     "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": typeof types.AgreePrivacyConsentDocument,
@@ -106,9 +121,13 @@ const documents: Documents = {
     "\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.UpdateWageRuleByAdminDocument,
     "\n\tmutation VerifyAgentProfileByAdmin($input: AgentVerifyInput!) {\n\t\tverifyAgentProfileByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tagentStatus\n\t\t}\n\t}\n": types.VerifyAgentProfileByAdminDocument,
     "\n\tmutation CloseCaseByAdmin($caseId: String!) {\n\t\tcloseCaseByAdmin(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": types.CloseCaseByAdminDocument,
+    "\n\tmutation UpdateBoardArticleByAdmin($input: BoardArticleStatusInput!) {\n\t\tupdateBoardArticleByAdmin(input: $input) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n": types.UpdateBoardArticleByAdminDocument,
+    "\n\tmutation RemoveCommentByAdmin($commentId: String!) {\n\t\tremoveCommentByAdmin(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveCommentByAdminDocument,
     "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetAllMembersByAdminDocument,
     "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t\tmeLiked\n\t}\n": types.GetAllCasesByAdminDocument,
     "\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetAllAgentProfilesByAdminDocument,
+    "\n\tquery GetAllBoardArticlesByAdmin($input: AllBoardArticlesInquiry!) {\n\t\tgetAllBoardArticlesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetAllBoardArticlesByAdminDocument,
+    "\n\tquery GetDashboardStatsByAdmin {\n\t\tgetDashboardStatsByAdmin {\n\t\t\tmembers\n\t\t\tnewMembers\n\t\t\twaitingAgents\n\t\t\topenCases\n\t\t\tactiveConsultations\n\t\t\tarticles\n\t\t\taiRequests\n\t\t}\n\t}\n": types.GetDashboardStatsByAdminDocument,
     "\n\tmutation CreateAgentProfile($input: AgentProfileInput!) {\n\t\tcreateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": types.CreateAgentProfileDocument,
     "\n\tmutation UpdateAgentProfile($input: AgentProfileUpdate!) {\n\t\tupdateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": types.UpdateAgentProfileDocument,
     "\n\tmutation LikeTargetAgent($agentId: String!) {\n\t\tlikeTargetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": types.LikeTargetAgentDocument,
@@ -133,6 +152,17 @@ const documents: Documents = {
     "\n\tquery GetMyConsultations($input: ConsultationsInquiry!) {\n\t\tgetMyConsultations(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ConsultationFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ConsultationFields on Consultation {\n\t\t_id\n\t\tcaseId\n\t\tagentId\n\t\trequestedBy\n\t\tconsultationStatus\n\t\tconsentScopes\n\t\tconsentGivenAt\n\t\tconsentRevokedAt\n\t\tconsultationMessage\n\t\tcreatedAt\n\t\tworkerNick\n\t\tagentName\n\t\tagentType\n\t\tunreadMessages\n\t\tcaseSummary {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": types.GetMyConsultationsDocument,
     "\n\tquery GetConsultation($consultationId: String!) {\n\t\tgetConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.GetConsultationDocument,
     "\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n": types.GetMessagesDocument,
+    "\n\tmutation CreateBoardArticle($input: BoardArticleInput!) {\n\t\tcreateBoardArticle(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.CreateBoardArticleDocument,
+    "\n\tmutation UpdateBoardArticle($input: BoardArticleUpdate!) {\n\t\tupdateBoardArticle(input: $input) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n": types.UpdateBoardArticleDocument,
+    "\n\tmutation RemoveBoardArticle($articleId: String!) {\n\t\tremoveBoardArticle(articleId: $articleId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveBoardArticleDocument,
+    "\n\tmutation LikeTargetBoardArticle($articleId: String!) {\n\t\tlikeTargetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n": types.LikeTargetBoardArticleDocument,
+    "\n\tmutation CreateComment($input: CommentInput!) {\n\t\tcreateComment(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.CreateCommentDocument,
+    "\n\tmutation UpdateComment($input: CommentUpdate!) {\n\t\tupdateComment(input: $input) {\n\t\t\t...CommentFields\n\t\t}\n\t}\n": types.UpdateCommentDocument,
+    "\n\tmutation RemoveComment($commentId: String!) {\n\t\tremoveComment(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveCommentDocument,
+    "\n\tquery GetBoardArticles($input: BoardArticlesInquiry!) {\n\t\tgetBoardArticles(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ArticleFields on BoardArticle {\n\t\t_id\n\t\tarticleCategory\n\t\tarticleStatus\n\t\tarticleLanguage\n\t\tarticleTitle\n\t\tarticleLikes\n\t\tarticleComments\n\t\tcreatedAt\n\t\tisMine\n\t\tmeLiked\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n\tfragment WriterFields on Writer {\n\t\tname\n\t\tmemberType\n\t\tagentId\n\t}\n": types.GetBoardArticlesDocument,
+    "\n\tquery GetBoardArticle($articleId: String!) {\n\t\tgetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n": types.GetBoardArticleDocument,
+    "\n\tquery GetComments($input: CommentsInquiry!) {\n\t\tgetComments(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CommentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CommentFields on Comment {\n\t\t_id\n\t\tcommentContent\n\t\tcreatedAt\n\t\tisMine\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n": types.GetCommentsDocument,
+    "\n\tquery GetPublicStats {\n\t\tgetPublicStats {\n\t\t\tminimum\n\t\t\tbyCaseType {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyRegion {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyIndustry {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t}\n\t}\n": types.GetPublicStatsDocument,
     "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.SignupDocument,
     "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.LoginDocument,
     "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": types.AgreePrivacyConsentDocument,
@@ -231,6 +261,14 @@ export function graphql(source: "\n\tmutation CloseCaseByAdmin($caseId: String!)
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n\tmutation UpdateBoardArticleByAdmin($input: BoardArticleStatusInput!) {\n\t\tupdateBoardArticleByAdmin(input: $input) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateBoardArticleByAdmin($input: BoardArticleStatusInput!) {\n\t\tupdateBoardArticleByAdmin(input: $input) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RemoveCommentByAdmin($commentId: String!) {\n\t\tremoveCommentByAdmin(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RemoveCommentByAdmin($commentId: String!) {\n\t\tremoveCommentByAdmin(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -240,6 +278,14 @@ export function graphql(source: "\n\tquery GetAllCasesByAdmin($input: AllCasesIn
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetAllBoardArticlesByAdmin($input: AllBoardArticlesInquiry!) {\n\t\tgetAllBoardArticlesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetAllBoardArticlesByAdmin($input: AllBoardArticlesInquiry!) {\n\t\tgetAllBoardArticlesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetDashboardStatsByAdmin {\n\t\tgetDashboardStatsByAdmin {\n\t\t\tmembers\n\t\t\tnewMembers\n\t\t\twaitingAgents\n\t\t\topenCases\n\t\t\tactiveConsultations\n\t\t\tarticles\n\t\t\taiRequests\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetDashboardStatsByAdmin {\n\t\tgetDashboardStatsByAdmin {\n\t\t\tmembers\n\t\t\tnewMembers\n\t\t\twaitingAgents\n\t\t\topenCases\n\t\t\tactiveConsultations\n\t\t\tarticles\n\t\t\taiRequests\n\t\t}\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -336,6 +382,50 @@ export function graphql(source: "\n\tquery GetConsultation($consultationId: Stri
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n"): (typeof documents)["\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateBoardArticle($input: BoardArticleInput!) {\n\t\tcreateBoardArticle(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateBoardArticle($input: BoardArticleInput!) {\n\t\tcreateBoardArticle(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateBoardArticle($input: BoardArticleUpdate!) {\n\t\tupdateBoardArticle(input: $input) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateBoardArticle($input: BoardArticleUpdate!) {\n\t\tupdateBoardArticle(input: $input) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RemoveBoardArticle($articleId: String!) {\n\t\tremoveBoardArticle(articleId: $articleId) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RemoveBoardArticle($articleId: String!) {\n\t\tremoveBoardArticle(articleId: $articleId) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation LikeTargetBoardArticle($articleId: String!) {\n\t\tlikeTargetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation LikeTargetBoardArticle($articleId: String!) {\n\t\tlikeTargetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateComment($input: CommentInput!) {\n\t\tcreateComment(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateComment($input: CommentInput!) {\n\t\tcreateComment(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateComment($input: CommentUpdate!) {\n\t\tupdateComment(input: $input) {\n\t\t\t...CommentFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateComment($input: CommentUpdate!) {\n\t\tupdateComment(input: $input) {\n\t\t\t...CommentFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RemoveComment($commentId: String!) {\n\t\tremoveComment(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RemoveComment($commentId: String!) {\n\t\tremoveComment(commentId: $commentId) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetBoardArticles($input: BoardArticlesInquiry!) {\n\t\tgetBoardArticles(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ArticleFields on BoardArticle {\n\t\t_id\n\t\tarticleCategory\n\t\tarticleStatus\n\t\tarticleLanguage\n\t\tarticleTitle\n\t\tarticleLikes\n\t\tarticleComments\n\t\tcreatedAt\n\t\tisMine\n\t\tmeLiked\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n\tfragment WriterFields on Writer {\n\t\tname\n\t\tmemberType\n\t\tagentId\n\t}\n"): (typeof documents)["\n\tquery GetBoardArticles($input: BoardArticlesInquiry!) {\n\t\tgetBoardArticles(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ArticleFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ArticleFields on BoardArticle {\n\t\t_id\n\t\tarticleCategory\n\t\tarticleStatus\n\t\tarticleLanguage\n\t\tarticleTitle\n\t\tarticleLikes\n\t\tarticleComments\n\t\tcreatedAt\n\t\tisMine\n\t\tmeLiked\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n\tfragment WriterFields on Writer {\n\t\tname\n\t\tmemberType\n\t\tagentId\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetBoardArticle($articleId: String!) {\n\t\tgetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetBoardArticle($articleId: String!) {\n\t\tgetBoardArticle(articleId: $articleId) {\n\t\t\t...ArticleFields\n\t\t\tarticleContent\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetComments($input: CommentsInquiry!) {\n\t\tgetComments(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CommentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CommentFields on Comment {\n\t\t_id\n\t\tcommentContent\n\t\tcreatedAt\n\t\tisMine\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetComments($input: CommentsInquiry!) {\n\t\tgetComments(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CommentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CommentFields on Comment {\n\t\t_id\n\t\tcommentContent\n\t\tcreatedAt\n\t\tisMine\n\t\twriter {\n\t\t\t...WriterFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetPublicStats {\n\t\tgetPublicStats {\n\t\t\tminimum\n\t\t\tbyCaseType {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyRegion {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyIndustry {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetPublicStats {\n\t\tgetPublicStats {\n\t\t\tminimum\n\t\t\tbyCaseType {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyRegion {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t\tbyIndustry {\n\t\t\t\tkey\n\t\t\t\tworkers\n\t\t\t}\n\t\t}\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

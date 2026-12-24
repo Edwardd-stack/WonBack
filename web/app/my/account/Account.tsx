@@ -97,6 +97,7 @@ export const Account = () => {
 				{profile?.memberType === 'USER' && (
 					<LinkCard href="/my/workplaces" icon="building" title={t('workplaces')} text={t('workplacesText')} />
 				)}
+				<LinkCard href="/community" icon="people" title={nav('community')} text={t('communityText')} />
 				<LinkCard href="/rules" icon="won" title={nav('rules')} />
 				<LinkCard href="/cs" icon="info" title={nav('cs')} />
 			</Section>

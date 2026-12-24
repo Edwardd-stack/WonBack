@@ -42,6 +42,12 @@ const Home = async () => {
 					<Button href="/rules" variant="soft" sx={{ flex: '1 1 160px' }}>
 						{t('rules')}
 					</Button>
+					<Button href="/agents" variant="soft" sx={{ flex: '1 1 160px' }}>
+						{t('agents')}
+					</Button>
+					<Button href="/community" variant="soft" sx={{ flex: '1 1 160px' }}>
+						{t('community')}
+					</Button>
 				</Box>
 			</Box>
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>

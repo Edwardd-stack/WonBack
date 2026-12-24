@@ -1,6 +1,7 @@
 import type {
 	AgentStatus,
 	AgentType,
+	BoardArticleCategory,
 	CaseStatus,
 	CaseType,
 	ConsultationStatus,
@@ -14,6 +15,7 @@ import type {
 
 /** The order in which the choices are shown. The API gives its enums as types only. */
 export const enumValues = {
+	articleCategory: ['GUIDE', 'NEWS', 'QUESTION', 'FREE'],
 	language: ['KO', 'EN', 'UZ', 'RU', 'VI'],
 	agentType: ['LABOR_ATTORNEY', 'LAWYER', 'SUPPORT_CENTER'],
 	agentStatus: ['PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED'],
@@ -54,6 +56,7 @@ export const enumValues = {
 		'SHUTDOWN_ALLOWANCE',
 	],
 } as const satisfies {
+	articleCategory: BoardArticleCategory[];
 	language: Language[];
 	agentType: AgentType[];
 	agentStatus: AgentStatus[];

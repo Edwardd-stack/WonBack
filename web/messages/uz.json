@@ -52,7 +52,9 @@
 		"demo": "Koʻrib chiqish uchun namuna. Barcha ism va summalar oʻylab topilgan.",
 		"consultations": "Maslahat",
 		"openCases": "Soʻrovlar",
-		"agents": "Mutaxassislar"
+		"agents": "Mutaxassislar",
+		"community": "Hamjamiyat",
+		"articles": "Maqolalar"
 	},
 	"notFound": {
 		"title": "Sahifa topilmadi",
@@ -163,7 +165,9 @@
 		"f2Text": "Soat, soatbay haq, koeffitsiyent va qonun moddasi birga koʻrsatiladi.",
 		"f3Title": "Oʻz tilingizda, hujjat esa koreyscha",
 		"f3Text": "Koreys, ingliz yoki oʻzbek tilida foydalaning, natijani koreyscha PDF qilib oling.",
-		"scope": "Ishchi va ish beruvchi bir xil yozuv va bir xil qoidalarni koʻrishi uchun yaratilgan."
+		"scope": "Ishchi va ish beruvchi bir xil yozuv va bir xil qoidalarni koʻrishi uchun yaratilgan.",
+		"agents": "Mutaxassis topish",
+		"community": "Qoʻllanma va hamjamiyat"
 	},
 	"join": {
 		"signupTitle": "Ish vaqtingizni yozing\nva ish haqingizni tekshiring",
@@ -197,7 +201,7 @@
 	},
 	"consent": {
 		"serviceTitle": "Shaxsiy maʼlumotlarni yigʻish va ishlatish",
-		"serviceText": "Maqsad: ish yozuvlarini saqlash, ish haqini hisoblash, hujjat tayyorlash\nMaʼlumotlar: taxallus, mobil raqam, til, ish joyi va shartlari, ish vaqtlari, yuklangan hujjatlar\nMuddat: hisobdan foydalanish davrida\nRozi boʻlmasligingiz mumkin, lekin yozuvsiz hisoblab boʻlmagani uchun roʻyxatdan oʻtib boʻlmaydi.",
+		"serviceText": "Maqsad: ish yozuvlarini saqlash, ish haqini hisoblash, hujjat tayyorlash, shaxsni bildirmaydigan statistika\nMaʼlumotlar: taxallus, mobil raqam, til, ish joyi va shartlari, ish vaqtlari, yuklangan hujjatlar\nMuddat: hisobdan foydalanish davrida\nRozi boʻlmasligingiz mumkin, lekin yozuvsiz hisoblab boʻlmagani uchun roʻyxatdan oʻtib boʻlmaydi.",
 		"aiTitle": "AI uchun chet elga yuborish",
 		"aiText": "Qabul qiluvchi: Google LLC (Gemini API), AQSH va Google serverlari joylashgan boshqa davlatlar\nMaqsad: hujjatdan qiymatlarni oʻqish, tarjima\nMaʼlumotlar: faqat oʻzingiz tanlagan hujjat va matnlar\nQachon va qanday: AI tugmasi bosilganda, shifrlangan ulanish orqali\nMuddat: soʻrov bajarilguncha va Google siyosatida belgilangan muddat\nRozi boʻlmasangiz ham hammasini qoʻlda kiritish mumkin. Istalgan payt bekor qilasiz.",
 		"agreed": "{date} kuni rozilik berilgan",
@@ -210,7 +214,8 @@
 		"consents": "Maxfiylik roziliklari",
 		"workplaces": "Ish joylari",
 		"workplacesText": "Ish shartlarini koʻrish va tahrirlash",
-		"settings": "Koʻrinish"
+		"settings": "Koʻrinish",
+		"communityText": "Qoʻllanma, savol va suhbatlar"
 	},
 	"dash": {
 		"working": "Hozir ishdasiz",
@@ -900,5 +905,61 @@
 		"openText": "Mutaxassislar faqat hudud, soha, til, davr va summa oraligʻini koʻradi. Ism, kompaniya va aniq summa koʻrinmaydi.",
 		"isOpen": "Anonim soʻrovingiz ochiq. Taklif kelganda xabar beramiz.",
 		"withdraw": "Soʻrovni yopish"
+	},
+	"community": {
+		"title": "Hamjamiyat",
+		"search": "Sarlavha va matndan qidirish",
+		"mine": "Faqat meniki",
+		"write": "Yozish",
+		"edit": "Tahrirlash",
+		"none": "Hali maqola yoʻq.",
+		"category": {
+			"GUIDE": "Qoʻllanma",
+			"NEWS": "Yangiliklar",
+			"QUESTION": "Savol",
+			"FREE": "Suhbat"
+		},
+		"by": {
+			"AGENT": "tekshirilgan mutaxassis",
+			"ADMIN": "administrator"
+		},
+		"counts": "Yoqdi {likes} · Izoh {comments}",
+		"hidden": "Yashirilgan",
+		"hiddenNote": "Administrator bu maqolani yashirgan. Uni faqat muallif va administrator koʻradi.",
+		"publicNote": "Buni hamma oʻqiy oladi. Ism, telefon, ID raqam va kompaniya nomini yozmang.",
+		"like": "Yoqdi {n}",
+		"hide": "Yashirish",
+		"show": "Qayta koʻrsatish",
+		"removeAsk": "Maqola oʻchirilsinmi?",
+		"comments": "Izohlar {n}",
+		"noComments": "Birinchi izohni yozing.",
+		"comment": "Izoh",
+		"writeComment": "Izoh yozish",
+		"sendComment": "Yuborish",
+		"loginToComment": "Izoh yozish uchun kiring",
+		"removeCommentAsk": "Izoh oʻchirilsinmi?",
+		"statsTitle": "Statistika",
+		"statsText": "Aʼzolar nimani koʻp tekshiradi"
+	},
+	"stats": {
+		"title": "Statistika",
+		"note": "Oyligini tekshirganlar soni. {n} kishidan kam guruhlar koʻrsatilmaydi, sonlar {n} ga karrali qilib pastga yaxlitlanadi.",
+		"atLeast": "{n} va undan koʻp",
+		"byCaseType": "Nima tekshirilgan",
+		"byIndustry": "Soha",
+		"byRegion": "Hudud",
+		"tooFew": "Koʻrsatish uchun hali kam."
+	},
+	"adminHome": {
+		"title": "Umumiy holat",
+		"waitingAgents": "{n} ta mutaxassis tekshiruvni kutmoqda",
+		"members": "Aʼzolar",
+		"newMembers": "Oxirgi 30 kunda qoʻshilgan",
+		"openCases": "Ochiq soʻrovlar",
+		"activeConsultations": "Davom etayotgan maslahatlar",
+		"articles": "Maqolalar",
+		"aiRequests": "Oxirgi 24 soatdagi AI soʻrovlari",
+		"articlesText": "Yozish va qoidaga zid maqolalarni yashirish",
+		"rulesText": "Sana boʻyicha stavkalar va rasmiy manbalar"
 	}
 }

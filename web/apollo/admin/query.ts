@@ -56,3 +56,30 @@ export const GET_ALL_AGENTS = graphql(`
 		}
 	}
 `);
+
+export const GET_ALL_ARTICLES = graphql(`
+	query GetAllBoardArticlesByAdmin($input: AllBoardArticlesInquiry!) {
+		getAllBoardArticlesByAdmin(input: $input) {
+			list {
+				...ArticleFields
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`);
+
+export const GET_DASHBOARD_STATS = graphql(`
+	query GetDashboardStatsByAdmin {
+		getDashboardStatsByAdmin {
+			members
+			newMembers
+			waitingAgents
+			openCases
+			activeConsultations
+			articles
+			aiRequests
+		}
+	}
+`);

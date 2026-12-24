@@ -20,6 +20,8 @@ interface NavLink {
 	href: string;
 	key: keyof Messages['nav'];
 	icon: IconName;
+	/** Only in the menu of a wide screen: a phone has room for five. Its pages lead there as well. */
+	isExtra?: boolean;
 }
 
 const LINKS: Record<MemberType, NavLink[]> = {
@@ -29,18 +31,22 @@ const LINKS: Record<MemberType, NavLink[]> = {
 		{ href: '/my/cases', key: 'cases', icon: 'won' },
 		{ href: '/my/evidences', key: 'evidences', icon: 'file' },
 		{ href: '/my/consultations', key: 'consultations', icon: 'chat' },
+		{ href: '/community', key: 'community', icon: 'people', isExtra: true },
 	],
 	AGENT: [
 		{ href: '/agent', key: 'home', icon: 'home' },
 		{ href: '/agent/cases', key: 'openCases', icon: 'won' },
 		{ href: '/my/consultations', key: 'consultations', icon: 'chat' },
+		{ href: '/community', key: 'community', icon: 'people' },
 	],
 	ADMIN: [
+		{ href: '/admin', key: 'home', icon: 'home' },
 		{ href: '/admin/members', key: 'members', icon: 'people' },
 		{ href: '/admin/agents', key: 'agents', icon: 'check' },
 		{ href: '/admin/cases', key: 'cases', icon: 'won' },
 		{ href: '/admin/notices', key: 'notices', icon: 'chat' },
-		{ href: '/admin/rules', key: 'rules', icon: 'calendar' },
+		{ href: '/admin/rules', key: 'rules', icon: 'calendar', isExtra: true },
+		{ href: '/admin/articles', key: 'articles', icon: 'chat', isExtra: true },
 	],
 };
 
@@ -75,6 +81,7 @@ export const Shell = ({
 	const pathname = usePathname();
 	const role = useRole(!isLoggedIn);
 	const links = role ? LINKS[role] : [];
+	const mainLinks = links.filter(({ isExtra }) => !isExtra);
 
 	return (
 		<Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
@@ -186,7 +193,7 @@ export const Shell = ({
 						bottom: 0,
 						zIndex: 5,
 						display: { xs: 'grid', md: 'none' },
-						gridTemplateColumns: `repeat(${links.length || 1}, minmax(0, 1fr))`,
+						gridTemplateColumns: `repeat(${mainLinks.length || 1}, minmax(0, 1fr))`,
 						bgcolor: 'background.default',
 						borderTop: 1,
 						borderColor: 'divider',
@@ -196,7 +203,7 @@ export const Shell = ({
 						pb: 'max(8px, env(safe-area-inset-bottom))',
 					}}
 				>
-					{links.map(({ href, key, icon }) => {
+					{mainLinks.map(({ href, key, icon }) => {
 						const current = isCurrent(pathname, href);
 						return (
 							<Box

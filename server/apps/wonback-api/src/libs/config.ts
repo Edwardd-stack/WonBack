@@ -58,3 +58,10 @@ export const OPEN_SHIFT_REMINDER_HOURS = 12;
 
 /** A clock-out by mistake can be taken back within this time. Later it is a correction and stays in the history. */
 export const CLOCK_OUT_UNDO_MINUTES = 5;
+
+export const availableArticleSorts = ['createdAt', 'articleLikes'];
+export const MAX_ARTICLE_LENGTH = 5000;
+export const MAX_COMMENT_LENGTH = 1000;
+
+/** Public statistics leave out smaller groups, so that nobody can be recognized. */
+export const STATS_MINIMUM = 5;

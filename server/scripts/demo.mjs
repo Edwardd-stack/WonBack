@@ -183,43 +183,112 @@ await gql(
 	admin.accessToken,
 );
 
+/** Another made-up worker with a finished pay check. */
+const checkPay = async (member, workplace, caseTypes) => {
+	const place = await gql(
+		'mutation ($input: WorkplaceInput!) { createWorkplace(input: $input) { _id } }',
+		{
+			input: {
+				workplaceName: '샘플 물류센터',
+				workplaceRegion: 'SEOUL',
+				workplaceIndustry: 'LOGISTICS',
+				workplaceSize: 'UNDER_5',
+				workplaceExemptType: 'NONE',
+				wageType: 'HOURLY',
+				wageAmount: 11_500,
+				weeklyHours: 40,
+				workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
+				payDay: 10,
+				breakMinutes: 60,
+				hasContract: true,
+				startedAt: day(-2, 1),
+				...workplace,
+			},
+		},
+		member.accessToken,
+	);
+	const checked = await gql(
+		'mutation ($input: CaseInput!) { createCase(input: $input) { _id } }',
+		{
+			input: {
+				workplaceId: place._id,
+				caseTypes,
+				caseLanguage: 'UZ',
+				casePeriodStart: day(-1, 1),
+				casePeriodEnd: day(0, 0),
+				caseReportedAmount: 0,
+			},
+		},
+		member.accessToken,
+	);
+	await gql('mutation ($id: String!) { calculateWage(caseId: $id) { _id } }', { id: checked._id }, member.accessToken);
+	return checked._id;
+};
+
 // An open request of another worker. The specialist sees only the summary.
-const otherPlace = await gql(
-	'mutation ($input: WorkplaceInput!) { createWorkplace(input: $input) { _id } }',
-	{
-		input: {
-			workplaceName: '샘플 물류센터',
-			workplaceRegion: 'SEOUL',
-			workplaceIndustry: 'LOGISTICS',
-			workplaceSize: 'UNDER_5',
-			workplaceExemptType: 'NONE',
-			wageType: 'HOURLY',
-			wageAmount: 11_500,
-			weeklyHours: 40,
-			workDays: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
-			payDay: 10,
-			breakMinutes: 60,
-			hasContract: true,
-			startedAt: day(-2, 1),
-		},
-	},
-	neighbour.accessToken,
+const openCase = await checkPay(neighbour, {}, ['WEEKLY_HOLIDAY']);
+await gql('mutation ($id: String!) { submitCase(caseId: $id) { _id } }', { id: openCase }, neighbour.accessToken);
+
+// Enough workers for the public statistics, which leave out groups under five.
+await Promise.all(
+	Array.from({ length: 10 }, async (_, i) => {
+		const member = await signup(`demo_sample${i + 1}`, `010-0000-${1000 + i}`, 'UZ');
+		const workplace = { workplaceRegion: 'GYEONGGI', workplaceIndustry: 'MANUFACTURING', workplaceName: '샘플 공장' };
+		await checkPay(member, workplace, i < 5 ? ['OVERTIME', 'NIGHT'] : ['OVERTIME']);
+	}),
 );
-const openCase = await gql(
-	'mutation ($input: CaseInput!) { createCase(input: $input) { _id } }',
-	{
-		input: {
-			workplaceId: otherPlace._id,
-			caseTypes: ['WEEKLY_HOLIDAY'],
-			caseLanguage: 'UZ',
-			casePeriodStart: day(-1, 1),
-			casePeriodEnd: day(0, 0),
-			caseReportedAmount: 0,
-		},
-	},
-	neighbour.accessToken,
-);
-await gql('mutation ($id: String!) { submitCase(caseId: $id) { _id } }', { id: openCase._id }, neighbour.accessToken);
+
+// The guides repeat the rules that the calculation uses.
+const ARTICLES = [
+	[
+		admin,
+		'GUIDE',
+		'KO',
+		'급여명세서에서 먼저 볼 것',
+		'1. 근무한 날과 시간이 내 기록과 같은지 확인해요.\n2. 기본급, 연장·야간·휴일수당, 주휴수당이 따로 적혀 있는지 봐요.\n3. 공제 항목과 금액을 확인해요.\n\n다른 점이 있으면 기록과 명세서를 함께 놓고 회사에 물어보세요. 단순한 입력 실수인 경우도 있어요.',
+	],
+	[
+		admin,
+		'GUIDE',
+		'EN',
+		'What to look at first in a payslip',
+		'1. Compare the days and hours with your own record.\n2. See whether base pay, overtime, night, holiday and weekly holiday pay are listed separately.\n3. Check the deductions.\n\nIf something differs, ask the company with the record and the payslip side by side. It can be a simple typing mistake.',
+	],
+	[
+		admin,
+		'GUIDE',
+		'UZ',
+		'Oylik varaqasida avval nimaga qarash kerak',
+		'1. Ish kunlari va soatlarini oʻz yozuvingiz bilan solishtiring.\n2. Asosiy ish haqi, qoʻshimcha, tungi, dam olish kuni va haftalik dam olish haqi alohida yozilganini koʻring.\n3. Ushlab qolingan summalarni tekshiring.\n\nFarq boʻlsa, yozuv va varaqani yonma-yon qoʻyib kompaniyadan soʻrang. Bu oddiy yozuv xatosi boʻlishi ham mumkin.',
+	],
+	[
+		neighbour,
+		'QUESTION',
+		'KO',
+		'야간근로는 몇 시부터인가요?',
+		'저녁 8시부터 새벽 1시까지 일했어요. 야간수당은 몇 시간으로 계산하나요?',
+	],
+];
+for (const [writer, articleCategory, articleLanguage, articleTitle, articleContent] of ARTICLES) {
+	const article = await gql(
+		'mutation ($input: BoardArticleInput!) { createBoardArticle(input: $input) { _id } }',
+		{ input: { articleCategory, articleLanguage, articleTitle, articleContent } },
+		writer.accessToken,
+	);
+	if (articleCategory === 'QUESTION') {
+		await gql(
+			'mutation ($input: CommentInput!) { createComment(input: $input) { _id } }',
+			{
+				input: {
+					articleId: article._id,
+					commentContent:
+						'밤 10시부터 다음 날 오전 6시까지가 야간근로예요. 말씀하신 경우에는 10시부터 1시까지 3시간이에요.',
+				},
+			},
+			agent.accessToken,
+		);
+	}
+}
 
 const NOTICES = [
 	['NOTICE', 'KO', '샘플 데이터 안내', '이 화면의 사업장, 근무 기록, 금액은 모두 만들어 낸 예시입니다.'],

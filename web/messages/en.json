@@ -52,7 +52,9 @@
 		"demo": "Sample data to look around. All names and amounts are made up.",
 		"consultations": "Advice",
 		"openCases": "Open requests",
-		"agents": "Specialists"
+		"agents": "Specialists",
+		"community": "Community",
+		"articles": "Articles"
 	},
 	"notFound": {
 		"title": "We cannot find this page",
@@ -163,7 +165,9 @@
 		"f2Text": "See the hours, the hourly rate, the multiplier and the article of the law.",
 		"f3Title": "Your language, Korean documents",
 		"f3Text": "Use it in Korean, English or Uzbek, and get the result as a Korean PDF.",
-		"scope": "Made so that workers and employers can look at the same records and the same rules."
+		"scope": "Made so that workers and employers can look at the same records and the same rules.",
+		"agents": "Find a specialist",
+		"community": "Guides and community"
 	},
 	"join": {
 		"signupTitle": "Record your hours\nand check your pay",
@@ -197,7 +201,7 @@
 	},
 	"consent": {
 		"serviceTitle": "Collection and use of personal data",
-		"serviceText": "Purpose: keeping your work records, calculating pay, writing documents\nData: nickname, mobile number, language, workplace and contract terms, working hours, uploaded files\nPeriod: as long as you use the account\nYou may refuse. The service cannot calculate without records, so signing up is then not possible.",
+		"serviceText": "Purpose: keeping your work records, calculating pay, writing documents, statistics that identify nobody\nData: nickname, mobile number, language, workplace and contract terms, working hours, uploaded files\nPeriod: as long as you use the account\nYou may refuse. The service cannot calculate without records, so signing up is then not possible.",
 		"aiTitle": "Transfer abroad for AI processing",
 		"aiText": "Recipient: Google LLC (Gemini API), in the USA and other countries with Google servers\nPurpose: reading values from documents, translation\nData: only the files and texts you choose\nWhen and how: over an encrypted connection when you press an AI button\nPeriod: while the request is processed and as set by the policy of Google\nWithout this you can still enter everything by hand. You can withdraw at any time.",
 		"agreed": "Agreed on {date}",
@@ -210,7 +214,8 @@
 		"consents": "Privacy consents",
 		"workplaces": "Workplaces",
 		"workplacesText": "Check and edit the terms of your work",
-		"settings": "Display"
+		"settings": "Display",
+		"communityText": "Guides, questions and stories"
 	},
 	"dash": {
 		"working": "You are at work now",
@@ -900,5 +905,61 @@
 		"openText": "Specialists see the region, industry, language, length and amount range only. Not your name, company or exact amounts.",
 		"isOpen": "Your anonymous request is open. We tell you when a specialist offers help.",
 		"withdraw": "Close the request"
+	},
+	"community": {
+		"title": "Community",
+		"search": "Search in titles and texts",
+		"mine": "Only mine",
+		"write": "Write",
+		"edit": "Edit",
+		"none": "No articles yet.",
+		"category": {
+			"GUIDE": "Guide",
+			"NEWS": "News",
+			"QUESTION": "Question",
+			"FREE": "Talk"
+		},
+		"by": {
+			"AGENT": "checked specialist",
+			"ADMIN": "administrator"
+		},
+		"counts": "Likes {likes} · Comments {comments}",
+		"hidden": "Hidden",
+		"hiddenNote": "An administrator has hidden this. Only its writer and administrators see it.",
+		"publicNote": "Everyone can read this. Leave out names, phone and ID numbers, and the company.",
+		"like": "Like {n}",
+		"hide": "Hide",
+		"show": "Show again",
+		"removeAsk": "Remove this article?",
+		"comments": "Comments {n}",
+		"noComments": "Write the first comment.",
+		"comment": "Comment",
+		"writeComment": "Write a comment",
+		"sendComment": "Post",
+		"loginToComment": "Log in to comment",
+		"removeCommentAsk": "Remove this comment?",
+		"statsTitle": "Statistics",
+		"statsText": "What members check most"
+	},
+	"stats": {
+		"title": "Statistics",
+		"note": "Numbers of people who checked their pay. Groups under {n} are not shown, and numbers are rounded down to a multiple of {n}.",
+		"atLeast": "{n} or more",
+		"byCaseType": "What was checked",
+		"byIndustry": "Industry",
+		"byRegion": "Region",
+		"tooFew": "There are too few to show yet."
+	},
+	"adminHome": {
+		"title": "Overview",
+		"waitingAgents": "{n} specialists wait for the check",
+		"members": "Members",
+		"newMembers": "Joined in the last 30 days",
+		"openCases": "Open requests",
+		"activeConsultations": "Active consultations",
+		"articles": "Articles",
+		"aiRequests": "AI requests in the last 24 hours",
+		"articlesText": "Write, and hide articles that break the rules",
+		"rulesText": "Rates by date, with official sources"
 	}
 }

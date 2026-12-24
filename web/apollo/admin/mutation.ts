@@ -65,3 +65,19 @@ export const CLOSE_CASE_BY_ADMIN = graphql(`
 		}
 	}
 `);
+
+export const UPDATE_ARTICLE_BY_ADMIN = graphql(`
+	mutation UpdateBoardArticleByAdmin($input: BoardArticleStatusInput!) {
+		updateBoardArticleByAdmin(input: $input) {
+			...ArticleFields
+		}
+	}
+`);
+
+export const REMOVE_COMMENT_BY_ADMIN = graphql(`
+	mutation RemoveCommentByAdmin($commentId: String!) {
+		removeCommentByAdmin(commentId: $commentId) {
+			_id
+		}
+	}
+`);
