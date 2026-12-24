@@ -124,6 +124,22 @@ export const UPLOAD_EVIDENCE = graphql(`
 	}
 `);
 
+export const EXTRACT_EVIDENCE = graphql(`
+	mutation ExtractEvidence($evidenceId: String!) {
+		extractEvidence(evidenceId: $evidenceId) {
+			...EvidenceFields
+		}
+	}
+`);
+
+export const CONFIRM_EVIDENCE_DATA = graphql(`
+	mutation ConfirmEvidenceData($input: EvidenceDataConfirmInput!) {
+		confirmEvidenceData(input: $input) {
+			...EvidenceFields
+		}
+	}
+`);
+
 export const REMOVE_EVIDENCE = graphql(`
 	mutation RemoveEvidence($evidenceId: String!) {
 		removeEvidence(evidenceId: $evidenceId) {
@@ -199,6 +215,14 @@ export const CREATE_PETITION = graphql(`
 export const UPDATE_PETITION = graphql(`
 	mutation UpdatePetition($input: PetitionUpdate!) {
 		updatePetition(input: $input) {
+			...PetitionFields
+		}
+	}
+`);
+
+export const TRANSLATE_PETITION = graphql(`
+	mutation TranslatePetition($petitionId: String!) {
+		translatePetition(petitionId: $petitionId) {
 			...PetitionFields
 		}
 	}

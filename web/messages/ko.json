@@ -126,7 +126,15 @@
 		"WRONG_CHECK_DATE": "확인일은 오늘보다 늦을 수 없어요.",
 		"NOT_ALLOWED_REQUEST": "할 수 없는 요청이에요.",
 		"PROVIDE_ALLOWED_FORMAT": "JPG, PNG 이미지만 올릴 수 있어요.",
-		"unavailable": "지금은 불러올 수 없어요. 잠시 후 다시 시도해 주세요."
+		"unavailable": "지금은 불러올 수 없어요. 잠시 후 다시 시도해 주세요.",
+		"AI_CONSENT_REQUIRED": "먼저 AI 처리에 동의해 주세요.",
+		"AI_NOT_AVAILABLE": "지금은 AI를 사용할 수 없어요. 직접 입력해 주세요.",
+		"AI_FAILED": "AI가 답하지 못했어요. 다시 시도하거나 직접 입력해 주세요.",
+		"AI_LIMIT_REACHED": "오늘은 AI를 많이 사용했어요. 내일 다시 시도해 주세요.",
+		"AI_ALREADY_RUNNING": "이미 이 자료를 읽고 있어요.",
+		"WRONG_AI_DOCUMENT": "근로계약서와 급여명세서만 읽을 수 있어요.",
+		"HIDE_ID_NUMBER": "글에서 외국인등록번호를 먼저 지워 주세요.",
+		"NOTHING_TO_TRANSLATE": "번역할 내용이 없어요."
 	},
 	"landing": {
 		"title": "일한 시간을 기록하고\n급여를 확인해 보세요",
@@ -634,5 +642,35 @@
 		"MESSAGE": "새 메시지가 왔어요",
 		"COMMENT": "글에 새 댓글이 달렸어요",
 		"LIKE": "글을 좋아하는 사람이 있어요"
+	},
+	"ai": {
+		"read": "AI로 값 읽기",
+		"byHand": "직접 입력",
+		"reading": "자료를 읽고 있어요",
+		"checkTitle": "값을 확인해 주세요",
+		"checkText": "AI가 읽은 값은 틀릴 수 있어요. 자료와 비교해 주세요. 확인하기 전에는 계산에 사용하지 않아요.",
+		"missing": "자료에서 찾지 못했어요",
+		"confirm": "확인했어요",
+		"confirmed": "확인한 값",
+		"edit": "값 수정",
+		"toWorkplace": "근무지 정보와 비교하기",
+		"usePayslip": "명세서 금액 사용: {amount}",
+		"consentTitle": "AI를 사용하려면 동의가 필요해요",
+		"agree": "동의하고 계속",
+		"translate": "AI로 번역하기",
+		"translating": "번역하고 있어요",
+		"back": "한국어를 다시 번역한 글",
+		"backHelp": "직접 쓴 글과 뜻이 같은지 비교해 주세요. 다르면 한국어 내용을 고치거나 다시 번역하세요.",
+		"field": {
+			"month": "귀속 월",
+			"grossAmount": "지급 총액 (세전)",
+			"netAmount": "실지급액",
+			"wageType": "급여 방식",
+			"wageAmount": "금액 (세전)",
+			"weeklyHours": "주 근로시간",
+			"breakMinutes": "하루 휴게 (분)",
+			"payDay": "급여일",
+			"startedAt": "근무 시작일"
+		}
 	}
 }

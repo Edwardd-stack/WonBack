@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { CONFIRM_PETITION, CREATE_PETITION, UPDATE_PETITION } from '@/apollo/user/mutation';
+import { CONFIRM_PETITION, CREATE_PETITION, TRANSLATE_PETITION, UPDATE_PETITION } from '@/apollo/user/mutation';
 import { GET_CASE_EVENTS, GET_PETITION_PDF, GET_PETITIONS, GET_WAGE_CALCULATIONS } from '@/apollo/user/query';
 import type { Language, PetitionFieldsFragment } from '@/gql/graphql';
 import { ConfirmDialog } from '@/libs/components/ConfirmDialog';
@@ -13,6 +13,7 @@ import { Field, SelectField } from '@/libs/components/fields';
 import { ErrorNote, Loading, Note, Page, Section } from '@/libs/components/ui';
 import { toKstDate } from '@/libs/date';
 import { openFile } from '@/libs/files';
+import { useAiConsent } from '@/libs/hooks/useAiConsent';
 import { useFormat } from '@/libs/hooks/useFormat';
 
 const LANGUAGES: Language[] = ['KO', 'EN', 'UZ', 'RU', 'VI'];
@@ -39,6 +40,7 @@ const Editor = ({
 	calcVersion: number;
 }) => {
 	const t = useTranslations('doc');
+	const ai = useTranslations('ai');
 	const lang = useTranslations('lang');
 	const locale = useLocale().toUpperCase() as Language;
 	const getUrl = usePdfUrl();
@@ -54,8 +56,11 @@ const Editor = ({
 	const [update, updating] = useMutation(UPDATE_PETITION, options);
 	const [confirm, confirming] = useMutation(CONFIRM_PETITION, options);
 
+	const [translate, translating] = useMutation(TRANSLATE_PETITION, options);
+	const { withConsent, consentDialog } = useAiConsent();
+
 	const isKorean = petitionLanguage === 'KO';
-	const isBusy = creating.loading || updating.loading;
+	const isBusy = creating.loading || updating.loading || translating.loading;
 	const isReady = petitionStory.trim() !== '' && (isKorean || korean.trim() !== '');
 	const state = JSON.stringify([petitionLanguage, petitionStory, korean, calcVersion]);
 
@@ -79,6 +84,15 @@ const Editor = ({
 		});
 		setPreviewed(state);
 	};
+	const translateStory = async () => {
+		const petitionId = await save();
+		if (!petitionId) return;
+		const { data } = await translate({ variables: { petitionId } });
+		setKorean(data?.translatePetition.petitionContentKo ?? '');
+	};
+	/** Only as long as both texts are the ones it was made from. */
+	const backTranslation =
+		draft?.petitionStory === petitionStory && draft.petitionContentKo === korean ? draft.petitionBackTranslation : null;
 	const finish = async () => {
 		if (!draft) return;
 		await confirm({ variables: { input: { _id: draft._id, calcVersion } } });
@@ -103,6 +117,15 @@ const Editor = ({
 				slotProps={{ htmlInput: { maxLength: 5000 } }}
 			/>
 			{!isKorean && (
+				<Button
+					variant="soft"
+					disabled={!petitionStory.trim() || isBusy}
+					onClick={() => run(() => withConsent(() => run(translateStory)))}
+				>
+					{ai(translating.loading ? 'translating' : 'translate')}
+				</Button>
+			)}
+			{!isKorean && (
 				<Field
 					label={t('korean')}
 					multiline
@@ -113,6 +136,16 @@ const Editor = ({
 					slotProps={{ htmlInput: { maxLength: 5000, lang: 'ko' } }}
 				/>
 			)}
+			{!isKorean && backTranslation && (
+				<Box sx={{ p: 2, borderRadius: 1, bgcolor: 'surface.soft' }}>
+					<Box sx={{ fontWeight: 700, fontSize: 15 }}>{ai('back')}</Box>
+					<Box sx={{ whiteSpace: 'pre-line', my: 1 }}>{backTranslation}</Box>
+					<Typography variant="body2" sx={{ color: 'text.secondary' }}>
+						{ai('backHelp')}
+					</Typography>
+				</Box>
+			)}
+			{consentDialog}
 			<ErrorNote error={error} />
 			<Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.25 }}>
 				<Button variant="soft" disabled={!petitionStory.trim() || isBusy} onClick={() => run(save)}>

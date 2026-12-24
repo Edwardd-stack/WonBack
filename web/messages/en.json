@@ -126,7 +126,15 @@
 		"WRONG_CHECK_DATE": "The check date cannot be in the future.",
 		"NOT_ALLOWED_REQUEST": "This request is not allowed.",
 		"PROVIDE_ALLOWED_FORMAT": "Only JPG and PNG pictures are possible.",
-		"unavailable": "This cannot be loaded right now. Please try again soon."
+		"unavailable": "This cannot be loaded right now. Please try again soon.",
+		"AI_CONSENT_REQUIRED": "Please agree to the AI processing first.",
+		"AI_NOT_AVAILABLE": "AI help is not available right now. Please enter it by hand.",
+		"AI_FAILED": "The AI could not answer. Try again or enter it by hand.",
+		"AI_LIMIT_REACHED": "You have used the AI help many times today. Please try again tomorrow.",
+		"AI_ALREADY_RUNNING": "This file is being read already.",
+		"WRONG_AI_DOCUMENT": "Only contracts and payslips can be read.",
+		"HIDE_ID_NUMBER": "Please remove ID numbers from the text first.",
+		"NOTHING_TO_TRANSLATE": "There is nothing to translate."
 	},
 	"landing": {
 		"title": "Record your hours\nand check your pay",
@@ -634,5 +642,35 @@
 		"MESSAGE": "You have a new message",
 		"COMMENT": "There is a new comment on your post",
 		"LIKE": "Somebody liked your post"
+	},
+	"ai": {
+		"read": "Read with AI",
+		"byHand": "Enter by hand",
+		"reading": "Reading the file",
+		"checkTitle": "Please check the values",
+		"checkText": "The AI can be wrong. Compare the values with the file. They are not used before you confirm them.",
+		"missing": "Not found in the file",
+		"confirm": "I have checked them",
+		"confirmed": "Checked values",
+		"edit": "Change values",
+		"toWorkplace": "Compare with the workplace",
+		"usePayslip": "Use the payslip: {amount}",
+		"consentTitle": "AI needs your consent",
+		"agree": "Agree and continue",
+		"translate": "Translate with AI",
+		"translating": "Translating",
+		"back": "The Korean text translated back",
+		"backHelp": "Does it say the same as your own text? If not, change the Korean text or translate again.",
+		"field": {
+			"month": "Month of the wage",
+			"grossAmount": "Gross total",
+			"netAmount": "Paid out",
+			"wageType": "Kind of pay",
+			"wageAmount": "Amount, before tax",
+			"weeklyHours": "Hours per week",
+			"breakMinutes": "Break per day (minutes)",
+			"payDay": "Pay day",
+			"startedAt": "First working day"
+		}
 	}
 }

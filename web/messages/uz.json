@@ -126,7 +126,15 @@
 		"WRONG_CHECK_DATE": "Tekshirilgan sana bugundan kech boʻlishi mumkin emas.",
 		"NOT_ALLOWED_REQUEST": "Bu amalga ruxsat yoʻq.",
 		"PROVIDE_ALLOWED_FORMAT": "Faqat JPG va PNG rasmlar yuklanadi.",
-		"unavailable": "Hozir yuklab boʻlmadi. Birozdan keyin qayta urinib koʻring."
+		"unavailable": "Hozir yuklab boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+		"AI_CONSENT_REQUIRED": "Avval AI orqali ishlashga rozilik bering.",
+		"AI_NOT_AVAILABLE": "Hozir AI ishlamayapti. Qoʻlda kiriting.",
+		"AI_FAILED": "AI javob bera olmadi. Qayta urinib koʻring yoki qoʻlda kiriting.",
+		"AI_LIMIT_REACHED": "Bugun AI dan koʻp foydalandingiz. Ertaga qayta urinib koʻring.",
+		"AI_ALREADY_RUNNING": "Bu hujjat allaqachon oʻqilmoqda.",
+		"WRONG_AI_DOCUMENT": "Faqat shartnoma va ish haqi varaqasini oʻqish mumkin.",
+		"HIDE_ID_NUMBER": "Avval matndan ID raqamini oʻchiring.",
+		"NOTHING_TO_TRANSLATE": "Tarjima qilinadigan matn yoʻq."
 	},
 	"landing": {
 		"title": "Ish vaqtingizni yozing\nva ish haqingizni tekshiring",
@@ -634,5 +642,35 @@
 		"MESSAGE": "Yangi xabar keldi",
 		"COMMENT": "Postingizga yangi izoh yozildi",
 		"LIKE": "Postingiz kimgadir yoqdi"
+	},
+	"ai": {
+		"read": "AI bilan oʻqish",
+		"byHand": "Qoʻlda kiritish",
+		"reading": "Hujjat oʻqilmoqda",
+		"checkTitle": "Qiymatlarni tekshiring",
+		"checkText": "AI xato qilishi mumkin. Hujjat bilan solishtiring. Tasdiqlamaguningizcha hisobda ishlatilmaydi.",
+		"missing": "Hujjatdan topilmadi",
+		"confirm": "Tekshirdim",
+		"confirmed": "Tekshirilgan qiymatlar",
+		"edit": "Qiymatni oʻzgartirish",
+		"toWorkplace": "Ish joyi bilan solishtirish",
+		"usePayslip": "Varaqadagi summa: {amount}",
+		"consentTitle": "AI uchun roziligingiz kerak",
+		"agree": "Rozilik berib davom etish",
+		"translate": "AI bilan tarjima qilish",
+		"translating": "Tarjima qilinmoqda",
+		"back": "Koreyscha matnning qayta tarjimasi",
+		"backHelp": "Oʻzingiz yozgan matn bilan maʼnosi bir xilmi? Boʻlmasa, koreyscha matnni tuzating yoki qayta tarjima qiling.",
+		"field": {
+			"month": "Qaysi oy uchun",
+			"grossAmount": "Umumiy summa (soliqsiz)",
+			"netAmount": "Qoʻlga tekkan",
+			"wageType": "Haq turi",
+			"wageAmount": "Summa (soliqsiz)",
+			"weeklyHours": "Haftalik soat",
+			"breakMinutes": "Kunlik tanaffus (daqiqa)",
+			"payDay": "Toʻlov kuni",
+			"startedAt": "Ish boshlangan kun"
+		}
 	}
 }

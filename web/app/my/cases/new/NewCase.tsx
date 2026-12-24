@@ -17,6 +17,7 @@ import { enumValues } from '@/libs/enums';
 import { useFormat } from '@/libs/hooks/useFormat';
 import { useToday } from '@/libs/hooks/useToday';
 import { useWorkplace } from '@/libs/hooks/useWorkplace';
+import { PaymentFields, type Payments } from '../PaymentFields';
 
 const CaseForm = ({ workplace }: { workplace: WorkplaceFieldsFragment }) => {
 	const t = useTranslations('cases');
@@ -35,7 +36,7 @@ const CaseForm = ({ workplace }: { workplace: WorkplaceFieldsFragment }) => {
 	const [from, setFrom] = useState<MonthString>(lastFinished);
 	const [to, setTo] = useState<MonthString>(lastFinished);
 	const [caseTypes, setTypes] = useState<CaseType[]>(['BASE_WAGE', 'OVERTIME', 'NIGHT', 'WEEKLY_HOLIDAY']);
-	const [payments, setPayments] = useState<Record<MonthString, string>>({});
+	const [payments, setPayments] = useState<Payments>({});
 	const [severance, setSeverance] = useState('');
 	const [caseDesc, setDesc] = useState('');
 	const [create, creating] = useMutation(CREATE_CASE, { refetchQueries: [GET_MY_CASES] });
@@ -101,15 +102,7 @@ const CaseForm = ({ workplace }: { workplace: WorkplaceFieldsFragment }) => {
 				<Typography variant="body2" sx={{ color: 'text.secondary' }}>
 					{t('receivedHelp')}
 				</Typography>
-				{chosen.map((month) => (
-					<NumberField
-						key={month}
-						label={monthName(month)}
-						unit={place('won')}
-						value={payments[month] ?? ''}
-						onChange={(value) => setPayments({ ...payments, [month]: value })}
-					/>
-				))}
+				<PaymentFields workplaceId={workplace._id} months={chosen} value={payments} onChange={setPayments} />
 			</Section>
 			<Section divided sx={{ gap: 2.5 }}>
 				<MultiChoice

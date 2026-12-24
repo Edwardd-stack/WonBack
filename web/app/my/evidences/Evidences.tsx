@@ -17,6 +17,7 @@ import { formatBytes, openFile } from '@/libs/files';
 import { useFormat } from '@/libs/hooks/useFormat';
 import { useWorkplace } from '@/libs/hooks/useWorkplace';
 import { Uploader } from './Uploader';
+import { DocumentValues } from './DocumentValues';
 
 const PAGE = 50;
 
@@ -64,6 +65,7 @@ const Item = ({
 					{t('open')}
 				</Button>
 			</Box>
+			<DocumentValues evidence={evidence} />
 		</Box>
 	);
 };

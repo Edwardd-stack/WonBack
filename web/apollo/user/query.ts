@@ -176,6 +176,24 @@ export const GET_EVIDENCES = graphql(`
 		evidenceMime
 		evidenceSize
 		createdAt
+		aiStatus
+		aiData {
+			...EvidenceValues
+		}
+		confirmedData {
+			...EvidenceValues
+		}
+	}
+	fragment EvidenceValues on EvidenceData {
+		month
+		grossAmount
+		netAmount
+		wageType
+		wageAmount
+		weeklyHours
+		breakMinutes
+		payDay
+		startedAt
 	}
 `);
 
@@ -328,6 +346,7 @@ export const GET_PETITIONS = graphql(`
 		petitionLanguage
 		petitionStory
 		petitionContentKo
+		petitionBackTranslation
 		confirmedAt
 		updatedAt
 	}

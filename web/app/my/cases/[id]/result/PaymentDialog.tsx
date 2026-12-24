@@ -9,15 +9,14 @@ import { ConfirmDialog } from '@/libs/components/ConfirmDialog';
 import { NumberField } from '@/libs/components/fields';
 import { ErrorNote } from '@/libs/components/ui';
 import { monthOf, monthsBetween } from '@/libs/date';
-import { useFormat } from '@/libs/hooks/useFormat';
+import { PaymentFields, type Payments } from '../../PaymentFields';
 
 /** The amounts that were received. Saving them calculates the result again. */
 export const PaymentDialog = ({ found, onClose }: { found: CaseFieldsFragment; onClose: () => void }) => {
 	const t = useTranslations('cases');
 	const result = useTranslations('result');
 	const place = useTranslations('workplace');
-	const { month: monthName } = useFormat();
-	const [payments, setPayments] = useState<Record<string, string>>(() =>
+	const [payments, setPayments] = useState<Payments>(() =>
 		Object.fromEntries(found.casePayments.map(({ month, amount }) => [month, String(amount)])),
 	);
 	const [severance, setSeverance] = useState(String(found.caseSeverancePaid ?? ''));
@@ -47,15 +46,12 @@ export const PaymentDialog = ({ found, onClose }: { found: CaseFieldsFragment; o
 			onClose={onClose}
 			onConfirm={() => void save().catch(() => undefined)}
 		>
-			{monthsBetween(monthOf(found.casePeriodStart), monthOf(found.casePeriodEnd)).map((month) => (
-				<NumberField
-					key={month}
-					label={monthName(month)}
-					unit={place('won')}
-					value={payments[month] ?? ''}
-					onChange={(value) => setPayments({ ...payments, [month]: value })}
-				/>
-			))}
+			<PaymentFields
+				workplaceId={found.workplaceId}
+				months={monthsBetween(monthOf(found.casePeriodStart), monthOf(found.casePeriodEnd))}
+				value={payments}
+				onChange={setPayments}
+			/>
 			{hasSeverance && (
 				<NumberField label={t('severancePaid')} unit={place('won')} value={severance} onChange={setSeverance} />
 			)}
