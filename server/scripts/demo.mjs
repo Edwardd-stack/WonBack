@@ -81,6 +81,10 @@ await db.close();
 
 const asWorker = (query, variables) => gql(query, variables, worker.accessToken);
 
+await asWorker('mutation ($input: PrivacyConsentInput!) { agreePrivacyConsent(input: $input) { _id } }', {
+	input: { consentType: 'SERVICE', consentVersion: '1.0', consentLanguage: 'KO' },
+});
+
 // Two finished months and the current one, so that the demo looks the same on any day.
 const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const [year, month] = today.split('-').map(Number);
@@ -112,7 +116,7 @@ for (let date = day(-2, 1), i = 0; date < today; date = nextDay(date)) {
 	if ([0, 6].includes(new Date(date).getUTCDay())) continue;
 	i++;
 	const end = i % 9 === 0 ? '22:30' : i % 4 === 0 ? '20:00' : '18:00';
-	const log = await asWorker('mutation ($input: WorkLogInput!) { createWorkLog(input: $input) { _id workDayType } }', {
+	await asWorker('mutation ($input: WorkLogInput!) { createWorkLog(input: $input) { _id } }', {
 		input: {
 			workplaceId: workplace._id,
 			workDate: date,
@@ -121,9 +125,6 @@ for (let date = day(-2, 1), i = 0; date < today; date = nextDay(date)) {
 			workEndAt: `${date}T${end}:00+09:00`,
 		},
 	});
-	if (log.workDayType !== 'WORKDAY') {
-		await asWorker('mutation ($id: String!) { removeWorkLog(workLogId: $id) { _id } }', { id: log._id });
-	}
 }
 
 const checked = await asWorker('mutation ($input: CaseInput!) { createCase(input: $input) { _id } }', {
