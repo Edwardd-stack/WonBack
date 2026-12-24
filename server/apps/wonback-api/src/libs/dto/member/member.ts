@@ -1,5 +1,6 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import type { Types } from 'mongoose';
+import { TotalCounter } from '../common/pagination.js';
 import { Language } from '../../enums/common.enum.js';
 import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum.js';
 
@@ -73,4 +74,13 @@ export class Member {
 
 	@Field(() => String, { nullable: true })
 	accessToken?: string;
+}
+
+@ObjectType()
+export class Members {
+	@Field(() => [Member])
+	list: Member[];
+
+	@Field(() => [TotalCounter])
+	metaCounter: TotalCounter[];
 }

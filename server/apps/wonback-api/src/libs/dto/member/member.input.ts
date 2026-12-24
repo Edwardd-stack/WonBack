@@ -1,9 +1,20 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { Equals, IsByteLength, IsEnum, IsIn, IsNotEmpty, IsOptional, Matches } from 'class-validator';
-import { Transform } from 'class-transformer';
-import { NICK_PATTERN, PASSWORD_BYTES, PHONE_PATTERN, toPhoneDigits } from '../../config.js';
+import { Transform, Type } from 'class-transformer';
+import {
+	Equals,
+	IsByteLength,
+	IsEnum,
+	IsIn,
+	IsNotEmpty,
+	IsOptional,
+	Matches,
+	MaxLength,
+	ValidateNested,
+} from 'class-validator';
+import { availableMemberSorts, NICK_PATTERN, PASSWORD_BYTES, PHONE_PATTERN, toPhoneDigits } from '../../config.js';
 import { Language } from '../../enums/common.enum.js';
-import { MemberType } from '../../enums/member.enum.js';
+import { MemberStatus, MemberType } from '../../enums/member.enum.js';
+import { PageInquiry } from '../common/pagination.js';
 
 @InputType()
 export class MemberInput {
@@ -43,4 +54,35 @@ export class LoginInput {
 	@IsNotEmpty()
 	@Field(() => String)
 	memberPassword: string;
+}
+
+@InputType()
+class MISearch {
+	@IsOptional()
+	@IsEnum(MemberStatus)
+	@Field(() => MemberStatus, { nullable: true })
+	memberStatus?: MemberStatus;
+
+	@IsOptional()
+	@IsEnum(MemberType)
+	@Field(() => MemberType, { nullable: true })
+	memberType?: MemberType;
+
+	@IsOptional()
+	@MaxLength(20)
+	@Field(() => String, { nullable: true, description: 'Part of the member nick' })
+	text?: string;
+}
+
+@InputType()
+export class MembersInquiry extends PageInquiry {
+	@IsOptional()
+	@IsIn(availableMemberSorts)
+	@Field(() => String, { nullable: true })
+	sort?: string;
+
+	@ValidateNested()
+	@Type(() => MISearch)
+	@Field(() => MISearch)
+	search: MISearch;
 }

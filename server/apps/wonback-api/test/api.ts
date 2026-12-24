@@ -1,9 +1,8 @@
-import type { INestApplication } from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type { Model } from 'mongoose';
 import request from 'supertest';
-import type { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { setupApp } from './../src/app.setup.js';
 import type { Member } from './../src/libs/dto/member/member.js';
@@ -23,7 +22,7 @@ let phone = 10_000_000;
 /** Starts the real app on the temporary database, with short helpers for GraphQL calls. */
 export const startApi = async () => {
 	const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-	const app: INestApplication<App> = moduleRef.createNestApplication();
+	const app = moduleRef.createNestApplication<NestExpressApplication>();
 	setupApp(app);
 	await app.init();
 

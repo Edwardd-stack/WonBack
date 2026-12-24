@@ -39,9 +39,13 @@ registerEnumType(Direction, { name: 'Direction' });
 export enum Message {
 	SOMETHING_WENT_WRONG = 'Something went wrong!',
 	NO_DATA_FOUND = 'No data found!',
+	UPLOAD_FAILED = 'Upload failed!',
 	USED_MEMBER_NICK_OR_PHONE = 'Already used member nick or phone!',
+	WRONG_PASSWORD = 'Wrong password, please try again!',
 	WRONG_NICK_OR_PASSWORD = 'Wrong member nick or password!',
 	BLOCKED_USER = 'You have been blocked!',
 	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',
 	ONLY_SPECIFIC_ROLES_ALLOWED = 'Allowed only for members with specific roles!',
+	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
+	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }

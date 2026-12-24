@@ -1,5 +1,5 @@
 import { HttpStatus, Logger } from '@nestjs/common';
-import { GraphQLError, type GraphQLFormattedError } from 'graphql';
+import type { GraphQLError, GraphQLFormattedError } from 'graphql';
 import { Message } from './enums/common.enum.js';
 
 interface HttpErrorBody {
@@ -28,6 +28,6 @@ export const formatError = (formatted: GraphQLFormattedError, error: unknown): G
 	if (code && code !== 'INTERNAL_SERVER_ERROR') return { message: formatted.message, path, extensions: { code } };
 
 	// Nest has already logged what a resolver threw.
-	if (!(error instanceof GraphQLError && error.originalError)) logger.error(error);
+	if (!(error as GraphQLError).originalError) logger.error(error);
 	return { message: Message.SOMETHING_WENT_WRONG, path, extensions: { code: 'INTERNAL_SERVER_ERROR' } };
 };
