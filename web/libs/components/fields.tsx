@@ -23,9 +23,12 @@ type FieldProps = Omit<TextFieldProps, 'onChange' | 'label' | 'value'> & {
 /** The label stays above the field, where it can also hold a long Uzbek or English text. */
 export const Field = ({ label, onChange, unit, id, ...props }: FieldProps) => {
 	const ownId = useId();
+	const labelId = `${id ?? ownId}-label`;
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, flex: 1, minWidth: 0 }}>
-			<Label htmlFor={id ?? ownId}>{label}</Label>
+			<Label id={labelId} htmlFor={id ?? ownId}>
+				{label}
+			</Label>
 			<TextField
 				id={id ?? ownId}
 				fullWidth
@@ -33,6 +36,8 @@ export const Field = ({ label, onChange, unit, id, ...props }: FieldProps) => {
 				{...props}
 				slotProps={{
 					...props.slotProps,
+					// A select is drawn without a form element, so `htmlFor` alone gives it no name.
+					select: { labelId },
 					input: unit
 						? { endAdornment: <Box sx={{ color: 'text.secondary', pl: 1, whiteSpace: 'nowrap' }}>{unit}</Box> }
 						: {},
