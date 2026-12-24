@@ -41,6 +41,16 @@ export class WorkLogResolver {
 
 	@Roles([MemberType.USER])
 	@UseGuards(RolesGuard)
+	@Mutation(() => WorkLog, { description: 'Opens the shift again, only within 5 minutes after clocking out' })
+	public async undoClockOut(
+		@Args('workLogId', { type: () => String }, ParseObjectIdPipe) workLogId: Types.ObjectId,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<WorkLog> {
+		return await this.workLogService.undoClockOut(memberId, workLogId);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
 	@Mutation(() => WorkLog, { description: 'Records a past day by hand' })
 	public async createWorkLog(
 		@Args('input') input: WorkLogInput,

@@ -1,0 +1,1319 @@
+input AllCasesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: AllCasesSearch!
+}
+
+input AllCasesSearch {
+  caseIndustry: Industry
+  caseRegion: Region
+  caseStatus: CaseStatus
+}
+
+"""A question about the pay of one period. Seen by its owner only"""
+type Case {
+  _id: String!
+
+  """
+  Difference in the last calculation. The lower one when the workplace size is unknown
+  """
+  caseCalcAmount: Float
+
+  """Version of the last calculation. 0 = not calculated yet"""
+  caseCalcVersion: Int!
+  caseDesc: String
+
+  """Nearest limitation date that has not passed"""
+  caseExpireAt: String
+
+  """Part of the difference whose limitation date has passed"""
+  caseExpiredAmount: Float
+
+  """Copied from the workplace"""
+  caseIndustry: Industry!
+  caseLanguage: Language!
+
+  """What was paid for each month. A missing month is unknown"""
+  casePayments: [CasePayment!]!
+  casePeriodEnd: String!
+  casePeriodStart: String!
+
+  """Copied from the workplace"""
+  caseRegion: Region!
+
+  """Difference in won, as the worker sees it"""
+  caseReportedAmount: Int!
+
+  """Won, agreed and paid"""
+  caseSettledAmount: Int
+  caseSeverancePaid: Int
+  caseStatus: CaseStatus!
+  caseTypes: [CaseType!]!
+  createdAt: DateTime!
+
+  """Korean day on which the worker filed, YYYY-MM-DD"""
+  filedAt: String
+  resolvedAt: DateTime
+  updatedAt: DateTime!
+  workplaceId: String!
+}
+
+enum CaseAmountRange {
+  FROM_1M_TO_3M
+  FROM_3M_TO_5M
+  FROM_5M_TO_10M
+  OVER_10M
+  UNDER_1M
+}
+
+"""One line of the history of a case. Never changed or removed"""
+type CaseEvent {
+  _id: String!
+
+  """The member who did it. null = the system"""
+  actorId: String
+  caseId: String!
+  createdAt: DateTime!
+
+  """The document or calculation that the event is about"""
+  eventRefId: String
+  eventType: CaseEventType!
+  fromStatus: CaseStatus
+  toStatus: CaseStatus
+}
+
+enum CaseEventType {
+  CALCULATED
+  CASE_VIEWED
+  CONSENT_GIVEN
+  CONSENT_REVOKED
+  EVIDENCE_VIEWED
+  PETITION_CONFIRMED
+  STATUS_CHANGED
+}
+
+type CaseEvents {
+  list: [CaseEvent!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input CaseEventsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: CaseEventsSearch!
+}
+
+input CaseEventsSearch {
+  caseId: String!
+  eventType: CaseEventType
+}
+
+input CaseFiledInput {
+  _id: String!
+
+  """Korean day on which the worker filed, YYYY-MM-DD"""
+  filedAt: String!
+}
+
+input CaseInput {
+  caseDesc: String
+  caseLanguage: Language!
+
+  """A month that is left out counts as unknown"""
+  casePayments: [CasePaymentInput!]
+
+  """YYYY-MM-DD: the last day of a finished month, or the last working day"""
+  casePeriodEnd: String!
+
+  """YYYY-MM-DD: the first day of a month, or the first working day"""
+  casePeriodStart: String!
+
+  """Difference in won, as the worker sees it. 0 = only checking"""
+  caseReportedAmount: Int!
+
+  """Severance pay already received. null = unknown"""
+  caseSeverancePaid: Int
+  caseTypes: [CaseType!]!
+  workplaceId: String!
+}
+
+type CasePayment {
+  """Won, gross: before tax and insurance (세전)"""
+  amount: Int!
+  month: String!
+}
+
+input CasePaymentInput {
+  """Won, gross: before tax and insurance (세전)"""
+  amount: Int!
+
+  """Month of the work, YYYY-MM, also when it was paid later"""
+  month: String!
+}
+
+input CaseResolveInput {
+  _id: String!
+
+  """Won, agreed and paid. 0 = the pay was correct"""
+  caseSettledAmount: Int!
+}
+
+enum CaseStatus {
+  CLOSED
+  DELETE
+  DRAFT
+  FILED
+  MATCHED
+  RESOLVED
+  SUBMITTED
+}
+
+type CaseSummaries {
+  list: [CaseSummary!]!
+  metaCounter: [TotalCounter!]!
+}
+
+"""Anonymous: no name, workplace, exact amount, exact dates or free text"""
+type CaseSummary {
+  _id: String!
+  caseAmountRange: CaseAmountRange!
+  caseIndustry: Industry!
+  caseLanguage: Language!
+  casePeriodMonths: Int!
+  caseRegion: Region!
+  caseStatus: CaseStatus!
+  caseTypes: [CaseType!]!
+}
+
+enum CaseType {
+  BASE_WAGE
+  DEDUCTION
+  HOLIDAY
+  MIN_WAGE_SHORTFALL
+  NIGHT
+  OVERTIME
+  SEVERANCE
+  SHUTDOWN_ALLOWANCE
+  WEEKLY_HOLIDAY
+}
+
+input CaseUpdate {
+  _id: String!
+  caseDesc: String
+  caseLanguage: Language
+
+  """Replaces the whole list"""
+  casePayments: [CasePaymentInput!]
+  casePeriodEnd: String
+  casePeriodStart: String
+  caseReportedAmount: Int
+
+  """Severance pay already received. null = unknown"""
+  caseSeverancePaid: Int
+  caseTypes: [CaseType!]
+}
+
+type Cases {
+  list: [Case!]!
+  metaCounter: [TotalCounter!]!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+enum Direction {
+  ASC
+  DESC
+}
+
+"""A private document. The file itself opens only through getEvidenceUrl"""
+type Evidence {
+  _id: String!
+
+  """Only documents attached to a case can be shared later"""
+  caseId: String
+  createdAt: DateTime!
+
+  """Date on the document, YYYY-MM-DD"""
+  evidenceDate: String
+
+  """SHA-256 of the file, calculated by the server"""
+  evidenceHash: String!
+
+  """When the worker confirmed that ID numbers are hidden"""
+  evidenceMaskConfirmedAt: DateTime!
+  evidenceMime: String!
+
+  """Bytes"""
+  evidenceSize: Int!
+  evidenceTitle: String!
+  evidenceType: EvidenceType!
+  updatedAt: DateTime!
+  workplaceId: String!
+}
+
+input EvidenceInput {
+  caseId: String
+
+  """Date on the document, YYYY-MM-DD"""
+  evidenceDate: String
+
+  """The worker has hidden registration and passport numbers. Must be true"""
+  evidenceMaskConfirmed: Boolean!
+  evidenceTitle: String!
+  evidenceType: EvidenceType!
+  workplaceId: String!
+}
+
+input EvidenceSearch {
+  caseId: String
+  evidenceType: EvidenceType
+  workplaceId: String
+}
+
+enum EvidenceType {
+  BANK_RECORD
+  CHAT
+  CONTRACT
+  ETC
+  PAYSLIP
+  PHOTO
+  SCHEDULE
+}
+
+input EvidenceUpdate {
+  _id: String!
+
+  """null takes the document out of the case"""
+  caseId: String
+  evidenceDate: String
+  evidenceTitle: String
+  evidenceType: EvidenceType
+}
+
+type Evidences {
+  list: [Evidence!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input EvidencesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: EvidenceSearch!
+}
+
+enum ExemptType {
+  AGRI_LIVESTOCK_FISHERY
+  MANAGER
+  NONE
+  SURVEILLANCE_APPROVED
+  UNKNOWN
+}
+
+enum ImageTarget {
+  ARTICLE
+  MEMBER
+}
+
+enum Industry {
+  AGRICULTURE
+  CONSTRUCTION
+  ETC
+  FISHERY
+  LOGISTICS
+  MANUFACTURING
+  RESTAURANT
+  SERVICE
+}
+
+enum Language {
+  EN
+  KO
+  RU
+  UZ
+  VI
+}
+
+"""Official source of an amount"""
+type LegalSource {
+  title: String!
+  url: String!
+}
+
+input LoginInput {
+  memberNick: String!
+  memberPassword: String!
+}
+
+input MISearch {
+  memberStatus: MemberStatus
+  memberType: MemberType
+
+  """Part of the member nick"""
+  text: String
+}
+
+type Member {
+  _id: String!
+  accessToken: String
+  createdAt: DateTime!
+  memberArticles: Int!
+  memberAuthType: MemberAuthType!
+  memberComments: Int!
+  memberDesc: String
+  memberFollowers: Int!
+  memberFollowings: Int!
+
+  """Only the member can see it"""
+  memberFullName: String
+  memberImage: String!
+  memberLanguage: Language!
+  memberLikes: Int!
+  memberNick: String!
+
+  """Only the member can see it"""
+  memberPhone: String
+  memberRank: Int!
+  memberStatus: MemberStatus!
+  memberType: MemberType!
+  memberViews: Int!
+  updatedAt: DateTime!
+}
+
+enum MemberAuthType {
+  EMAIL
+  PHONE
+  TELEGRAM
+}
+
+input MemberInput {
+  """The member confirms being 18 or older"""
+  memberAdultConfirmed: Boolean!
+  memberLanguage: Language!
+  memberNick: String!
+  memberPassword: String!
+  memberPhone: String!
+
+  """USER (default) or AGENT"""
+  memberType: MemberType
+}
+
+enum MemberStatus {
+  ACTIVE
+  BLOCK
+  DELETE
+}
+
+enum MemberType {
+  ADMIN
+  AGENT
+  USER
+}
+
+input MemberUpdate {
+  currentPassword: String
+  memberDesc: String
+  memberFullName: String
+  memberImage: String
+  memberLanguage: Language
+  memberNick: String
+
+  """New password. Needs currentPassword"""
+  memberPassword: String
+  memberPhone: String
+}
+
+input MemberUpdateByAdmin {
+  _id: String!
+  memberStatus: MemberStatus!
+}
+
+type Members {
+  list: [Member!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input MembersInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: MISearch!
+  sort: String
+}
+
+type MonthlyWageSettlement {
+  """due − paid. 0 = matches, negative = more was paid"""
+  difference: Float
+  dueAmount: Float!
+
+  """Last day to pay on time"""
+  dueAt: String!
+
+  """Not part of the difference"""
+  estimatedInterest: Float!
+
+  """Last day of the limitation period"""
+  expireAt: String!
+  interestFrom: String
+  isExpired: Boolean!
+
+  """YYYY-MM"""
+  month: String!
+
+  """null = not entered"""
+  paidAmount: Float
+}
+
+type Mutation {
+  agreePrivacyConsent(input: PrivacyConsentInput!): PrivacyConsent!
+
+  """Calculated from the records and wage rules, without AI"""
+  calculateWage(caseId: String!): WageCalculation!
+
+  """Starts a shift now. The time is set by the server"""
+  clockIn(workplaceId: String!): WorkLog!
+
+  """Ends the open shift now. The time is set by the server"""
+  clockOut(workLogId: String!): WorkLog!
+
+  """Ends the case without a result"""
+  closeCase(caseId: String!): Case!
+
+  """The worker has read the document. It cannot change after this"""
+  confirmPetition(input: PetitionConfirmInput!): Petition!
+  createCase(input: CaseInput!): Case!
+  createNoticeByAdmin(input: NoticeInput!): Notice!
+
+  """One draft per case. The case needs a calculation"""
+  createPetition(input: PetitionInput!): Petition!
+  createWageRuleByAdmin(input: WageRuleInput!): WageRule!
+
+  """Records a past day by hand"""
+  createWorkLog(input: WorkLogInput!): WorkLog!
+  createWorkplace(input: WorkplaceInput!): Workplace!
+
+  """jpg, png or pdf, 10 MB at most"""
+  evidenceUploader(file: Upload!, input: EvidenceInput!): Evidence!
+  imageUploader(file: Upload!, target: ImageTarget!): String!
+  login(input: LoginInput!): Member!
+
+  """A mark only. The worker files personally"""
+  markCaseFiled(input: CaseFiledInput!): Case!
+
+  """How many were unread"""
+  readAllNotifications: Int!
+  readNotification(notificationId: String!): Notification!
+
+  """Drafts only"""
+  removeCase(caseId: String!): Case!
+
+  """Erases the file"""
+  removeEvidence(evidenceId: String!): Evidence!
+  removeNoticeByAdmin(noticeId: String!): Notice!
+  removeWorkLog(workLogId: String!): WorkLog!
+  removeWorkplace(workplaceId: String!): Workplace!
+
+  """After filing, with the amount that was paid"""
+  resolveCase(input: CaseResolveInput!): Case!
+  signup(input: MemberInput!): Member!
+
+  """Opens the shift again, only within 5 minutes after clocking out"""
+  undoClockOut(workLogId: String!): WorkLog!
+
+  """Until the case is filed"""
+  updateCase(input: CaseUpdate!): Case!
+  updateEvidence(input: EvidenceUpdate!): Evidence!
+  updateMember(input: MemberUpdate!): Member!
+  updateMemberByAdmin(input: MemberUpdateByAdmin!): Member!
+  updateNoticeByAdmin(input: NoticeUpdate!): Notice!
+
+  """Drafts only"""
+  updatePetition(input: PetitionUpdate!): Petition!
+
+  """Only while no calculation has used the rule"""
+  updateWageRuleByAdmin(input: WageRuleUpdate!): WageRule!
+
+  """Corrects a record. The old values stay in workHistory"""
+  updateWorkLog(input: WorkLogUpdate!): WorkLog!
+  updateWorkplace(input: WorkplaceUpdate!): Workplace!
+  withdrawPrivacyConsent(consentType: PrivacyConsentType!): PrivacyConsent!
+}
+
+input MyCasesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: MyCasesSearch!
+}
+
+input MyCasesSearch {
+  caseStatus: CaseStatus
+  workplaceId: String
+}
+
+type Notice {
+  _id: String!
+  createdAt: DateTime!
+  noticeCategory: NoticeCategory!
+
+  """Plain text"""
+  noticeContent: String!
+  noticeLanguage: Language!
+  noticeStatus: NoticeStatus!
+  noticeTitle: String!
+  updatedAt: DateTime!
+}
+
+enum NoticeCategory {
+  FAQ
+  NOTICE
+  TERMS
+}
+
+input NoticeInput {
+  noticeCategory: NoticeCategory!
+  noticeContent: String!
+  noticeLanguage: Language!
+
+  """HOLD (default) is not shown to members"""
+  noticeStatus: NoticeStatus
+  noticeTitle: String!
+}
+
+input NoticeSearch {
+  noticeCategory: NoticeCategory
+  noticeLanguage: Language
+
+  """Admins only. Everyone else sees ACTIVE"""
+  noticeStatus: NoticeStatus
+}
+
+enum NoticeStatus {
+  ACTIVE
+  DELETE
+  HOLD
+}
+
+input NoticeUpdate {
+  _id: String!
+  noticeCategory: NoticeCategory
+  noticeContent: String
+  noticeLanguage: Language
+  noticeStatus: NoticeStatus
+  noticeTitle: String
+}
+
+type Notices {
+  list: [Notice!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input NoticesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: NoticeSearch!
+}
+
+"""No text here: the client writes it in the language of the reader"""
+type Notification {
+  _id: String!
+  createdAt: DateTime!
+
+  """Korean day the notification is about, such as a deadline"""
+  notificationDate: String
+
+  """What notificationRefId points to"""
+  notificationGroup: NotificationGroup!
+  notificationRefId: String!
+  notificationStatus: NotificationStatus!
+  notificationType: NotificationType!
+}
+
+enum NotificationGroup {
+  ARTICLE
+  CASE
+  CONSULTATION
+  MEMBER
+  WORK_LOG
+}
+
+input NotificationSearch {
+  notificationStatus: NotificationStatus
+}
+
+enum NotificationStatus {
+  READ
+  WAIT
+}
+
+enum NotificationType {
+  AGENT_VERIFIED
+  CASE_STATUS
+  COMMENT
+  CONSULTATION
+  DEADLINE
+  LIKE
+  MESSAGE
+  OPEN_SHIFT
+}
+
+type Notifications {
+  list: [Notification!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input NotificationsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: NotificationSearch!
+}
+
+input OrdinaryInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+}
+
+"""A summary of hours and pay with the own words of the worker, for a PDF"""
+type Petition {
+  _id: String!
+
+  """Fixed when confirmed. A draft shows the newest calculation"""
+  calcVersion: Int
+  caseId: String!
+  confirmedAt: DateTime
+  createdAt: DateTime!
+  petitionContentKo: String
+  petitionLanguage: Language!
+  petitionStatus: PetitionStatus!
+  petitionStory: String!
+  updatedAt: DateTime!
+}
+
+input PetitionConfirmInput {
+  _id: String!
+
+  """Version of the calculation that the worker has seen in the preview"""
+  calcVersion: Int!
+}
+
+input PetitionInput {
+  caseId: String!
+
+  """The same in Korean. Not needed when the story is in Korean"""
+  petitionContentKo: String
+
+  """Language of petitionStory"""
+  petitionLanguage: Language!
+
+  """In the own words of the worker, in any language"""
+  petitionStory: String!
+}
+
+enum PetitionStatus {
+  CONFIRMED
+  DRAFT
+}
+
+input PetitionUpdate {
+  _id: String!
+  petitionContentKo: String
+  petitionLanguage: Language
+  petitionStory: String
+}
+
+type PrivacyConsent {
+  _id: String!
+  consentAgreedAt: DateTime!
+
+  """Language in which the member read the text"""
+  consentLanguage: Language!
+  consentType: PrivacyConsentType!
+  consentVersion: String!
+  consentWithdrawnAt: DateTime
+}
+
+input PrivacyConsentInput {
+  consentLanguage: Language!
+  consentType: PrivacyConsentType!
+
+  """Version of the text that was shown"""
+  consentVersion: String!
+}
+
+enum PrivacyConsentType {
+  AI_OVERSEAS_TRANSFER
+  SERVICE
+}
+
+type Query {
+  checkAuth: String!
+  getAllCasesByAdmin(input: AllCasesInquiry!): CaseSummaries!
+  getAllMembersByAdmin(input: MembersInquiry!): Members!
+  getCase(caseId: String!): Case!
+
+  """Who changed or opened the case, and when"""
+  getCaseEvents(input: CaseEventsInquiry!): CaseEvents!
+
+  """A link to the file that works for 5 minutes"""
+  getEvidenceUrl(evidenceId: String!): SignedUrl!
+  getEvidences(input: EvidencesInquiry!): Evidences!
+  getMember(memberId: String!): Member!
+  getMyCases(input: MyCasesInquiry!): Cases!
+  getMyPrivacyConsents: [PrivacyConsent!]!
+  getMyWorkplaces(input: OrdinaryInquiry!): Workplaces!
+
+  """Open to everyone. Admins also see notices on HOLD"""
+  getNotices(input: NoticesInquiry!): Notices!
+
+  """Newest first"""
+  getNotifications(input: NotificationsInquiry!): Notifications!
+
+  """A link to the PDF that works for 5 minutes. A draft is marked as one"""
+  getPetitionPdf(petitionId: String!): SignedUrl!
+
+  """Newest first"""
+  getPetitions(caseId: String!): [Petition!]!
+  getUnreadNotificationCount: Int!
+
+  """Newest first"""
+  getWageCalculations(caseId: String!): [WageCalculation!]!
+
+  """Oldest first"""
+  getWageRules: [WageRule!]!
+  getWorkLogSummary(input: WorkLogSummaryInput!): WorkLogSummary!
+  getWorkLogs(input: WorkLogsInquiry!): WorkLogs!
+}
+
+enum Region {
+  BUSAN
+  CHUNGBUK
+  CHUNGNAM
+  DAEGU
+  DAEJEON
+  GANGWON
+  GWANGJU
+  GYEONGBUK
+  GYEONGGI
+  GYEONGNAM
+  INCHEON
+  JEJU
+  JEONBUK
+  JEONNAM
+  SEJONG
+  SEOUL
+  ULSAN
+}
+
+type SignedUrl {
+  expiresAt: DateTime!
+
+  """Path on the API server. Opens the file without a login until expiresAt"""
+  url: String!
+}
+
+type TotalCounter {
+  total: Int!
+}
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
+
+type WageAllowance {
+  """Won per month"""
+  amount: Int!
+
+  """Counts toward the ordinary wage (통상임금)"""
+  isOrdinary: Boolean!
+  name: String!
+}
+
+input WageAllowanceInput {
+  """Won per month"""
+  amount: Int!
+  isOrdinary: Boolean!
+  name: String!
+}
+
+"""An estimate, not legal advice. A saved version never changes"""
+type WageCalculation {
+  _id: String!
+
+  """Korean day up to which interest and limitation are calculated"""
+  calcAsOf: String!
+  calcEngineVersion: String!
+
+  """One result, or two when the workplace size is unknown"""
+  calcScenarios: [WageScenario!]!
+
+  """1, 2, 3, … within a case"""
+  calcVersion: Int!
+  caseId: String!
+  createdAt: DateTime!
+
+  """SHA-256 of everything the calculation was made from"""
+  inputHash: String!
+  wageRuleIds: [String!]!
+}
+
+"""One line of a calculation, with everything needed to check it by hand"""
+type WageItem {
+  """Result of the other common formula, when it differs"""
+  alternativeAmount: Float
+  amount: Float!
+  hourlyRate: Float
+
+  """null for amounts that do not depend on hours"""
+  minutes: Float
+
+  """YYYY-MM"""
+  month: String!
+  multiplier: Float
+
+  """Left out of all totals until a professional confirms it"""
+  needsReview: Boolean!
+  sources: [LegalSource!]!
+
+  """BASE_WAGE, OVERTIME, WEEKLY_HOLIDAY, SEVERANCE, …"""
+  type: String!
+}
+
+"""Minimum wage and rates from a given day, with official sources"""
+type WageRule {
+  _id: String!
+
+  """First day, YYYY-MM-DD"""
+  effectiveFrom: String!
+
+  """Day before the next rule. null = no later rule"""
+  effectiveTo: String
+
+  """Premium for holiday work after 8 hours"""
+  holidayOver8Rate: Float!
+
+  """Premium for holiday work up to 8 hours"""
+  holidayRate: Float!
+
+  """Late interest per year"""
+  lateInterestRate: Float!
+
+  """Years until a wage claim expires"""
+  limitationYears: Int!
+
+  """Won (최저임금)"""
+  minHourlyWage: Int!
+  nightRate: Float!
+
+  """Premium for extra hours, 0.5 = +50%"""
+  overtimeRate: Float!
+
+  """Lowest share of the minimum wage during probation"""
+  probationMinRate: Float!
+
+  """Day on which the sources were last checked"""
+  ruleCheckedAt: String!
+  ruleSourceUrls: [String!]!
+}
+
+input WageRuleInput {
+  effectiveFrom: String!
+  holidayOver8Rate: Float!
+  holidayRate: Float!
+  lateInterestRate: Float!
+  limitationYears: Int!
+  minHourlyWage: Int!
+  nightRate: Float!
+  overtimeRate: Float!
+  probationMinRate: Float!
+  ruleCheckedAt: String!
+  ruleSourceUrls: [String!]!
+}
+
+input WageRuleUpdate {
+  _id: String!
+  effectiveFrom: String
+  holidayOver8Rate: Float
+  holidayRate: Float
+  lateInterestRate: Float
+  limitationYears: Int
+  minHourlyWage: Int
+  nightRate: Float
+  overtimeRate: Float
+  probationMinRate: Float
+  ruleCheckedAt: String
+  ruleSourceUrls: [String!]
+}
+
+type WageScenario {
+  """Set only when the workplace size is unknown"""
+  assumedSize: WorkplaceSize
+  assumptions: [String!]!
+  items: [WageItem!]!
+  months: [MonthlyWageSettlement!]!
+  severance: WageSettlement
+  totals: WageTotals!
+  warnings: [WageWarning!]!
+}
+
+type WageSettlement {
+  """due − paid. 0 = matches, negative = more was paid"""
+  difference: Float
+  dueAmount: Float!
+
+  """Last day to pay on time"""
+  dueAt: String!
+
+  """Not part of the difference"""
+  estimatedInterest: Float!
+
+  """Last day of the limitation period"""
+  expireAt: String!
+  interestFrom: String
+  isExpired: Boolean!
+
+  """null = not entered"""
+  paidAmount: Float
+}
+
+type WageTotals {
+  """Sum of the positive differences, without interest"""
+  difference: Float!
+  due: Float!
+  estimatedInterest: Float!
+
+  """Amounts that wait for a professional, not part of `due`"""
+  needsReview: Float!
+  paid: Float!
+}
+
+enum WageType {
+  DAILY
+  HOURLY
+  MONTHLY
+}
+
+type WageWarning {
+  code: String!
+
+  """Days or months that it is about, or SEVERANCE"""
+  dates: [String!]!
+}
+
+enum Weekday {
+  FRI
+  MON
+  SAT
+  SUN
+  THU
+  TUE
+  WED
+}
+
+enum WorkDayType {
+  OFF_DAY
+  PUBLIC_HOLIDAY
+  WEEKLY_HOLIDAY
+  WORKDAY
+}
+
+"""One shift, or one day without work"""
+type WorkLog {
+  _id: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  workBreakMinutes: Int!
+
+  """Korean calendar day the shift starts on, YYYY-MM-DD"""
+  workDate: String!
+  workDayType: WorkDayType!
+
+  """null while the shift is still open"""
+  workEndAt: DateTime
+
+  """Oldest first. Empty when the record was never corrected"""
+  workHistory: [WorkLogChange!]!
+  workMemo: String
+  workSource: WorkSource!
+  workStartAt: DateTime
+  workStatus: WorkStatus!
+  workplaceId: String!
+}
+
+"""The values before a correction"""
+type WorkLogChange {
+  changedAt: DateTime!
+  workBreakMinutes: Int!
+
+  """Korean calendar day the shift starts on, YYYY-MM-DD"""
+  workDate: String!
+  workDayType: WorkDayType!
+
+  """null while the shift is still open"""
+  workEndAt: DateTime
+  workMemo: String
+  workStartAt: DateTime
+  workStatus: WorkStatus!
+}
+
+input WorkLogInput {
+  """Default: the usual break of the workplace"""
+  workBreakMinutes: Int
+
+  """Korean calendar day the shift starts on, YYYY-MM-DD"""
+  workDate: String!
+
+  """Default: from the agreed week. Applies to every shift of the day"""
+  workDayType: WorkDayType
+
+  """Required for WORKED. ISO 8601 with an offset"""
+  workEndAt: String
+  workMemo: String
+
+  """Required for WORKED. ISO 8601 with an offset"""
+  workStartAt: String
+  workStatus: WorkStatus!
+  workplaceId: String!
+}
+
+input WorkLogSearch {
+  """First day, YYYY-MM-DD"""
+  from: String
+
+  """Last day, YYYY-MM-DD"""
+  to: String
+  workplaceId: String!
+}
+
+"""
+Split by the same rules as the wage calculation. A shift belongs to the month it starts in
+"""
+type WorkLogSummary {
+  absentDays: Int!
+  employerClosedDays: Int!
+
+  """Work on a legal holiday"""
+  holidayMinutes: Int!
+  month: String!
+
+  """
+  The split depends on the number of employees, which is unknown. Shown as for a workplace under 5
+  """
+  needsWorkplaceSize: Boolean!
+
+  """22:00-06:00, already part of the minutes above"""
+  nightMinutes: Int!
+
+  """Shifts without an end, not counted in the hours"""
+  openShifts: Int!
+
+  """Over 8 hours a day, over 40 a week, or over the agreed part-time hours"""
+  overtimeMinutes: Int!
+  paidLeaveDays: Int!
+  regularMinutes: Int!
+  workedDays: Int!
+
+  """regular + overtime + holiday"""
+  workedMinutes: Int!
+}
+
+input WorkLogSummaryInput {
+  """Korean calendar month, YYYY-MM"""
+  month: String!
+  workplaceId: String!
+}
+
+input WorkLogUpdate {
+  _id: String!
+
+  """Default: the usual break of the workplace"""
+  workBreakMinutes: Int
+
+  """Korean calendar day the shift starts on, YYYY-MM-DD"""
+  workDate: String
+
+  """Default: from the agreed week. Applies to every shift of the day"""
+  workDayType: WorkDayType
+
+  """Required for WORKED. ISO 8601 with an offset"""
+  workEndAt: String
+  workMemo: String
+
+  """Required for WORKED. ISO 8601 with an offset"""
+  workStartAt: String
+  workStatus: WorkStatus
+}
+
+type WorkLogs {
+  list: [WorkLog!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input WorkLogsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: WorkLogSearch!
+}
+
+enum WorkSource {
+  CLOCK
+  MANUAL
+}
+
+enum WorkStatus {
+  ABSENT
+  EMPLOYER_CLOSED
+  PAID_LEAVE
+  WORKED
+}
+
+"""
+Seen by its owner only. null means "the worker does not know"
+"""
+type Workplace {
+  _id: String!
+  breakMinutes: Int!
+  contractMonths: Int
+  createdAt: DateTime!
+  employerName: String
+  employerPhone: String
+  endedAt: String
+  hasContract: Boolean!
+  hasDepartureInsurance: Boolean
+  isSimpleLabor: Boolean
+  overtimeClause: Boolean
+  payDay: Int!
+  payMonthOffset: Int
+  probationMonths: Int
+  startedAt: String!
+  updatedAt: DateTime!
+  wageAllowances: [WageAllowance!]!
+  wageAmount: Int!
+  wageIncludesWeeklyHoliday: Boolean
+  wageType: WageType!
+  weeklyHolidayDay: Weekday
+  weeklyHours: Float!
+  workDays: [Weekday!]!
+  workplaceAddress: String
+  workplaceExemptType: ExemptType!
+  workplaceIndustry: Industry!
+  workplaceName: String!
+  workplaceRegion: Region!
+
+  """Current size"""
+  workplaceSize: WorkplaceSize!
+  workplaceSizeHistory: [WorkplaceSizePeriod!]!
+}
+
+input WorkplaceInput {
+  """Usual free break. Waiting time is not a break"""
+  breakMinutes: Int!
+  contractMonths: Int
+  employerName: String
+  employerPhone: String
+
+  """Last working day, YYYY-MM-DD"""
+  endedAt: String
+  hasContract: Boolean!
+  hasDepartureInsurance: Boolean
+  isSimpleLabor: Boolean
+  overtimeClause: Boolean
+  payDay: Int!
+
+  """0 = paid in the same month, 1 = in the next month"""
+  payMonthOffset: Int
+  probationMonths: Int
+
+  """First working day, YYYY-MM-DD"""
+  startedAt: String!
+  wageAllowances: [WageAllowanceInput!]
+
+  """Won per hour, day or month, depending on wageType"""
+  wageAmount: Int!
+  wageIncludesWeeklyHoliday: Boolean
+  wageType: WageType!
+  weeklyHolidayDay: Weekday
+
+  """Agreed hours per week, 40 at most"""
+  weeklyHours: Float!
+  workDays: [Weekday!]!
+  workplaceAddress: String
+  workplaceExemptType: ExemptType!
+  workplaceIndustry: Industry!
+  workplaceName: String!
+  workplaceRegion: Region!
+  workplaceSize: WorkplaceSize!
+}
+
+enum WorkplaceSize {
+  FROM_5_TO_29
+  OVER_30
+  UNDER_5
+  UNKNOWN
+}
+
+"""A past period with a different number of employees, both days included"""
+type WorkplaceSizePeriod {
+  from: String!
+  size: WorkplaceSize!
+  to: String!
+}
+
+input WorkplaceUpdate {
+  _id: String!
+
+  """Usual free break. Waiting time is not a break"""
+  breakMinutes: Int
+  contractMonths: Int
+  employerName: String
+  employerPhone: String
+
+  """Last working day, YYYY-MM-DD"""
+  endedAt: String
+  hasContract: Boolean
+  hasDepartureInsurance: Boolean
+  isSimpleLabor: Boolean
+  overtimeClause: Boolean
+  payDay: Int
+
+  """0 = paid in the same month, 1 = in the next month"""
+  payMonthOffset: Int
+  probationMonths: Int
+
+  """First working day, YYYY-MM-DD"""
+  startedAt: String
+  wageAllowances: [WageAllowanceInput!]
+
+  """Won per hour, day or month, depending on wageType"""
+  wageAmount: Int
+  wageIncludesWeeklyHoliday: Boolean
+  wageType: WageType
+  weeklyHolidayDay: Weekday
+
+  """Agreed hours per week, 40 at most"""
+  weeklyHours: Float
+  workDays: [Weekday!]
+  workplaceAddress: String
+  workplaceExemptType: ExemptType
+  workplaceIndustry: Industry
+  workplaceName: String
+  workplaceRegion: Region
+  workplaceSize: WorkplaceSize
+
+  """
+  workplaceSize applies from this day on. Earlier days keep their size in workplaceSizeHistory
+  """
+  workplaceSizeChangedAt: String
+}
+
+type Workplaces {
+  list: [Workplace!]!
+  metaCounter: [TotalCounter!]!
+}

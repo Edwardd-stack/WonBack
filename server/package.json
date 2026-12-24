@@ -19,6 +19,7 @@
 		"test:cov": "vitest run --coverage",
 		"test:debug": "vitest --inspect-brk --no-file-parallelism",
 		"test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+		"schema": "vitest run --config ./vitest.config.e2e.ts apps/wonback-api/test/app.e2e-spec.ts --update",
 		"format:check": "prettier --check \"apps/**/*.ts\" \"libs/**/*.ts\" \"test/**/*.ts\"",
 		"typecheck": "tsc -p tsconfig.spec.json",
 		"start:dev:batch": "nest start wonback-batch --watch",

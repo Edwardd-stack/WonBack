@@ -7,6 +7,7 @@ import { codeOf, startApi, WORKPLACE_INPUT } from './api.js';
 const LOG = `_id workplaceId workDate workStatus workStartAt workEndAt workBreakMinutes workDayType workMemo workSource`;
 const CLOCK_IN = `mutation ($id: String!) { clockIn(workplaceId: $id) { ${LOG} } }`;
 const CLOCK_OUT = `mutation ($id: String!) { clockOut(workLogId: $id) { ${LOG} } }`;
+const UNDO = `mutation ($id: String!) { undoClockOut(workLogId: $id) { ${LOG} } }`;
 const CREATE = `mutation ($input: WorkplaceInput!) { createWorkplace(input: $input) { _id } }`;
 const REMOVE = `mutation ($id: String!) { removeWorkplace(workplaceId: $id) { _id } }`;
 const UNKNOWN_ID = '0'.repeat(24);
@@ -28,6 +29,7 @@ describe('clock in and out (e2e)', () => {
 			addWorkplace,
 			clockIn: (id = workplaceId) => api.gql(CLOCK_IN, { id }, token),
 			clockOut: (id: string) => api.gql(CLOCK_OUT, { id }, token),
+			undo: (id: string) => api.gql(UNDO, { id }, token),
 			remove: () => api.gql(REMOVE, { id: workplaceId }, token),
 		};
 	};
@@ -64,6 +66,41 @@ describe('clock in and out (e2e)', () => {
 		setTime('2026-03-02T18:00:00');
 		const { data } = await worker.clockOut(opened._id);
 		expect(data?.clockOut).toEqual({ ...opened, workEndAt: '2026-03-02T09:00:00.000Z' });
+	});
+
+	describe('taking back a clock-out', () => {
+		it('opens the shift again as if nothing had happened', async () => {
+			const worker = await newWorker();
+			const opened = (await worker.clockIn()).data?.clockIn;
+			// Too short for the usual break of an hour, so clocking out changes the break too.
+			setTime('2026-03-02T09:30:00');
+			await worker.clockOut(opened._id);
+			setTime('2026-03-02T09:34:59');
+			expect((await worker.undo(opened._id)).data?.undoClockOut).toEqual(opened);
+			setTime('2026-03-02T18:00:00');
+			expect((await worker.clockOut(opened._id)).data?.clockOut.workEndAt).toBe('2026-03-02T09:00:00.000Z');
+		});
+
+		it('is possible for 5 minutes, and not for a shift that is open', async () => {
+			const worker = await newWorker();
+			const _id = (await worker.clockIn()).data?.clockIn._id;
+			expect(codeOf(await worker.undo(_id))).toBe('CONFLICT');
+			setTime('2026-03-02T18:00:00');
+			await worker.clockOut(_id);
+			setTime('2026-03-02T18:05:01');
+			expect(codeOf(await worker.undo(_id))).toBe('CONFLICT');
+		});
+
+		it('is not possible after the next shift has begun, and never for someone else', async () => {
+			const worker = await newWorker();
+			const _id = (await worker.clockIn()).data?.clockIn._id;
+			setTime('2026-03-02T18:00:00');
+			await worker.clockOut(_id);
+			expect(codeOf(await (await newWorker()).undo(_id))).toBe('NOT_FOUND');
+			setTime('2026-03-02T18:01:00');
+			await worker.clockIn();
+			expect(codeOf(await worker.undo(_id))).toBe('CONFLICT');
+		});
 	});
 
 	it('keeps a night shift on the Korean day it starts on', async () => {

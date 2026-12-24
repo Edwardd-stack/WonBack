@@ -7,20 +7,23 @@ interface HttpErrorBody {
 	message?: string | string[];
 }
 
+/** `Wrong password, please try again!` → `WRONG_PASSWORD`, so that the client can show it in its own language. */
+const REASONS = new Map<string, string>(Object.entries(Message).map(([reason, message]) => [message, reason]));
+
 const logger = new Logger('GraphQL');
 
-/** One error shape for the client: `message` and `code`. Details of unexpected errors stay on the server. */
+/** One error shape for the client: `message`, `code` and, for our own messages, `reason`. Details of unexpected errors stay on the server. */
 export const formatError = (formatted: GraphQLFormattedError, error: unknown): GraphQLFormattedError => {
 	const { path, extensions } = formatted;
 	const { statusCode, message } = (extensions?.originalError ?? {}) as HttpErrorBody;
 
 	if (statusCode && statusCode < 500) {
+		const text = Array.isArray(message) ? message.join(', ') : (message ?? formatted.message);
+		const reason = REASONS.get(text);
 		return {
-			message: Array.isArray(message) ? message.join(', ') : (message ?? formatted.message),
+			message: text,
 			path,
-			extensions: {
-				code: statusCode === 401 ? 'UNAUTHENTICATED' : HttpStatus[statusCode],
-			},
+			extensions: { code: statusCode === 401 ? 'UNAUTHENTICATED' : HttpStatus[statusCode], ...(reason && { reason }) },
 		};
 	}
 

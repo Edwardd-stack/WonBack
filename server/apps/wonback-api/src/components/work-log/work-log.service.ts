@@ -10,6 +10,7 @@ import {
 	WorkLogUpdate,
 } from '../../libs/dto/work-log/work-log.input.js';
 import type { Workplace } from '../../libs/dto/workplace/workplace.js';
+import { CLOCK_OUT_UNDO_MINUTES } from '../../libs/config.js';
 import { Message } from '../../libs/enums/common.enum.js';
 import { WorkSource, WorkStatus } from '../../libs/enums/work-log.enum.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
@@ -93,6 +94,34 @@ export class WorkLogService {
 			.exec();
 		if (!closed) throw new ConflictException(Message.CHANGED_MEANWHILE);
 		return closed;
+	}
+
+	/** Opens the shift again after a press by mistake. */
+	public async undoClockOut(memberId: Types.ObjectId, workLogId: Types.ObjectId): Promise<WorkLog> {
+		const workLog = await this.findMine(memberId, workLogId);
+		const since = new Date(Date.now() - CLOCK_OUT_UNDO_MINUTES * 60_000);
+		const { workSource, workEndAt, workHistory, workplaceId, __v } = workLog;
+		// A corrected record is changed only by another correction.
+		if (workSource !== WorkSource.CLOCK || workHistory.length || !workEndAt || workEndAt < since) {
+			throw new ConflictException(Message.CANNOT_UNDO_CLOCK_OUT);
+		}
+		const { breakMinutes } = await this.workplaceService.findMine(memberId, workplaceId);
+		try {
+			const opened = await this.workLogModel
+				.findOneAndUpdate(
+					{ _id: workLogId, memberId, __v, deletedAt: null },
+					{ $set: { workEndAt: null, workBreakMinutes: breakMinutes }, $inc: { __v: 1 } },
+					{ returnDocument: 'after' },
+				)
+				.lean<WorkLog>()
+				.exec();
+			if (!opened) throw new ConflictException(Message.CHANGED_MEANWHILE);
+			return opened;
+		} catch (err) {
+			// Another shift has begun since.
+			if (isDuplicateKeyError(err)) throw new ConflictException(Message.CANNOT_UNDO_CLOCK_OUT);
+			throw err;
+		}
 	}
 
 	public async createWorkLog(memberId: Types.ObjectId, input: WorkLogInput): Promise<WorkLog> {

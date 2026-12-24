@@ -54,6 +54,7 @@ export enum Message {
 	OUT_OF_WORK_PERIOD = 'This day is outside the work period of this workplace!',
 	ALREADY_CLOCKED_IN = 'You are already clocked in, please clock out first!',
 	ALREADY_CLOCKED_OUT = 'You have already clocked out of this shift!',
+	CANNOT_UNDO_CLOCK_OUT = 'This can be undone only a few minutes after clocking out!',
 	WRONG_SHIFT_LENGTH = 'A shift must be between 1 minute and 24 hours. If you forgot to clock out, please enter the end time by hand!',
 	SHIFT_IS_OPEN = 'You are still clocked in at this workplace, please clock out first!',
 	SHIFT_TIMES_REQUIRED = 'Please enter when the shift started and ended!',

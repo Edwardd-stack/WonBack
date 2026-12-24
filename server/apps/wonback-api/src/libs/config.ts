@@ -45,3 +45,6 @@ export const CONSENT_VERSIONS: Record<PrivacyConsentType, string> = {
 export const DEADLINE_REMINDER_DAYS = [90, 30, 7];
 /** A shift without an end is probably forgotten after this time. */
 export const OPEN_SHIFT_REMINDER_HOURS = 12;
+
+/** A clock-out by mistake can be taken back within this time. Later it is a correction and stays in the history. */
+export const CLOCK_OUT_UNDO_MINUTES = 5;

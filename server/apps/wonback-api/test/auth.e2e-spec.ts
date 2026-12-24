@@ -68,7 +68,10 @@ describe('signup, login and tokens (e2e)', () => {
 
 		const wrongPassword = await login('worker1', 'wrong-password');
 		const wrongNick = await login('nobody', 'wrong-password');
-		expect(codeOf(wrongPassword)).toBe('UNAUTHENTICATED');
+		expect(wrongPassword.errors?.[0].extensions).toEqual({
+			code: 'UNAUTHENTICATED',
+			reason: 'WRONG_NICK_OR_PASSWORD',
+		});
 		expect(wrongNick.errors?.[0].message).toBe(wrongPassword.errors?.[0].message);
 	});
 
