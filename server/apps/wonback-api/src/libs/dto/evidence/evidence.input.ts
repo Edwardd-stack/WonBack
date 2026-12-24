@@ -14,6 +14,11 @@ export class EvidenceInput {
 	@Field(() => String)
 	workplaceId: string;
 
+	@IsOptional()
+	@IsMongoId()
+	@Field(() => String, { nullable: true })
+	caseId?: string | null;
+
 	@IsEnum(EvidenceType)
 	@Field(() => EvidenceType)
 	evidenceType: EvidenceType;
@@ -40,6 +45,11 @@ export class EvidenceUpdate {
 	@Field(() => String)
 	_id: string;
 
+	@IsOptional()
+	@IsMongoId()
+	@Field(() => String, { nullable: true, description: 'null takes the document out of the case' })
+	caseId?: string | null;
+
 	@IfSent()
 	@IsEnum(EvidenceType)
 	@Field(() => EvidenceType, { nullable: true })
@@ -63,6 +73,11 @@ export class EvidenceSearch {
 	@IsMongoId()
 	@Field(() => String, { nullable: true })
 	workplaceId?: string;
+
+	@IfSent()
+	@IsMongoId()
+	@Field(() => String, { nullable: true })
+	caseId?: string;
 
 	@IfSent()
 	@IsEnum(EvidenceType)

@@ -67,6 +67,13 @@ export enum Message {
 	PROVIDE_ALLOWED_DOCUMENT = 'Please provide a jpg, png or pdf file!',
 	USED_EVIDENCE_FILE = 'You have already uploaded this file!',
 	LINK_EXPIRED = 'This link is not valid any more, please open the document again!',
+	EVIDENCE_IS_FILED = 'This document belongs to a filed case and cannot be removed from it!',
+	WRONG_EVIDENCE_CASE = 'The case must be in progress and about the same workplace!',
+	WRONG_CASE_PERIOD = 'The period must be within your work period and cannot end in the future!',
+	WRONG_CASE_STATUS = 'This is not possible in the current status of the case!',
+	WRONG_FILED_DATE = 'The filing date cannot be in the future!',
+	CASE_IS_FILED = 'A filed or finished case cannot be changed!',
+	WORKPLACE_HAS_CASE = 'This workplace has a case in progress, please finish it first!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }

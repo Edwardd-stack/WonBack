@@ -14,6 +14,9 @@ export class Evidence {
 	@Field(() => String)
 	workplaceId: Types.ObjectId;
 
+	@Field(() => String, { nullable: true, description: 'Only documents attached to a case can be shared later' })
+	caseId: Types.ObjectId | null;
+
 	@Field(() => EvidenceType)
 	evidenceType: EvidenceType;
 

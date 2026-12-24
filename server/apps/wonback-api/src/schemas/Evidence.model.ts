@@ -6,6 +6,7 @@ const EvidenceSchema = new Schema<Evidence>(
 	{
 		memberId: { type: Schema.Types.ObjectId, ref: 'Member', required: true, immutable: true },
 		workplaceId: { type: Schema.Types.ObjectId, ref: 'Workplace', required: true, immutable: true },
+		caseId: { type: Schema.Types.ObjectId, ref: 'Case', default: null },
 		evidenceType: { type: String, enum: EvidenceType, required: true },
 		evidenceTitle: { type: String, required: true },
 		evidenceFileKey: { type: String, required: true, immutable: true },
@@ -20,6 +21,7 @@ const EvidenceSchema = new Schema<Evidence>(
 );
 
 EvidenceSchema.index({ memberId: 1, createdAt: 1 });
+EvidenceSchema.index({ caseId: 1, createdAt: 1 });
 // The same file is saved once per member.
 EvidenceSchema.index({ memberId: 1, evidenceHash: 1 }, { unique: true, partialFilterExpression: { deletedAt: null } });
 

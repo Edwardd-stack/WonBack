@@ -1,0 +1,159 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { type DateString, isWithin, toKstDate } from '@wonback/wage-engine';
+import { Model, type QueryFilter, type Types } from 'mongoose';
+import { Case, Cases, CaseSummaries } from '../../libs/dto/case/case.js';
+import {
+	AllCasesInquiry,
+	CaseFiledInput,
+	CaseInput,
+	CaseResolveInput,
+	CaseUpdate,
+	MyCasesInquiry,
+} from '../../libs/dto/case/case.input.js';
+import type { Evidence } from '../../libs/dto/evidence/evidence.js';
+import type { Workplace } from '../../libs/dto/workplace/workplace.js';
+import { CaseStatus } from '../../libs/enums/case.enum.js';
+import { Message } from '../../libs/enums/common.enum.js';
+import { WorkplaceService } from '../workplace/workplace.service.js';
+import { canChangeStatus, EDITABLE_STATUSES } from './case-status.js';
+import { SUMMARY_FIELDS, toCaseSummary } from './case-summary.js';
+
+@Injectable()
+export class CaseService {
+	constructor(
+		@InjectModel('Case') private readonly caseModel: Model<Case>,
+		@InjectModel('Evidence') private readonly evidenceModel: Model<Evidence>,
+		private readonly workplaceService: WorkplaceService,
+	) {}
+
+	public async createCase(memberId: Types.ObjectId, input: CaseInput): Promise<Case> {
+		const workplace = await this.workplaceService.findMine(memberId, input.workplaceId);
+		this.checkPeriod(workplace, input.casePeriodStart, input.casePeriodEnd);
+		const created = await this.caseModel.create(
+			Object.assign({}, input, {
+				memberId,
+				workplaceId: workplace._id,
+				caseRegion: workplace.workplaceRegion,
+				caseIndustry: workplace.workplaceIndustry,
+			}),
+		);
+		return created.toObject();
+	}
+
+	public async updateCase(memberId: Types.ObjectId, input: CaseUpdate): Promise<Case> {
+		const { _id, ...fields } = input;
+		const current = await this.findMine(memberId, _id);
+		if (!EDITABLE_STATUSES.includes(current.caseStatus)) throw new ConflictException(Message.CASE_IS_FILED);
+
+		const { casePeriodStart = current.casePeriodStart, casePeriodEnd = current.casePeriodEnd } = fields;
+		const workplace = await this.workplaceService.findMine(memberId, current.workplaceId);
+		this.checkPeriod(workplace, casePeriodStart, casePeriodEnd);
+		return await this.save(current, {
+			...fields,
+			// The worker may have corrected the workplace since.
+			caseRegion: workplace.workplaceRegion,
+			caseIndustry: workplace.workplaceIndustry,
+		});
+	}
+
+	public async getCase(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Case> {
+		return await this.findMine(memberId, caseId);
+	}
+
+	public async getMyCases(memberId: Types.ObjectId, input: MyCasesInquiry): Promise<Cases> {
+		const { search } = input;
+		const match: QueryFilter<Case> = { memberId, deletedAt: null };
+		if (search.workplaceId) match.workplaceId = search.workplaceId;
+		if (search.caseStatus) match.caseStatus = search.caseStatus;
+		return await this.findPage(match, input);
+	}
+
+	/** The documents stay with the member, only their link to this case ends. */
+	public async removeCase(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Case> {
+		const removed = await this.changeStatus(memberId, caseId, CaseStatus.DELETE, { deletedAt: new Date() });
+		await this.evidenceModel.updateMany({ caseId }, { $set: { caseId: null } }).exec();
+		return removed;
+	}
+
+	/** Only a mark: the worker files with the labour office personally, never this service. */
+	public async markCaseFiled(memberId: Types.ObjectId, { _id, filedAt }: CaseFiledInput): Promise<Case> {
+		if (filedAt > toKstDate(new Date())) throw new BadRequestException(Message.WRONG_FILED_DATE);
+		return await this.changeStatus(memberId, _id, CaseStatus.FILED, { filedAt });
+	}
+
+	public async resolveCase(memberId: Types.ObjectId, input: CaseResolveInput): Promise<Case> {
+		const { _id, caseSettledAmount } = input;
+		return await this.changeStatus(memberId, _id, CaseStatus.RESOLVED, { caseSettledAmount, resolvedAt: new Date() });
+	}
+
+	public async closeCase(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Case> {
+		return await this.changeStatus(memberId, caseId, CaseStatus.CLOSED);
+	}
+
+	/** Someone else's case gives the same answer as an unknown id. */
+	public async findMine(memberId: Types.ObjectId, caseId: Types.ObjectId | string): Promise<Case> {
+		const found = await this.caseModel.findOne({ _id: caseId, memberId, deletedAt: null }).lean<Case>().exec();
+		if (!found) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return found;
+	}
+
+	/** ADMIN **/
+
+	public async getAllCasesByAdmin(input: AllCasesInquiry): Promise<CaseSummaries> {
+		const { search } = input;
+		const match: QueryFilter<Case> = { deletedAt: null };
+		if (search.caseStatus) match.caseStatus = search.caseStatus;
+		if (search.caseRegion) match.caseRegion = search.caseRegion;
+		if (search.caseIndustry) match.caseIndustry = search.caseIndustry;
+		const { list, metaCounter } = await this.findPage(match, input, SUMMARY_FIELDS);
+		return { list: list.map(toCaseSummary), metaCounter };
+	}
+
+	private async findPage(
+		match: QueryFilter<Case>,
+		{ page, limit, direction = -1 }: MyCasesInquiry | AllCasesInquiry,
+		fields = '',
+	): Promise<Cases> {
+		const [list, total] = await Promise.all([
+			this.caseModel
+				.find(match)
+				.select(fields)
+				.sort({ createdAt: direction, _id: direction })
+				.skip((page - 1) * limit)
+				.limit(limit)
+				.lean<Case[]>()
+				.exec(),
+			this.caseModel.countDocuments(match).exec(),
+		]);
+		return { list, metaCounter: [{ total }] };
+	}
+
+	private async changeStatus(
+		memberId: Types.ObjectId,
+		caseId: Types.ObjectId | string,
+		caseStatus: CaseStatus,
+		fields: Partial<Case> = {},
+	): Promise<Case> {
+		const current = await this.findMine(memberId, caseId);
+		if (!canChangeStatus(current.caseStatus, caseStatus)) throw new ConflictException(Message.WRONG_CASE_STATUS);
+		return await this.save(current, { ...fields, caseStatus });
+	}
+
+	/** Every change goes through here. It fails when the case was changed after it was read. */
+	private async save({ _id, __v }: Case, fields: Partial<Case>): Promise<Case> {
+		const saved = await this.caseModel
+			.findOneAndUpdate({ _id, __v, deletedAt: null }, { $set: fields, $inc: { __v: 1 } }, { returnDocument: 'after' })
+			.lean<Case>()
+			.exec();
+		if (!saved) throw new ConflictException(Message.CHANGED_MEANWHILE);
+		return saved;
+	}
+
+	private checkPeriod({ startedAt, endedAt }: Workplace, start: DateString, end: DateString): void {
+		const employment = { from: startedAt, to: endedAt };
+		const isValid =
+			start <= end && end <= toKstDate(new Date()) && isWithin(start, employment) && isWithin(end, employment);
+		if (!isValid) throw new BadRequestException(Message.WRONG_CASE_PERIOD);
+	}
+}

@@ -34,6 +34,15 @@ export const WORKPLACE_INPUT = {
 	startedAt: '2026-01-05',
 };
 
+/** A made-up case for the workplace above. */
+export const CASE_INPUT = {
+	caseTypes: ['OVERTIME', 'WEEKLY_HOLIDAY'],
+	caseLanguage: 'UZ',
+	casePeriodStart: '2026-03-01',
+	casePeriodEnd: '2026-04-30',
+	caseReportedAmount: 1_250_000,
+};
+
 let phone = 10_000_000;
 
 /** Starts the real app on the temporary database, with short helpers for GraphQL calls. */

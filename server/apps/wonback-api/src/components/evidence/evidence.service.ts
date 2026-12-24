@@ -12,6 +12,8 @@ import { EvidenceInput, EvidencesInquiry, EvidenceUpdate } from '../../libs/dto/
 import { Message } from '../../libs/enums/common.enum.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
 import { detectFileType, readUpload } from '../../libs/upload.js';
+import { ACTIVE_STATUSES } from '../case/case-status.js';
+import { CaseService } from '../case/case.service.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
 import { createEvidenceLink, isValidEvidenceLink } from './evidence-link.js';
 
@@ -24,6 +26,7 @@ export class EvidenceService {
 	constructor(
 		@InjectModel('Evidence') private readonly evidenceModel: Model<Evidence>,
 		private readonly workplaceService: WorkplaceService,
+		private readonly caseService: CaseService,
 		config: ConfigService,
 	) {
 		this.secret = config.getOrThrow<string>('SECRET_TOKEN');
@@ -32,6 +35,7 @@ export class EvidenceService {
 	public async evidenceUploader(memberId: Types.ObjectId, file: FileUpload, input: EvidenceInput): Promise<Evidence> {
 		const { evidenceMaskConfirmed: _, workplaceId, ...fields } = input;
 		const workplace = await this.workplaceService.findMine(memberId, workplaceId);
+		if (input.caseId) await this.checkCase(memberId, input.caseId, workplace._id);
 		const content = await readUpload(file, MAX_EVIDENCE_BYTES);
 		const type = detectFileType(content);
 		if (!type) throw new BadRequestException(Message.PROVIDE_ALLOWED_DOCUMENT);
@@ -60,6 +64,11 @@ export class EvidenceService {
 
 	public async updateEvidence(memberId: Types.ObjectId, input: EvidenceUpdate): Promise<Evidence> {
 		const { _id, ...fields } = input;
+		if (fields.caseId !== undefined) {
+			const current = await this.findMine(memberId, _id);
+			if (String(current.caseId) !== String(fields.caseId)) await this.checkNotFiled(memberId, current);
+			if (fields.caseId) await this.checkCase(memberId, fields.caseId, current.workplaceId);
+		}
 		const evidence = await this.evidenceModel
 			.findOneAndUpdate({ _id, memberId, deletedAt: null }, { $set: fields }, { returnDocument: 'after' })
 			.lean<Evidence>()
@@ -70,6 +79,7 @@ export class EvidenceService {
 
 	/** The record stays, but the file is erased: it is a personal document and its owner no longer wants it here. */
 	public async removeEvidence(memberId: Types.ObjectId, evidenceId: Types.ObjectId): Promise<Evidence> {
+		await this.checkNotFiled(memberId, await this.findMine(memberId, evidenceId));
 		const evidence = await this.evidenceModel
 			.findOneAndUpdate(
 				{ _id: evidenceId, memberId, deletedAt: null },
@@ -87,6 +97,7 @@ export class EvidenceService {
 		const { page, limit, direction = -1, search } = input;
 		const match: QueryFilter<Evidence> = { memberId, deletedAt: null };
 		if (search.workplaceId) match.workplaceId = search.workplaceId;
+		if (search.caseId) match.caseId = search.caseId;
 		if (search.evidenceType) match.evidenceType = search.evidenceType;
 		const [list, total] = await Promise.all([
 			this.evidenceModel
@@ -116,6 +127,20 @@ export class EvidenceService {
 		const content = evidence && (await readFile(pathOf(evidence.evidenceFileKey)).catch(() => null));
 		if (!content) throw new NotFoundException(Message.NO_DATA_FOUND);
 		return { content, mime: evidence.evidenceMime };
+	}
+
+	private async checkCase(memberId: Types.ObjectId, caseId: string, workplaceId: Types.ObjectId): Promise<void> {
+		const target = await this.caseService.findMine(memberId, caseId);
+		if (!ACTIVE_STATUSES.includes(target.caseStatus) || !target.workplaceId.equals(workplaceId)) {
+			throw new BadRequestException(Message.WRONG_EVIDENCE_CASE);
+		}
+	}
+
+	/** What was filed stays complete. */
+	private async checkNotFiled(memberId: Types.ObjectId, { caseId }: Evidence): Promise<void> {
+		if (caseId && (await this.caseService.findMine(memberId, caseId)).filedAt) {
+			throw new ConflictException(Message.EVIDENCE_IS_FILED);
+		}
 	}
 
 	private async findMine(memberId: Types.ObjectId, evidenceId: Types.ObjectId | string): Promise<Evidence> {

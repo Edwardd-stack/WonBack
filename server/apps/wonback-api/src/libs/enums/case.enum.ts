@@ -24,6 +24,16 @@ export enum CaseType {
 }
 registerEnumType(CaseType, { name: 'CaseType' });
 
+/** Won. Shown in anonymous summaries instead of the amount. */
+export enum CaseAmountRange {
+	UNDER_1M = 'UNDER_1M',
+	FROM_1M_TO_3M = 'FROM_1M_TO_3M',
+	FROM_3M_TO_5M = 'FROM_3M_TO_5M',
+	FROM_5M_TO_10M = 'FROM_5M_TO_10M',
+	OVER_10M = 'OVER_10M',
+}
+registerEnumType(CaseAmountRange, { name: 'CaseAmountRange' });
+
 export enum CaseEventType {
 	STATUS_CHANGED = 'STATUS_CHANGED',
 	CASE_VIEWED = 'CASE_VIEWED',

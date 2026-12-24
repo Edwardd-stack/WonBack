@@ -19,6 +19,9 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MEMBER_IMAGE_PATTERN = /^(uploads\/member\/[\w-]+\.(png|jpg))?$/;
 export const getUploadDir = (env = process.env): string => env.UPLOAD_DIR ?? 'uploads';
 
+/** Won. Fits a 32-bit GraphQL Int. */
+export const MAX_CASE_AMOUNT = 1_000_000_000;
+
 export const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
 /** Never served as static files. */
 export const getEvidenceDir = (env = process.env): string => env.EVIDENCE_DIR ?? 'private/evidences';
