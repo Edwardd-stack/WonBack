@@ -9,21 +9,39 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import { GET_UNREAD_COUNT } from '@/apollo/user/query';
+import type { MemberType } from '@/gql/graphql';
+import type { Messages } from 'next-intl';
+import { homeOf, HOMES, useRole } from '../hooks/useRole';
 import { Icon, type IconName } from './icons';
 import { LanguageMenu } from './LanguageMenu';
 import { ThemeButton } from './ThemeButton';
 
-const LINKS = [
-	{ href: '/my', key: 'home', icon: 'home' },
-	{ href: '/my/worklogs', key: 'workLogs', icon: 'calendar' },
-	{ href: '/my/cases', key: 'cases', icon: 'won' },
-	{ href: '/my/evidences', key: 'evidences', icon: 'file' },
-] as const satisfies { href: string; key: string; icon: IconName }[];
+interface NavLink {
+	href: string;
+	key: keyof Messages['nav'];
+	icon: IconName;
+}
+
+const LINKS: Record<MemberType, NavLink[]> = {
+	USER: [
+		{ href: '/my', key: 'home', icon: 'home' },
+		{ href: '/my/worklogs', key: 'workLogs', icon: 'calendar' },
+		{ href: '/my/cases', key: 'cases', icon: 'won' },
+		{ href: '/my/evidences', key: 'evidences', icon: 'file' },
+	],
+	AGENT: [{ href: '/agent', key: 'home', icon: 'home' }],
+	ADMIN: [
+		{ href: '/admin/members', key: 'members', icon: 'people' },
+		{ href: '/admin/cases', key: 'cases', icon: 'won' },
+		{ href: '/admin/notices', key: 'notices', icon: 'chat' },
+		{ href: '/admin/rules', key: 'rules', icon: 'calendar' },
+	],
+};
 
 const POLL = 60_000;
 
 const isCurrent = (pathname: string, href: string) =>
-	href === '/my' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+	Object.values(HOMES).includes(href) ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
 const Notifications = () => {
 	const t = useTranslations('nav');
@@ -41,6 +59,8 @@ const Notifications = () => {
 export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children: ReactNode }) => {
 	const t = useTranslations('nav');
 	const pathname = usePathname();
+	const role = useRole(!isLoggedIn);
+	const links = role ? LINKS[role] : [];
 
 	return (
 		<Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
@@ -81,7 +101,7 @@ export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children:
 				>
 					<Box
 						component={Link}
-						href={isLoggedIn ? '/my' : '/'}
+						href={isLoggedIn ? homeOf(role) : '/'}
 						sx={{
 							fontSize: 20,
 							fontWeight: 800,
@@ -95,7 +115,7 @@ export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children:
 					</Box>
 					{isLoggedIn && (
 						<Box component="nav" aria-label={t('menu')} sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5 }}>
-							{LINKS.map(({ href, key }) => {
+							{links.map(({ href, key }) => {
 								const current = isCurrent(pathname, href);
 								return (
 									<Button
@@ -145,16 +165,17 @@ export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children:
 						bottom: 0,
 						zIndex: 5,
 						display: { xs: 'grid', md: 'none' },
-						gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+						gridTemplateColumns: `repeat(${links.length || 1}, minmax(0, 1fr))`,
 						bgcolor: 'background.default',
 						borderTop: 1,
 						borderColor: 'divider',
 						px: 1,
+						minHeight: 64,
 						pt: 0.5,
 						pb: 'max(8px, env(safe-area-inset-bottom))',
 					}}
 				>
-					{LINKS.map(({ href, key, icon }) => {
+					{links.map(({ href, key, icon }) => {
 						const current = isCurrent(pathname, href);
 						return (
 							<Box

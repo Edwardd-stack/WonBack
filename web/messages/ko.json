@@ -27,7 +27,8 @@
 		"notAdvice": "참고용이며 법률 자문이 아닙니다.",
 		"prevMonth": "이전 달",
 		"nextMonth": "다음 달",
-		"newWindow": "새 창에서 열림"
+		"newWindow": "새 창에서 열림",
+		"all": "전체"
 	},
 	"nav": {
 		"menu": "메뉴",
@@ -45,7 +46,9 @@
 		"login": "로그인",
 		"logout": "로그아웃",
 		"account": "내 정보",
-		"skip": "본문으로 건너뛰기"
+		"skip": "본문으로 건너뛰기",
+		"members": "회원",
+		"notices": "공지"
 	},
 	"notFound": {
 		"title": "페이지를 찾을 수 없어요",
@@ -671,6 +674,71 @@
 			"breakMinutes": "하루 휴게 (분)",
 			"payDay": "급여일",
 			"startedAt": "근무 시작일"
+		}
+	},
+	"admin": {
+		"searchNick": "닉네임으로 찾기",
+		"memberType": "회원 유형",
+		"status": "상태",
+		"total": "총 {n}개",
+		"type": {
+			"USER": "근로자",
+			"AGENT": "전문가",
+			"ADMIN": "관리자"
+		},
+		"memberStatus": {
+			"ACTIVE": "이용 중",
+			"BLOCK": "이용 제한",
+			"DELETE": "탈퇴"
+		},
+		"block": "이용 제한",
+		"activate": "제한 해제",
+		"blockAsk": "{nick} 회원의 이용을 제한할까요? 바로 로그아웃돼요.",
+		"activateAsk": "{nick} 회원이 다시 이용할 수 있게 할까요?",
+		"anonymous": "개인을 알 수 있는 정보는 관리자에게도 보이지 않아요.",
+		"category": "분류",
+		"language": "언어",
+		"categories": {
+			"NOTICE": "공지",
+			"FAQ": "자주 묻는 질문",
+			"TERMS": "약관"
+		},
+		"newNotice": "공지 작성",
+		"editNotice": "공지 수정",
+		"noticeTitle": "제목",
+		"content": "내용",
+		"show": "회원에게 보이기",
+		"showHelp": "끄면 관리자만 볼 수 있어요",
+		"shown": "공개",
+		"hidden": "비공개",
+		"removeNotice": "‘{title}’ 공지를 삭제할까요?",
+		"ruleNote": "계산에 사용된 기준은 수정할 수 없어요. 기준이 바뀌면 새로 추가하세요. 이전 계산 결과는 그대로 남아요.",
+		"newRule": "기준 추가",
+		"editRule": "기준 수정",
+		"used": "계산에 사용됨",
+		"sourcesHelp": "공식 출처의 https 주소를 한 줄에 하나씩",
+		"rule": {
+			"effectiveFrom": "적용 시작일",
+			"minHourlyWage": "최저임금",
+			"overtimeRate": "연장 가산",
+			"nightRate": "야간 가산",
+			"holidayRate": "휴일 가산 (8시간까지)",
+			"holidayOver8Rate": "휴일 가산 (8시간 초과)",
+			"lateInterestRate": "지연이자 (연)",
+			"probationMinRate": "수습 최저임금 비율",
+			"limitationYears": "청구 기한 (년)",
+			"ruleSourceUrls": "공식 출처",
+			"ruleCheckedAt": "출처 확인일"
+		}
+	},
+	"summary": {
+		"months": "{n}개월",
+		"range": {
+			"UNDER_1M": "100만원 미만",
+			"FROM_1M_TO_3M": "100만–300만원",
+			"FROM_3M_TO_5M": "300만–500만원",
+			"FROM_5M_TO_10M": "500만–1,000만원",
+			"OVER_10M": "1,000만원 이상"
 		}
 	}
 }

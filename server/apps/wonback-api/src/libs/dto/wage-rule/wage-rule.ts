@@ -46,6 +46,6 @@ export class WageRule {
 	/** The admin who entered it. null = initial data. */
 	memberId: Types.ObjectId | null;
 
-	/** Set by the first calculation that uses this rule. From then on the rule cannot change. */
+	@Field(() => Date, { nullable: true, description: 'First use in a calculation. From then on the rule cannot change' })
 	ruleUsedAt: Date | null;
 }

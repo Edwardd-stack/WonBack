@@ -377,6 +377,7 @@ export const GET_WAGE_RULES = graphql(`
 			limitationYears
 			ruleSourceUrls
 			ruleCheckedAt
+			ruleUsedAt
 		}
 	}
 `);

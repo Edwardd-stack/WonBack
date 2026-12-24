@@ -12,6 +12,7 @@ import { ConsentText } from '@/libs/components/ConsentText';
 import { Check, Choice, Field } from '@/libs/components/fields';
 import { ErrorNote, Page, Section } from '@/libs/components/ui';
 import { CONSENT_VERSION } from '@/libs/consent';
+import { homeOf } from '@/libs/hooks/useRole';
 
 export const JoinForm = ({ startsWithLogin, next }: { startsWithLogin: boolean; next: string }) => {
 	const t = useTranslations('join');
@@ -46,8 +47,8 @@ export const JoinForm = ({ startsWithLogin, next }: { startsWithLogin: boolean; 
 		setError(null);
 		try {
 			if (isLogin) {
-				await login({ variables: { input: { memberNick, memberPassword } } });
-				enter(next);
+				const { data } = await login({ variables: { input: { memberNick, memberPassword } } });
+				enter(next === '/my' ? homeOf(data?.login.memberType) : next);
 				return;
 			}
 			await signup({
@@ -71,7 +72,7 @@ export const JoinForm = ({ startsWithLogin, next }: { startsWithLogin: boolean; 
 		try {
 			await agree({ variables: { input: { ...consent, consentType: 'SERVICE' } } });
 			if (agreesAi) await agree({ variables: { input: { ...consent, consentType: 'AI_OVERSEAS_TRANSFER' } } });
-			enter(memberType === 'AGENT' ? '/agent' : next);
+			enter(memberType === 'AGENT' ? homeOf(memberType) : next);
 		} catch {
 			// The account exists already. What could not be saved is shown on the account page.
 			enter('/my/account');

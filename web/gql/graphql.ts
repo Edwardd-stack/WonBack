@@ -10,6 +10,26 @@ export type AiStatus =
   | 'NONE'
   | 'PROCESSING';
 
+export type AllCasesInquiry = {
+  direction?: Direction | null | undefined;
+  limit: number;
+  page: number;
+  search: AllCasesSearch;
+};
+
+export type AllCasesSearch = {
+  caseIndustry?: Industry | null | undefined;
+  caseRegion?: Region | null | undefined;
+  caseStatus?: CaseStatus | null | undefined;
+};
+
+export type CaseAmountRange =
+  | 'FROM_1M_TO_3M'
+  | 'FROM_3M_TO_5M'
+  | 'FROM_5M_TO_10M'
+  | 'OVER_10M'
+  | 'UNDER_1M';
+
 export type CaseEventType =
   | 'CALCULATED'
   | 'CASE_VIEWED'
@@ -193,6 +213,13 @@ export type LoginInput = {
   memberPassword: string;
 };
 
+export type MiSearch = {
+  memberStatus?: MemberStatus | null | undefined;
+  memberType?: MemberType | null | undefined;
+  /** Part of the member nick */
+  text?: string | null | undefined;
+};
+
 export type MemberInput = {
   /** The member confirms being 18 or older */
   memberAdultConfirmed: boolean;
@@ -204,10 +231,28 @@ export type MemberInput = {
   memberType?: MemberType | null | undefined;
 };
 
+export type MemberStatus =
+  | 'ACTIVE'
+  | 'BLOCK'
+  | 'DELETE';
+
 export type MemberType =
   | 'ADMIN'
   | 'AGENT'
   | 'USER';
+
+export type MemberUpdateByAdmin = {
+  _id: string;
+  memberStatus: MemberStatus;
+};
+
+export type MembersInquiry = {
+  direction?: Direction | null | undefined;
+  limit: number;
+  page: number;
+  search: MiSearch;
+  sort?: string | null | undefined;
+};
 
 export type MyCasesInquiry = {
   direction?: Direction | null | undefined;
@@ -226,6 +271,15 @@ export type NoticeCategory =
   | 'NOTICE'
   | 'TERMS';
 
+export type NoticeInput = {
+  noticeCategory: NoticeCategory;
+  noticeContent: string;
+  noticeLanguage: Language;
+  /** HOLD (default) is not shown to members */
+  noticeStatus?: NoticeStatus | null | undefined;
+  noticeTitle: string;
+};
+
 export type NoticeSearch = {
   noticeCategory?: NoticeCategory | null | undefined;
   noticeLanguage?: Language | null | undefined;
@@ -237,6 +291,15 @@ export type NoticeStatus =
   | 'ACTIVE'
   | 'DELETE'
   | 'HOLD';
+
+export type NoticeUpdate = {
+  _id: string;
+  noticeCategory?: NoticeCategory | null | undefined;
+  noticeContent?: string | null | undefined;
+  noticeLanguage?: Language | null | undefined;
+  noticeStatus?: NoticeStatus | null | undefined;
+  noticeTitle?: string | null | undefined;
+};
 
 export type NoticesInquiry = {
   direction?: Direction | null | undefined;
@@ -345,6 +408,35 @@ export type WageAllowanceInput = {
   amount: number;
   isOrdinary: boolean;
   name: string;
+};
+
+export type WageRuleInput = {
+  effectiveFrom: string;
+  holidayOver8Rate: number;
+  holidayRate: number;
+  lateInterestRate: number;
+  limitationYears: number;
+  minHourlyWage: number;
+  nightRate: number;
+  overtimeRate: number;
+  probationMinRate: number;
+  ruleCheckedAt: string;
+  ruleSourceUrls: Array<string>;
+};
+
+export type WageRuleUpdate = {
+  _id: string;
+  effectiveFrom?: string | null | undefined;
+  holidayOver8Rate?: number | null | undefined;
+  holidayRate?: number | null | undefined;
+  lateInterestRate?: number | null | undefined;
+  limitationYears?: number | null | undefined;
+  minHourlyWage?: number | null | undefined;
+  nightRate?: number | null | undefined;
+  overtimeRate?: number | null | undefined;
+  probationMinRate?: number | null | undefined;
+  ruleCheckedAt?: string | null | undefined;
+  ruleSourceUrls?: Array<string> | null | undefined;
 };
 
 export type WageType =
@@ -508,6 +600,64 @@ export type WorkplaceUpdate = {
   /** workplaceSize applies from this day on. Earlier days keep their size in workplaceSizeHistory */
   workplaceSizeChangedAt?: string | null | undefined;
 };
+
+export type UpdateMemberByAdminMutationVariables = Exact<{
+  input: MemberUpdateByAdmin;
+}>;
+
+
+export type UpdateMemberByAdminMutation = { updateMemberByAdmin: { _id: string, memberStatus: MemberStatus } };
+
+export type CreateNoticeByAdminMutationVariables = Exact<{
+  input: NoticeInput;
+}>;
+
+
+export type CreateNoticeByAdminMutation = { createNoticeByAdmin: { _id: string } };
+
+export type UpdateNoticeByAdminMutationVariables = Exact<{
+  input: NoticeUpdate;
+}>;
+
+
+export type UpdateNoticeByAdminMutation = { updateNoticeByAdmin: { _id: string } };
+
+export type RemoveNoticeByAdminMutationVariables = Exact<{
+  noticeId: string;
+}>;
+
+
+export type RemoveNoticeByAdminMutation = { removeNoticeByAdmin: { _id: string } };
+
+export type CreateWageRuleByAdminMutationVariables = Exact<{
+  input: WageRuleInput;
+}>;
+
+
+export type CreateWageRuleByAdminMutation = { createWageRuleByAdmin: { _id: string } };
+
+export type UpdateWageRuleByAdminMutationVariables = Exact<{
+  input: WageRuleUpdate;
+}>;
+
+
+export type UpdateWageRuleByAdminMutation = { updateWageRuleByAdmin: { _id: string } };
+
+export type GetAllMembersByAdminQueryVariables = Exact<{
+  input: MembersInquiry;
+}>;
+
+
+export type GetAllMembersByAdminQuery = { getAllMembersByAdmin: { list: Array<{ _id: string, memberNick: string, memberType: MemberType, memberStatus: MemberStatus, memberLanguage: Language, createdAt: string }>, metaCounter: Array<{ total: number }> } };
+
+export type GetAllCasesByAdminQueryVariables = Exact<{
+  input: AllCasesInquiry;
+}>;
+
+
+export type GetAllCasesByAdminQuery = { getAllCasesByAdmin: { list: Array<{ _id: string, caseStatus: CaseStatus, caseTypes: Array<CaseType>, caseRegion: Region, caseIndustry: Industry, caseLanguage: Language, caseAmountRange: CaseAmountRange, casePeriodMonths: number }>, metaCounter: Array<{ total: number }> } };
+
+export type CaseSummaryFieldsFragment = { _id: string, caseStatus: CaseStatus, caseTypes: Array<CaseType>, caseRegion: Region, caseIndustry: Industry, caseLanguage: Language, caseAmountRange: CaseAmountRange, casePeriodMonths: number };
 
 export type SignupMutationVariables = Exact<{
   input: MemberInput;
@@ -834,7 +984,7 @@ export type GetPetitionPdfQuery = { getPetitionPdf: { url: string, expiresAt: st
 export type GetWageRulesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetWageRulesQuery = { getWageRules: Array<{ _id: string, effectiveFrom: string, effectiveTo: string | null, minHourlyWage: number, overtimeRate: number, nightRate: number, holidayRate: number, holidayOver8Rate: number, probationMinRate: number, lateInterestRate: number, limitationYears: number, ruleSourceUrls: Array<string>, ruleCheckedAt: string }> };
+export type GetWageRulesQuery = { getWageRules: Array<{ _id: string, effectiveFrom: string, effectiveTo: string | null, minHourlyWage: number, overtimeRate: number, nightRate: number, holidayRate: number, holidayOver8Rate: number, probationMinRate: number, lateInterestRate: number, limitationYears: number, ruleSourceUrls: Array<string>, ruleCheckedAt: string, ruleUsedAt: string | null }> };
 
 export type GetNoticesQueryVariables = Exact<{
   input: NoticesInquiry;
@@ -843,6 +993,7 @@ export type GetNoticesQueryVariables = Exact<{
 
 export type GetNoticesQuery = { getNotices: { list: Array<{ _id: string, noticeCategory: NoticeCategory, noticeStatus: NoticeStatus, noticeLanguage: Language, noticeTitle: string, noticeContent: string, createdAt: string }>, metaCounter: Array<{ total: number }> } };
 
+export const CaseSummaryFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"CaseSummaryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"CaseSummary"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"caseStatus"}},{"kind":"Field","name":{"kind":"Name","value":"caseTypes"}},{"kind":"Field","name":{"kind":"Name","value":"caseRegion"}},{"kind":"Field","name":{"kind":"Name","value":"caseIndustry"}},{"kind":"Field","name":{"kind":"Name","value":"caseLanguage"}},{"kind":"Field","name":{"kind":"Name","value":"caseAmountRange"}},{"kind":"Field","name":{"kind":"Name","value":"casePeriodMonths"}}]}}]} as unknown as DocumentNode<CaseSummaryFieldsFragment, unknown>;
 export const WorkplaceFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"WorkplaceFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Workplace"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceName"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceAddress"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceRegion"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceIndustry"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceSize"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceExemptType"}},{"kind":"Field","name":{"kind":"Name","value":"employerName"}},{"kind":"Field","name":{"kind":"Name","value":"employerPhone"}},{"kind":"Field","name":{"kind":"Name","value":"wageType"}},{"kind":"Field","name":{"kind":"Name","value":"wageAmount"}},{"kind":"Field","name":{"kind":"Name","value":"wageAllowances"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"amount"}},{"kind":"Field","name":{"kind":"Name","value":"isOrdinary"}}]}},{"kind":"Field","name":{"kind":"Name","value":"wageIncludesWeeklyHoliday"}},{"kind":"Field","name":{"kind":"Name","value":"weeklyHours"}},{"kind":"Field","name":{"kind":"Name","value":"workDays"}},{"kind":"Field","name":{"kind":"Name","value":"weeklyHolidayDay"}},{"kind":"Field","name":{"kind":"Name","value":"payDay"}},{"kind":"Field","name":{"kind":"Name","value":"payMonthOffset"}},{"kind":"Field","name":{"kind":"Name","value":"breakMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"hasContract"}},{"kind":"Field","name":{"kind":"Name","value":"contractMonths"}},{"kind":"Field","name":{"kind":"Name","value":"probationMonths"}},{"kind":"Field","name":{"kind":"Name","value":"overtimeClause"}},{"kind":"Field","name":{"kind":"Name","value":"isSimpleLabor"}},{"kind":"Field","name":{"kind":"Name","value":"hasDepartureInsurance"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}},{"kind":"Field","name":{"kind":"Name","value":"endedAt"}}]}}]} as unknown as DocumentNode<WorkplaceFieldsFragment, unknown>;
 export const WorkLogFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"WorkLogFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"WorkLog"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceId"}},{"kind":"Field","name":{"kind":"Name","value":"workDate"}},{"kind":"Field","name":{"kind":"Name","value":"workStatus"}},{"kind":"Field","name":{"kind":"Name","value":"workStartAt"}},{"kind":"Field","name":{"kind":"Name","value":"workEndAt"}},{"kind":"Field","name":{"kind":"Name","value":"workBreakMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"workDayType"}},{"kind":"Field","name":{"kind":"Name","value":"workMemo"}},{"kind":"Field","name":{"kind":"Name","value":"workSource"}},{"kind":"Field","name":{"kind":"Name","value":"workHistory"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"workDate"}},{"kind":"Field","name":{"kind":"Name","value":"workStatus"}},{"kind":"Field","name":{"kind":"Name","value":"workStartAt"}},{"kind":"Field","name":{"kind":"Name","value":"workEndAt"}},{"kind":"Field","name":{"kind":"Name","value":"workBreakMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"changedAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<WorkLogFieldsFragment, unknown>;
 export const EvidenceValuesFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"EvidenceValues"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"EvidenceData"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"grossAmount"}},{"kind":"Field","name":{"kind":"Name","value":"netAmount"}},{"kind":"Field","name":{"kind":"Name","value":"wageType"}},{"kind":"Field","name":{"kind":"Name","value":"wageAmount"}},{"kind":"Field","name":{"kind":"Name","value":"weeklyHours"}},{"kind":"Field","name":{"kind":"Name","value":"breakMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"payDay"}},{"kind":"Field","name":{"kind":"Name","value":"startedAt"}}]}}]} as unknown as DocumentNode<EvidenceValuesFragment, unknown>;
@@ -850,6 +1001,14 @@ export const EvidenceFieldsFragmentDoc = {"kind":"Document","definitions":[{"kin
 export const CaseFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"CaseFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Case"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"workplaceId"}},{"kind":"Field","name":{"kind":"Name","value":"caseTypes"}},{"kind":"Field","name":{"kind":"Name","value":"caseStatus"}},{"kind":"Field","name":{"kind":"Name","value":"caseLanguage"}},{"kind":"Field","name":{"kind":"Name","value":"casePeriodStart"}},{"kind":"Field","name":{"kind":"Name","value":"casePeriodEnd"}},{"kind":"Field","name":{"kind":"Name","value":"caseReportedAmount"}},{"kind":"Field","name":{"kind":"Name","value":"casePayments"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"amount"}}]}},{"kind":"Field","name":{"kind":"Name","value":"caseSeverancePaid"}},{"kind":"Field","name":{"kind":"Name","value":"caseDesc"}},{"kind":"Field","name":{"kind":"Name","value":"caseCalcAmount"}},{"kind":"Field","name":{"kind":"Name","value":"caseCalcVersion"}},{"kind":"Field","name":{"kind":"Name","value":"caseExpireAt"}},{"kind":"Field","name":{"kind":"Name","value":"caseSettledAmount"}},{"kind":"Field","name":{"kind":"Name","value":"filedAt"}},{"kind":"Field","name":{"kind":"Name","value":"resolvedAt"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<CaseFieldsFragment, unknown>;
 export const WageCalculationFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"WageCalculationFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"WageCalculation"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"caseId"}},{"kind":"Field","name":{"kind":"Name","value":"calcVersion"}},{"kind":"Field","name":{"kind":"Name","value":"calcAsOf"}},{"kind":"Field","name":{"kind":"Name","value":"calcEngineVersion"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"calcScenarios"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"assumedSize"}},{"kind":"Field","name":{"kind":"Name","value":"assumptions"}},{"kind":"Field","name":{"kind":"Name","value":"warnings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"dates"}}]}},{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"amount"}},{"kind":"Field","name":{"kind":"Name","value":"alternativeAmount"}},{"kind":"Field","name":{"kind":"Name","value":"hourlyRate"}},{"kind":"Field","name":{"kind":"Name","value":"minutes"}},{"kind":"Field","name":{"kind":"Name","value":"multiplier"}},{"kind":"Field","name":{"kind":"Name","value":"needsReview"}},{"kind":"Field","name":{"kind":"Name","value":"sources"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"months"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"dueAmount"}},{"kind":"Field","name":{"kind":"Name","value":"paidAmount"}},{"kind":"Field","name":{"kind":"Name","value":"difference"}},{"kind":"Field","name":{"kind":"Name","value":"dueAt"}},{"kind":"Field","name":{"kind":"Name","value":"expireAt"}},{"kind":"Field","name":{"kind":"Name","value":"isExpired"}},{"kind":"Field","name":{"kind":"Name","value":"estimatedInterest"}}]}},{"kind":"Field","name":{"kind":"Name","value":"severance"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dueAmount"}},{"kind":"Field","name":{"kind":"Name","value":"paidAmount"}},{"kind":"Field","name":{"kind":"Name","value":"difference"}},{"kind":"Field","name":{"kind":"Name","value":"dueAt"}},{"kind":"Field","name":{"kind":"Name","value":"expireAt"}},{"kind":"Field","name":{"kind":"Name","value":"isExpired"}}]}},{"kind":"Field","name":{"kind":"Name","value":"totals"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"due"}},{"kind":"Field","name":{"kind":"Name","value":"paid"}},{"kind":"Field","name":{"kind":"Name","value":"difference"}},{"kind":"Field","name":{"kind":"Name","value":"needsReview"}},{"kind":"Field","name":{"kind":"Name","value":"estimatedInterest"}}]}}]}}]}}]} as unknown as DocumentNode<WageCalculationFieldsFragment, unknown>;
 export const PetitionFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PetitionFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Petition"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"caseId"}},{"kind":"Field","name":{"kind":"Name","value":"calcVersion"}},{"kind":"Field","name":{"kind":"Name","value":"petitionStatus"}},{"kind":"Field","name":{"kind":"Name","value":"petitionLanguage"}},{"kind":"Field","name":{"kind":"Name","value":"petitionStory"}},{"kind":"Field","name":{"kind":"Name","value":"petitionContentKo"}},{"kind":"Field","name":{"kind":"Name","value":"petitionBackTranslation"}},{"kind":"Field","name":{"kind":"Name","value":"confirmedAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<PetitionFieldsFragment, unknown>;
+export const UpdateMemberByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateMemberByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"MemberUpdateByAdmin"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateMemberByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"memberStatus"}}]}}]}}]} as unknown as DocumentNode<UpdateMemberByAdminMutation, UpdateMemberByAdminMutationVariables>;
+export const CreateNoticeByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateNoticeByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"NoticeInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createNoticeByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<CreateNoticeByAdminMutation, CreateNoticeByAdminMutationVariables>;
+export const UpdateNoticeByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateNoticeByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"NoticeUpdate"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateNoticeByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<UpdateNoticeByAdminMutation, UpdateNoticeByAdminMutationVariables>;
+export const RemoveNoticeByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"RemoveNoticeByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"noticeId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"removeNoticeByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"noticeId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"noticeId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<RemoveNoticeByAdminMutation, RemoveNoticeByAdminMutationVariables>;
+export const CreateWageRuleByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"CreateWageRuleByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"WageRuleInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"createWageRuleByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<CreateWageRuleByAdminMutation, CreateWageRuleByAdminMutationVariables>;
+export const UpdateWageRuleByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UpdateWageRuleByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"WageRuleUpdate"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"updateWageRuleByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}}]}}]}}]} as unknown as DocumentNode<UpdateWageRuleByAdminMutation, UpdateWageRuleByAdminMutationVariables>;
+export const GetAllMembersByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllMembersByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"MembersInquiry"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllMembersByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"list"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"memberNick"}},{"kind":"Field","name":{"kind":"Name","value":"memberType"}},{"kind":"Field","name":{"kind":"Name","value":"memberStatus"}},{"kind":"Field","name":{"kind":"Name","value":"memberLanguage"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"metaCounter"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]} as unknown as DocumentNode<GetAllMembersByAdminQuery, GetAllMembersByAdminQueryVariables>;
+export const GetAllCasesByAdminDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetAllCasesByAdmin"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"AllCasesInquiry"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getAllCasesByAdmin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"list"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"CaseSummaryFields"}}]}},{"kind":"Field","name":{"kind":"Name","value":"metaCounter"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"CaseSummaryFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"CaseSummary"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"caseStatus"}},{"kind":"Field","name":{"kind":"Name","value":"caseTypes"}},{"kind":"Field","name":{"kind":"Name","value":"caseRegion"}},{"kind":"Field","name":{"kind":"Name","value":"caseIndustry"}},{"kind":"Field","name":{"kind":"Name","value":"caseLanguage"}},{"kind":"Field","name":{"kind":"Name","value":"caseAmountRange"}},{"kind":"Field","name":{"kind":"Name","value":"casePeriodMonths"}}]}}]} as unknown as DocumentNode<GetAllCasesByAdminQuery, GetAllCasesByAdminQueryVariables>;
 export const SignupDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"Signup"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"MemberInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"signup"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"memberType"}},{"kind":"Field","name":{"kind":"Name","value":"accessToken"}}]}}]}}]} as unknown as DocumentNode<SignupMutation, SignupMutationVariables>;
 export const LoginDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"Login"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"LoginInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"login"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"memberType"}},{"kind":"Field","name":{"kind":"Name","value":"accessToken"}}]}}]}}]} as unknown as DocumentNode<LoginMutation, LoginMutationVariables>;
 export const AgreePrivacyConsentDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"AgreePrivacyConsent"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"PrivacyConsentInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"agreePrivacyConsent"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"consentType"}},{"kind":"Field","name":{"kind":"Name","value":"consentVersion"}},{"kind":"Field","name":{"kind":"Name","value":"consentAgreedAt"}},{"kind":"Field","name":{"kind":"Name","value":"consentWithdrawnAt"}}]}}]}}]} as unknown as DocumentNode<AgreePrivacyConsentMutation, AgreePrivacyConsentMutationVariables>;
@@ -895,5 +1054,5 @@ export const GetCaseEventsDocument = {"kind":"Document","definitions":[{"kind":"
 export const GetWageCalculationsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetWageCalculations"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"caseId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getWageCalculations"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"caseId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"caseId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"WageCalculationFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"WageCalculationFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"WageCalculation"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"caseId"}},{"kind":"Field","name":{"kind":"Name","value":"calcVersion"}},{"kind":"Field","name":{"kind":"Name","value":"calcAsOf"}},{"kind":"Field","name":{"kind":"Name","value":"calcEngineVersion"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"calcScenarios"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"assumedSize"}},{"kind":"Field","name":{"kind":"Name","value":"assumptions"}},{"kind":"Field","name":{"kind":"Name","value":"warnings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"code"}},{"kind":"Field","name":{"kind":"Name","value":"dates"}}]}},{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"amount"}},{"kind":"Field","name":{"kind":"Name","value":"alternativeAmount"}},{"kind":"Field","name":{"kind":"Name","value":"hourlyRate"}},{"kind":"Field","name":{"kind":"Name","value":"minutes"}},{"kind":"Field","name":{"kind":"Name","value":"multiplier"}},{"kind":"Field","name":{"kind":"Name","value":"needsReview"}},{"kind":"Field","name":{"kind":"Name","value":"sources"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"url"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"months"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"dueAmount"}},{"kind":"Field","name":{"kind":"Name","value":"paidAmount"}},{"kind":"Field","name":{"kind":"Name","value":"difference"}},{"kind":"Field","name":{"kind":"Name","value":"dueAt"}},{"kind":"Field","name":{"kind":"Name","value":"expireAt"}},{"kind":"Field","name":{"kind":"Name","value":"isExpired"}},{"kind":"Field","name":{"kind":"Name","value":"estimatedInterest"}}]}},{"kind":"Field","name":{"kind":"Name","value":"severance"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dueAmount"}},{"kind":"Field","name":{"kind":"Name","value":"paidAmount"}},{"kind":"Field","name":{"kind":"Name","value":"difference"}},{"kind":"Field","name":{"kind":"Name","value":"dueAt"}},{"kind":"Field","name":{"kind":"Name","value":"expireAt"}},{"kind":"Field","name":{"kind":"Name","value":"isExpired"}}]}},{"kind":"Field","name":{"kind":"Name","value":"totals"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"due"}},{"kind":"Field","name":{"kind":"Name","value":"paid"}},{"kind":"Field","name":{"kind":"Name","value":"difference"}},{"kind":"Field","name":{"kind":"Name","value":"needsReview"}},{"kind":"Field","name":{"kind":"Name","value":"estimatedInterest"}}]}}]}}]}}]} as unknown as DocumentNode<GetWageCalculationsQuery, GetWageCalculationsQueryVariables>;
 export const GetPetitionsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPetitions"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"caseId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPetitions"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"caseId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"caseId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"FragmentSpread","name":{"kind":"Name","value":"PetitionFields"}}]}}]}},{"kind":"FragmentDefinition","name":{"kind":"Name","value":"PetitionFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"Petition"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"caseId"}},{"kind":"Field","name":{"kind":"Name","value":"calcVersion"}},{"kind":"Field","name":{"kind":"Name","value":"petitionStatus"}},{"kind":"Field","name":{"kind":"Name","value":"petitionLanguage"}},{"kind":"Field","name":{"kind":"Name","value":"petitionStory"}},{"kind":"Field","name":{"kind":"Name","value":"petitionContentKo"}},{"kind":"Field","name":{"kind":"Name","value":"petitionBackTranslation"}},{"kind":"Field","name":{"kind":"Name","value":"confirmedAt"}},{"kind":"Field","name":{"kind":"Name","value":"updatedAt"}}]}}]} as unknown as DocumentNode<GetPetitionsQuery, GetPetitionsQueryVariables>;
 export const GetPetitionPdfDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetPetitionPdf"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"petitionId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getPetitionPdf"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"petitionId"},"value":{"kind":"Variable","name":{"kind":"Name","value":"petitionId"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"url"}},{"kind":"Field","name":{"kind":"Name","value":"expiresAt"}}]}}]}}]} as unknown as DocumentNode<GetPetitionPdfQuery, GetPetitionPdfQueryVariables>;
-export const GetWageRulesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetWageRules"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getWageRules"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"effectiveFrom"}},{"kind":"Field","name":{"kind":"Name","value":"effectiveTo"}},{"kind":"Field","name":{"kind":"Name","value":"minHourlyWage"}},{"kind":"Field","name":{"kind":"Name","value":"overtimeRate"}},{"kind":"Field","name":{"kind":"Name","value":"nightRate"}},{"kind":"Field","name":{"kind":"Name","value":"holidayRate"}},{"kind":"Field","name":{"kind":"Name","value":"holidayOver8Rate"}},{"kind":"Field","name":{"kind":"Name","value":"probationMinRate"}},{"kind":"Field","name":{"kind":"Name","value":"lateInterestRate"}},{"kind":"Field","name":{"kind":"Name","value":"limitationYears"}},{"kind":"Field","name":{"kind":"Name","value":"ruleSourceUrls"}},{"kind":"Field","name":{"kind":"Name","value":"ruleCheckedAt"}}]}}]}}]} as unknown as DocumentNode<GetWageRulesQuery, GetWageRulesQueryVariables>;
+export const GetWageRulesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetWageRules"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getWageRules"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"effectiveFrom"}},{"kind":"Field","name":{"kind":"Name","value":"effectiveTo"}},{"kind":"Field","name":{"kind":"Name","value":"minHourlyWage"}},{"kind":"Field","name":{"kind":"Name","value":"overtimeRate"}},{"kind":"Field","name":{"kind":"Name","value":"nightRate"}},{"kind":"Field","name":{"kind":"Name","value":"holidayRate"}},{"kind":"Field","name":{"kind":"Name","value":"holidayOver8Rate"}},{"kind":"Field","name":{"kind":"Name","value":"probationMinRate"}},{"kind":"Field","name":{"kind":"Name","value":"lateInterestRate"}},{"kind":"Field","name":{"kind":"Name","value":"limitationYears"}},{"kind":"Field","name":{"kind":"Name","value":"ruleSourceUrls"}},{"kind":"Field","name":{"kind":"Name","value":"ruleCheckedAt"}},{"kind":"Field","name":{"kind":"Name","value":"ruleUsedAt"}}]}}]}}]} as unknown as DocumentNode<GetWageRulesQuery, GetWageRulesQueryVariables>;
 export const GetNoticesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetNotices"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"input"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"NoticesInquiry"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"getNotices"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"input"},"value":{"kind":"Variable","name":{"kind":"Name","value":"input"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"list"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"_id"}},{"kind":"Field","name":{"kind":"Name","value":"noticeCategory"}},{"kind":"Field","name":{"kind":"Name","value":"noticeStatus"}},{"kind":"Field","name":{"kind":"Name","value":"noticeLanguage"}},{"kind":"Field","name":{"kind":"Name","value":"noticeTitle"}},{"kind":"Field","name":{"kind":"Name","value":"noticeContent"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}}]}},{"kind":"Field","name":{"kind":"Name","value":"metaCounter"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]} as unknown as DocumentNode<GetNoticesQuery, GetNoticesQueryVariables>;

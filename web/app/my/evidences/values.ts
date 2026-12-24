@@ -9,8 +9,10 @@ export const VALUES: Partial<Record<EvidenceType, readonly ValueName[]>> = {
 	CONTRACT: ['wageType', 'wageAmount', 'weeklyHours', 'breakMinutes', 'payDay', 'startedAt'],
 };
 
-export const toForm = (names: readonly ValueName[], data: Partial<EvidenceValuesFragment> | null | undefined): ValueForm =>
-	Object.fromEntries(names.map((name) => [name, String(data?.[name] ?? '')])) as ValueForm;
+export const toForm = (
+	names: readonly ValueName[],
+	data: Partial<EvidenceValuesFragment> | null | undefined,
+): ValueForm => Object.fromEntries(names.map((name) => [name, String(data?.[name] ?? '')])) as ValueForm;
 
 const numberOf = (text: string | undefined) => (text ? Number(text) : null);
 

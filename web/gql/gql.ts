@@ -14,6 +14,14 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n\tmutation UpdateMemberByAdmin($input: MemberUpdateByAdmin!) {\n\t\tupdateMemberByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tmemberStatus\n\t\t}\n\t}\n": typeof types.UpdateMemberByAdminDocument,
+    "\n\tmutation CreateNoticeByAdmin($input: NoticeInput!) {\n\t\tcreateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.CreateNoticeByAdminDocument,
+    "\n\tmutation UpdateNoticeByAdmin($input: NoticeUpdate!) {\n\t\tupdateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.UpdateNoticeByAdminDocument,
+    "\n\tmutation RemoveNoticeByAdmin($noticeId: String!) {\n\t\tremoveNoticeByAdmin(noticeId: $noticeId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveNoticeByAdminDocument,
+    "\n\tmutation CreateWageRuleByAdmin($input: WageRuleInput!) {\n\t\tcreateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.CreateWageRuleByAdminDocument,
+    "\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.UpdateWageRuleByAdminDocument,
+    "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetAllMembersByAdminDocument,
+    "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n": typeof types.GetAllCasesByAdminDocument,
     "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.SignupDocument,
     "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.LoginDocument,
     "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": typeof types.AgreePrivacyConsentDocument,
@@ -59,10 +67,18 @@ type Documents = {
     "\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetWageCalculationsDocument,
     "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": typeof types.GetPetitionsDocument,
     "\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": typeof types.GetPetitionPdfDocument,
-    "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n": typeof types.GetWageRulesDocument,
+    "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t\truleUsedAt\n\t\t}\n\t}\n": typeof types.GetWageRulesDocument,
     "\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetNoticesDocument,
 };
 const documents: Documents = {
+    "\n\tmutation UpdateMemberByAdmin($input: MemberUpdateByAdmin!) {\n\t\tupdateMemberByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tmemberStatus\n\t\t}\n\t}\n": types.UpdateMemberByAdminDocument,
+    "\n\tmutation CreateNoticeByAdmin($input: NoticeInput!) {\n\t\tcreateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.CreateNoticeByAdminDocument,
+    "\n\tmutation UpdateNoticeByAdmin($input: NoticeUpdate!) {\n\t\tupdateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.UpdateNoticeByAdminDocument,
+    "\n\tmutation RemoveNoticeByAdmin($noticeId: String!) {\n\t\tremoveNoticeByAdmin(noticeId: $noticeId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveNoticeByAdminDocument,
+    "\n\tmutation CreateWageRuleByAdmin($input: WageRuleInput!) {\n\t\tcreateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.CreateWageRuleByAdminDocument,
+    "\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.UpdateWageRuleByAdminDocument,
+    "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetAllMembersByAdminDocument,
+    "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n": types.GetAllCasesByAdminDocument,
     "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.SignupDocument,
     "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.LoginDocument,
     "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": types.AgreePrivacyConsentDocument,
@@ -108,7 +124,7 @@ const documents: Documents = {
     "\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n": types.GetWageCalculationsDocument,
     "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": types.GetPetitionsDocument,
     "\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": types.GetPetitionPdfDocument,
-    "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n": types.GetWageRulesDocument,
+    "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t\truleUsedAt\n\t\t}\n\t}\n": types.GetWageRulesDocument,
     "\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetNoticesDocument,
 };
 
@@ -126,6 +142,38 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateMemberByAdmin($input: MemberUpdateByAdmin!) {\n\t\tupdateMemberByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tmemberStatus\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateMemberByAdmin($input: MemberUpdateByAdmin!) {\n\t\tupdateMemberByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tmemberStatus\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateNoticeByAdmin($input: NoticeInput!) {\n\t\tcreateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateNoticeByAdmin($input: NoticeInput!) {\n\t\tcreateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateNoticeByAdmin($input: NoticeUpdate!) {\n\t\tupdateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateNoticeByAdmin($input: NoticeUpdate!) {\n\t\tupdateNoticeByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RemoveNoticeByAdmin($noticeId: String!) {\n\t\tremoveNoticeByAdmin(noticeId: $noticeId) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RemoveNoticeByAdmin($noticeId: String!) {\n\t\tremoveNoticeByAdmin(noticeId: $noticeId) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateWageRuleByAdmin($input: WageRuleInput!) {\n\t\tcreateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateWageRuleByAdmin($input: WageRuleInput!) {\n\t\tcreateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n"): (typeof documents)["\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -309,7 +357,7 @@ export function graphql(source: "\n\tquery GetPetitionPdf($petitionId: String!) 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n"];
+export function graphql(source: "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t\truleUsedAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t\truleUsedAt\n\t\t}\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

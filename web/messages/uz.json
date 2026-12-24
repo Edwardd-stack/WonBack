@@ -27,7 +27,8 @@
 		"notAdvice": "Faqat maʼlumot uchun. Bu yuridik maslahat emas.",
 		"prevMonth": "Oldingi oy",
 		"nextMonth": "Keyingi oy",
-		"newWindow": "yangi oynada ochiladi"
+		"newWindow": "yangi oynada ochiladi",
+		"all": "Hammasi"
 	},
 	"nav": {
 		"menu": "Menyu",
@@ -45,7 +46,9 @@
 		"login": "Kirish",
 		"logout": "Chiqish",
 		"account": "Mening hisobim",
-		"skip": "Asosiy qismga oʻtish"
+		"skip": "Asosiy qismga oʻtish",
+		"members": "Aʼzolar",
+		"notices": "Eʼlonlar"
 	},
 	"notFound": {
 		"title": "Sahifa topilmadi",
@@ -671,6 +674,71 @@
 			"breakMinutes": "Kunlik tanaffus (daqiqa)",
 			"payDay": "Toʻlov kuni",
 			"startedAt": "Ish boshlangan kun"
+		}
+	},
+	"admin": {
+		"searchNick": "Taxallus boʻyicha qidirish",
+		"memberType": "Aʼzo turi",
+		"status": "Holati",
+		"total": "Jami {n} ta",
+		"type": {
+			"USER": "Ishchi",
+			"AGENT": "Mutaxassis",
+			"ADMIN": "Administrator"
+		},
+		"memberStatus": {
+			"ACTIVE": "Faol",
+			"BLOCK": "Cheklangan",
+			"DELETE": "Chiqib ketgan"
+		},
+		"block": "Cheklash",
+		"activate": "Faollashtirish",
+		"blockAsk": "{nick} aʼzoni cheklaysizmi? U darhol hisobdan chiqadi.",
+		"activateAsk": "{nick} aʼzoga yana ruxsat berasizmi?",
+		"anonymous": "Shaxsni bildiradigan maʼlumot administratorga ham koʻrinmaydi.",
+		"category": "Turkum",
+		"language": "Til",
+		"categories": {
+			"NOTICE": "Eʼlon",
+			"FAQ": "Savol-javob",
+			"TERMS": "Shartlar"
+		},
+		"newNotice": "Yangi eʼlon",
+		"editNotice": "Eʼlonni tahrirlash",
+		"noticeTitle": "Sarlavha",
+		"content": "Matn",
+		"show": "Aʼzolarga koʻrsatish",
+		"showHelp": "Oʻchirilsa, faqat administrator koʻradi",
+		"shown": "Koʻrinadi",
+		"hidden": "Yashirin",
+		"removeNotice": "“{title}” eʼlonini oʻchirasizmi?",
+		"ruleNote": "Hisobda ishlatilgan qoida oʻzgartirilmaydi. Qonun oʻzgarsa, yangisini qoʻshing. Avvalgi natijalar oʻzicha qoladi.",
+		"newRule": "Qoida qoʻshish",
+		"editRule": "Qoidani tahrirlash",
+		"used": "Hisobda ishlatilgan",
+		"sourcesHelp": "Rasmiy https manzillar, har qatorda bittadan",
+		"rule": {
+			"effectiveFrom": "Kuchga kirish kuni",
+			"minHourlyWage": "Eng kam ish haqi",
+			"overtimeRate": "Qoʻshimcha ish ustamasi",
+			"nightRate": "Tungi ish ustamasi",
+			"holidayRate": "Dam olish kuni (8 soatgacha)",
+			"holidayOver8Rate": "Dam olish kuni (8 soatdan keyin)",
+			"lateInterestRate": "Kechikish foizi (yillik)",
+			"probationMinRate": "Sinov davri ulushi",
+			"limitationYears": "Talab muddati (yil)",
+			"ruleSourceUrls": "Rasmiy manbalar",
+			"ruleCheckedAt": "Manba tekshirilgan kun"
+		}
+	},
+	"summary": {
+		"months": "{n} oy",
+		"range": {
+			"UNDER_1M": "1 mln vondan kam",
+			"FROM_1M_TO_3M": "1–3 mln von",
+			"FROM_3M_TO_5M": "3–5 mln von",
+			"FROM_5M_TO_10M": "5–10 mln von",
+			"OVER_10M": "10 mln vondan koʻp"
 		}
 	}
 }

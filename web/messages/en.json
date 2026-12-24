@@ -27,7 +27,8 @@
 		"notAdvice": "For reference only. This is not legal advice.",
 		"prevMonth": "Previous month",
 		"nextMonth": "Next month",
-		"newWindow": "opens in a new window"
+		"newWindow": "opens in a new window",
+		"all": "All"
 	},
 	"nav": {
 		"menu": "Menu",
@@ -45,7 +46,9 @@
 		"login": "Log in",
 		"logout": "Log out",
 		"account": "My account",
-		"skip": "Skip to content"
+		"skip": "Skip to content",
+		"members": "Members",
+		"notices": "Notices"
 	},
 	"notFound": {
 		"title": "We cannot find this page",
@@ -671,6 +674,71 @@
 			"breakMinutes": "Break per day (minutes)",
 			"payDay": "Pay day",
 			"startedAt": "First working day"
+		}
+	},
+	"admin": {
+		"searchNick": "Search by nickname",
+		"memberType": "Kind of member",
+		"status": "Status",
+		"total": "{n} in total",
+		"type": {
+			"USER": "Worker",
+			"AGENT": "Specialist",
+			"ADMIN": "Administrator"
+		},
+		"memberStatus": {
+			"ACTIVE": "Active",
+			"BLOCK": "Blocked",
+			"DELETE": "Left"
+		},
+		"block": "Block",
+		"activate": "Activate",
+		"blockAsk": "Block {nick}? The member is logged out at once.",
+		"activateAsk": "Let {nick} use the service again?",
+		"anonymous": "Nothing that identifies a person is shown, not even to administrators.",
+		"category": "Category",
+		"language": "Language",
+		"categories": {
+			"NOTICE": "Notice",
+			"FAQ": "Question",
+			"TERMS": "Terms"
+		},
+		"newNotice": "New notice",
+		"editNotice": "Edit notice",
+		"noticeTitle": "Title",
+		"content": "Text",
+		"show": "Show to members",
+		"showHelp": "Otherwise only administrators see it",
+		"shown": "Shown",
+		"hidden": "Hidden",
+		"removeNotice": "Delete the notice “{title}”?",
+		"ruleNote": "A rule that was used in a calculation cannot change. When the law changes, add a new one. Earlier results stay as they are.",
+		"newRule": "Add a rule",
+		"editRule": "Edit rule",
+		"used": "In use",
+		"sourcesHelp": "Official https addresses, one per line",
+		"rule": {
+			"effectiveFrom": "Valid from",
+			"minHourlyWage": "Minimum wage",
+			"overtimeRate": "Overtime extra",
+			"nightRate": "Night extra",
+			"holidayRate": "Holiday extra (first 8 hours)",
+			"holidayOver8Rate": "Holiday extra (after 8 hours)",
+			"lateInterestRate": "Late interest (per year)",
+			"probationMinRate": "Probation share",
+			"limitationYears": "Claim period (years)",
+			"ruleSourceUrls": "Official sources",
+			"ruleCheckedAt": "Sources checked on"
+		}
+	},
+	"summary": {
+		"months": "{n} months",
+		"range": {
+			"UNDER_1M": "under ₩1M",
+			"FROM_1M_TO_3M": "₩1M–3M",
+			"FROM_3M_TO_5M": "₩3M–5M",
+			"FROM_5M_TO_10M": "₩5M–10M",
+			"OVER_10M": "over ₩10M"
 		}
 	}
 }

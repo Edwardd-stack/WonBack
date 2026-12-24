@@ -1015,6 +1015,9 @@ type WageRule {
   """Day on which the sources were last checked"""
   ruleCheckedAt: String!
   ruleSourceUrls: [String!]!
+
+  """First use in a calculation. From then on the rule cannot change"""
+  ruleUsedAt: DateTime
 }
 
 input WageRuleInput {
