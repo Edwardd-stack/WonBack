@@ -63,6 +63,10 @@ export enum Message {
 	WRONG_BREAK = 'The break must be shorter than the shift!',
 	DAY_ALREADY_RECORDED = 'This day already has a different record, please correct that one!',
 	OVERLAPPING_SHIFT = 'This shift overlaps with another one!',
+	MASK_CONFIRMATION_REQUIRED = 'Please hide ID numbers in the document and confirm it!',
+	PROVIDE_ALLOWED_DOCUMENT = 'Please provide a jpg, png or pdf file!',
+	USED_EVIDENCE_FILE = 'You have already uploaded this file!',
+	LINK_EXPIRED = 'This link is not valid any more, please open the document again!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }

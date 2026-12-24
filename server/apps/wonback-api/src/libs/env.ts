@@ -1,3 +1,6 @@
+import { relative, resolve } from 'node:path';
+import { getEvidenceDir, getUploadDir } from './config.js';
+
 const REQUIRED = ['MONGO_URI', 'SECRET_TOKEN'] as const;
 const MIN_SECRET_LENGTH = 32;
 
@@ -8,5 +11,8 @@ export const validateEnv = (env: Record<string, unknown>): Record<string, unknow
 	if (String(env.SECRET_TOKEN).length < MIN_SECRET_LENGTH) {
 		throw new Error(`SECRET_TOKEN must have at least ${MIN_SECRET_LENGTH} characters`);
 	}
+	const dirs = env as NodeJS.ProcessEnv;
+	const fromUploads = relative(resolve(getUploadDir(dirs)), resolve(getEvidenceDir(dirs)));
+	if (!fromUploads.startsWith('..')) throw new Error('EVIDENCE_DIR must be outside UPLOAD_DIR, which is public');
 	return env;
 };

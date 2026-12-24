@@ -1,5 +1,7 @@
 import { PrivacyConsentType } from './enums/privacy-consent.enum.js';
 
+/** Starts with something other than a space. */
+export const NOT_BLANK = /^\S/;
 /** Letters of any language, numbers, `_` and `-`. */
 export const NICK_PATTERN = /^[\p{L}\p{N}_-]{3,20}$/u;
 /** bcrypt ignores everything after 72 bytes. */
@@ -15,7 +17,12 @@ export const availableMemberSorts = ['createdAt', 'updatedAt', 'memberLikes', 'm
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** What `imageUploader` returns for a profile image. An empty string removes the image. */
 export const MEMBER_IMAGE_PATTERN = /^(uploads\/member\/[\w-]+\.(png|jpg))?$/;
-export const getUploadDir = (): string => process.env.UPLOAD_DIR ?? 'uploads';
+export const getUploadDir = (env = process.env): string => env.UPLOAD_DIR ?? 'uploads';
+
+export const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
+/** Never served as static files. */
+export const getEvidenceDir = (env = process.env): string => env.EVIDENCE_DIR ?? 'private/evidences';
+export const EVIDENCE_LINK_SECONDS = 5 * 60;
 
 /** Raise a version when its consent text changes. Members are then asked again and the old record stays. */
 export const CONSENT_VERSIONS: Record<PrivacyConsentType, string> = {

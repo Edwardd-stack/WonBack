@@ -1,0 +1,129 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectModel } from '@nestjs/mongoose';
+import type { FileUpload } from 'graphql-upload/processRequest.mjs';
+import { Model, type QueryFilter, type Types } from 'mongoose';
+import { EVIDENCE_LINK_SECONDS, getEvidenceDir, MAX_EVIDENCE_BYTES } from '../../libs/config.js';
+import { Evidence, Evidences, SignedUrl } from '../../libs/dto/evidence/evidence.js';
+import { EvidenceInput, EvidencesInquiry, EvidenceUpdate } from '../../libs/dto/evidence/evidence.input.js';
+import { Message } from '../../libs/enums/common.enum.js';
+import { isDuplicateKeyError } from '../../libs/mongo.js';
+import { detectFileType, readUpload } from '../../libs/upload.js';
+import { WorkplaceService } from '../workplace/workplace.service.js';
+import { createEvidenceLink, isValidEvidenceLink } from './evidence-link.js';
+
+const pathOf = (fileKey: string): string => join(getEvidenceDir(), fileKey);
+
+@Injectable()
+export class EvidenceService {
+	private readonly secret: string;
+
+	constructor(
+		@InjectModel('Evidence') private readonly evidenceModel: Model<Evidence>,
+		private readonly workplaceService: WorkplaceService,
+		config: ConfigService,
+	) {
+		this.secret = config.getOrThrow<string>('SECRET_TOKEN');
+	}
+
+	public async evidenceUploader(memberId: Types.ObjectId, file: FileUpload, input: EvidenceInput): Promise<Evidence> {
+		const { evidenceMaskConfirmed: _, workplaceId, ...fields } = input;
+		const workplace = await this.workplaceService.findMine(memberId, workplaceId);
+		const content = await readUpload(file, MAX_EVIDENCE_BYTES);
+		const type = detectFileType(content);
+		if (!type) throw new BadRequestException(Message.PROVIDE_ALLOWED_DOCUMENT);
+
+		const evidenceFileKey = `${randomUUID()}.${type.ext}`;
+		await mkdir(getEvidenceDir(), { recursive: true, mode: 0o700 });
+		await writeFile(pathOf(evidenceFileKey), content, { mode: 0o600 });
+		try {
+			const evidence = await this.evidenceModel.create({
+				...fields,
+				memberId,
+				workplaceId: workplace._id,
+				evidenceFileKey,
+				evidenceMime: type.mime,
+				evidenceSize: content.length,
+				evidenceHash: createHash('sha256').update(content).digest('hex'),
+				evidenceMaskConfirmedAt: new Date(),
+			});
+			return evidence.toObject();
+		} catch (err) {
+			await rm(pathOf(evidenceFileKey), { force: true });
+			if (isDuplicateKeyError(err)) throw new ConflictException(Message.USED_EVIDENCE_FILE);
+			throw err;
+		}
+	}
+
+	public async updateEvidence(memberId: Types.ObjectId, input: EvidenceUpdate): Promise<Evidence> {
+		const { _id, ...fields } = input;
+		const evidence = await this.evidenceModel
+			.findOneAndUpdate({ _id, memberId, deletedAt: null }, { $set: fields }, { returnDocument: 'after' })
+			.lean<Evidence>()
+			.exec();
+		if (!evidence) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return evidence;
+	}
+
+	/** The record stays, but the file is erased: it is a personal document and its owner no longer wants it here. */
+	public async removeEvidence(memberId: Types.ObjectId, evidenceId: Types.ObjectId): Promise<Evidence> {
+		const evidence = await this.evidenceModel
+			.findOneAndUpdate(
+				{ _id: evidenceId, memberId, deletedAt: null },
+				{ $set: { deletedAt: new Date() } },
+				{ returnDocument: 'after' },
+			)
+			.lean<Evidence>()
+			.exec();
+		if (!evidence) throw new NotFoundException(Message.NO_DATA_FOUND);
+		await rm(pathOf(evidence.evidenceFileKey), { force: true });
+		return evidence;
+	}
+
+	public async getEvidences(memberId: Types.ObjectId, input: EvidencesInquiry): Promise<Evidences> {
+		const { page, limit, direction = -1, search } = input;
+		const match: QueryFilter<Evidence> = { memberId, deletedAt: null };
+		if (search.workplaceId) match.workplaceId = search.workplaceId;
+		if (search.evidenceType) match.evidenceType = search.evidenceType;
+		const [list, total] = await Promise.all([
+			this.evidenceModel
+				.find(match)
+				.sort({ createdAt: direction, _id: direction })
+				.skip((page - 1) * limit)
+				.limit(limit)
+				.lean<Evidence[]>()
+				.exec(),
+			this.evidenceModel.countDocuments(match).exec(),
+		]);
+		return { list, metaCounter: [{ total }] };
+	}
+
+	public async getEvidenceUrl(memberId: Types.ObjectId, evidenceId: Types.ObjectId): Promise<SignedUrl> {
+		const evidence = await this.findMine(memberId, evidenceId);
+		const expiresAt = new Date(Date.now() + EVIDENCE_LINK_SECONDS * 1000);
+		return { url: createEvidenceLink(this.secret, String(evidence._id), expiresAt), expiresAt };
+	}
+
+	/** Used by the link, so there is no member here: the signature is the permission. */
+	public async openByLink(evidenceId: string, expires: unknown, signature: unknown) {
+		if (!isValidEvidenceLink(this.secret, { evidenceId, expires, signature }, new Date())) {
+			throw new NotFoundException(Message.LINK_EXPIRED);
+		}
+		const evidence = await this.evidenceModel.findOne({ _id: evidenceId, deletedAt: null }).lean<Evidence>().exec();
+		const content = evidence && (await readFile(pathOf(evidence.evidenceFileKey)).catch(() => null));
+		if (!content) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return { content, mime: evidence.evidenceMime };
+	}
+
+	private async findMine(memberId: Types.ObjectId, evidenceId: Types.ObjectId | string): Promise<Evidence> {
+		const evidence = await this.evidenceModel
+			.findOne({ _id: evidenceId, memberId, deletedAt: null })
+			.lean<Evidence>()
+			.exec();
+		if (!evidence) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return evidence;
+	}
+}

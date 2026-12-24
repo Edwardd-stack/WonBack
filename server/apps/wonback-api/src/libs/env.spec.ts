@@ -11,6 +11,13 @@ describe('validateEnv', () => {
 		expect(() => validateEnv({ ...env, SECRET_TOKEN: 'short' })).toThrow('at least 32');
 	});
 
+	it.each(['uploads', 'uploads/evidences', './public/../uploads'])(
+		'rejects a public folder for documents: %s',
+		(dir) => {
+			expect(() => validateEnv({ ...env, EVIDENCE_DIR: dir })).toThrow('EVIDENCE_DIR');
+		},
+	);
+
 	it('returns the settings unchanged when complete', () => {
 		expect(validateEnv(env)).toBe(env);
 	});

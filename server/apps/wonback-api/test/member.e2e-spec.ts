@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import request from 'supertest';
 import { MemberType } from './../src/libs/enums/member.enum.js';
-import { codeOf, type GqlResult, startApi } from './api.js';
+import { codeOf, startApi } from './api.js';
 
 const MEMBER = `_id memberNick memberType memberStatus memberPhone memberFullName memberLanguage memberDesc memberImage accessToken`;
 const GET = `query ($id: String!) { getMember(memberId: $id) { ${MEMBER} } }`;
@@ -151,16 +151,8 @@ describe('members (e2e)', () => {
 	});
 
 	describe('imageUploader', () => {
-		const upload = async (content: Buffer, target = 'MEMBER', token: string | null = admin.accessToken) => {
-			const req = request(api.app.getHttpServer())
-				.post('/graphql')
-				.set('apollo-require-preflight', 'true')
-				.field('operations', JSON.stringify({ query: UPLOAD, variables: { file: null, target } }))
-				.field('map', JSON.stringify({ 0: ['variables.file'] }))
-				.attach('0', content, { filename: '../../evil.png', contentType: 'image/png' });
-			if (token) void req.set('Authorization', `Bearer ${token}`);
-			return (await req).body as GqlResult;
-		};
+		const upload = (content: Buffer, target = 'MEMBER', token: string | null = admin.accessToken) =>
+			api.uploadFile(UPLOAD, { target }, content, token ?? undefined);
 		const savedFiles = () => readdirSync(process.env.UPLOAD_DIR!, { recursive: true }).length;
 
 		it('saves an image under a new name, serves it and accepts it as a profile image', async () => {

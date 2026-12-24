@@ -19,13 +19,12 @@ import {
 	Min,
 	ValidateNested,
 } from 'class-validator';
+import { NOT_BLANK } from '../../config.js';
 import { Region } from '../../enums/common.enum.js';
 import { ExemptType, Industry, WageType, Weekday, WorkplaceSize } from '../../enums/workplace.enum.js';
 import { IfSent, IsCalendarDate } from '../../validators.js';
 
 const MAX_WON = 100_000_000;
-/** Starts with something other than a space. */
-const NOT_BLANK = /^\S/;
 
 @InputType()
 export class WageAllowanceInput {

@@ -51,6 +51,18 @@ export const startApi = async () => {
 		return (await req).body as GqlResult;
 	};
 
+	/** Sends one file the way a browser form does. The file goes into `variables.file`. */
+	const uploadFile = async (query: string, variables: object, content: Buffer, token?: string): Promise<GqlResult> => {
+		const req = request(app.getHttpServer())
+			.post('/graphql')
+			.set('apollo-require-preflight', 'true')
+			.field('operations', JSON.stringify({ query, variables: { ...variables, file: null } }))
+			.field('map', JSON.stringify({ 0: ['variables.file'] }))
+			.attach('0', content, { filename: '../../evil.png', contentType: 'image/png' });
+		if (token) void req.set('Authorization', `Bearer ${token}`);
+		return (await req).body as GqlResult;
+	};
+
 	const memberInput = (memberNick: string, extra: object = {}) => ({
 		memberNick,
 		memberPassword: 'test-password',
@@ -70,7 +82,7 @@ export const startApi = async () => {
 		return data.signup as { _id: string; accessToken: string } & Record<string, string>;
 	};
 
-	return { app, gql, members, signup, trySignup };
+	return { app, gql, members, signup, trySignup, uploadFile };
 };
 
 export const codeOf = (result: GqlResult) => result.errors?.[0]?.extensions.code;
