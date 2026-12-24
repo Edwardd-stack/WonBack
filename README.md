@@ -19,12 +19,14 @@ server/                  NestJS 모노레포
 
 ## 실행
 
-Node.js 22 이상이 필요합니다.
+Node.js 22 이상과 MongoDB 연결 주소가 필요합니다.
 
 ```bash
 cd server
 npm install
+cp .env.example .env      # MONGO_URI 등 값을 입력
 npm run start:dev         # http://localhost:3003/health
 npm run start:dev:batch   # http://localhost:3004/health
-npm test
+npm test                  # 단위 테스트
+npm run test:e2e          # 임시 MongoDB를 자동으로 띄워 API까지 확인
 ```

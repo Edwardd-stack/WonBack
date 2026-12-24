@@ -1,5 +1,7 @@
 import { INestApplication } from '@nestjs/common';
+import { getConnectionToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
+import type { Connection } from 'mongoose';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
@@ -16,4 +18,8 @@ describe('wonback-api (e2e)', () => {
 	afterAll(() => app.close());
 
 	it('GET /health', () => request(app.getHttpServer()).get('/health').expect(200, { status: 'ok' }));
+
+	it('connects to MongoDB', () => {
+		expect(app.get<Connection>(getConnectionToken()).readyState).toBe(1);
+	});
 });
