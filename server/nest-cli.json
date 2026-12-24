@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/wonback-api/src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "builder": "rspack",
+    "tsConfigPath": "apps/wonback-api/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/wonback-api",
+  "projects": {
+    "wage-engine": {
+      "type": "library",
+      "root": "libs/wage-engine",
+      "entryFile": "index",
+      "sourceRoot": "libs/wage-engine/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/wage-engine/tsconfig.lib.json"
+      }
+    },
+    "wonback-api": {
+      "type": "application",
+      "root": "apps/wonback-api",
+      "entryFile": "main",
+      "sourceRoot": "apps/wonback-api/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/wonback-api/tsconfig.app.json"
+      }
+    },
+    "wonback-batch": {
+      "type": "application",
+      "root": "apps/wonback-batch",
+      "entryFile": "main",
+      "sourceRoot": "apps/wonback-batch/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/wonback-batch/tsconfig.app.json"
+      }
+    }
+  }
+}
