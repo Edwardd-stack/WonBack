@@ -9,10 +9,12 @@ import { Model, type QueryFilter, type Types } from 'mongoose';
 import { EVIDENCE_LINK_SECONDS, getEvidenceDir, MAX_EVIDENCE_BYTES } from '../../libs/config.js';
 import { Evidence, Evidences, SignedUrl } from '../../libs/dto/evidence/evidence.js';
 import { EvidenceInput, EvidencesInquiry, EvidenceUpdate } from '../../libs/dto/evidence/evidence.input.js';
+import { CaseEventType } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
 import { detectFileType, readUpload } from '../../libs/upload.js';
 import { ACTIVE_STATUSES } from '../case/case-status.js';
+import { CaseEventService } from '../case/case-event.service.js';
 import { CaseService } from '../case/case.service.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
 import { createEvidenceLink, isValidEvidenceLink } from './evidence-link.js';
@@ -27,6 +29,7 @@ export class EvidenceService {
 		@InjectModel('Evidence') private readonly evidenceModel: Model<Evidence>,
 		private readonly workplaceService: WorkplaceService,
 		private readonly caseService: CaseService,
+		private readonly caseEventService: CaseEventService,
 		config: ConfigService,
 	) {
 		this.secret = config.getOrThrow<string>('SECRET_TOKEN');
@@ -114,6 +117,11 @@ export class EvidenceService {
 
 	public async getEvidenceUrl(memberId: Types.ObjectId, evidenceId: Types.ObjectId): Promise<SignedUrl> {
 		const evidence = await this.findMine(memberId, evidenceId);
+		if (evidence.caseId) {
+			// Recorded before the link is given out, so a document of a case is never opened without a trace.
+			const { EVIDENCE_VIEWED } = CaseEventType;
+			await this.caseEventService.recordView(EVIDENCE_VIEWED, evidence.caseId, memberId, evidence._id);
+		}
 		const expiresAt = new Date(Date.now() + EVIDENCE_LINK_SECONDS * 1000);
 		return { url: createEvidenceLink(this.secret, String(evidence._id), expiresAt), expiresAt };
 	}

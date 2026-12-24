@@ -22,6 +22,9 @@ export const getUploadDir = (env = process.env): string => env.UPLOAD_DIR ?? 'up
 /** Won. Fits a 32-bit GraphQL Int. */
 export const MAX_CASE_AMOUNT = 1_000_000_000;
 
+/** Repeated views by the same person within this time are one line in the case history. */
+export const VIEW_EVENT_MINUTES = 10;
+
 export const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
 /** Never served as static files. */
 export const getEvidenceDir = (env = process.env): string => env.EVIDENCE_DIR ?? 'private/evidences';

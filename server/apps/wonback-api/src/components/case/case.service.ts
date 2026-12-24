@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type DateString, isWithin, toKstDate } from '@wonback/wage-engine';
 import { Model, type QueryFilter, type Types } from 'mongoose';
 import { Case, Cases, CaseSummaries } from '../../libs/dto/case/case.js';
+import { CaseEvents, CaseEventsInquiry } from '../../libs/dto/case/case-event.js';
 import {
 	AllCasesInquiry,
 	CaseFiledInput,
@@ -13,9 +14,10 @@ import {
 } from '../../libs/dto/case/case.input.js';
 import type { Evidence } from '../../libs/dto/evidence/evidence.js';
 import type { Workplace } from '../../libs/dto/workplace/workplace.js';
-import { CaseStatus } from '../../libs/enums/case.enum.js';
+import { CaseEventType, CaseStatus } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
+import { CaseEventService } from './case-event.service.js';
 import { canChangeStatus, EDITABLE_STATUSES } from './case-status.js';
 import { SUMMARY_FIELDS, toCaseSummary } from './case-summary.js';
 
@@ -25,6 +27,7 @@ export class CaseService {
 		@InjectModel('Case') private readonly caseModel: Model<Case>,
 		@InjectModel('Evidence') private readonly evidenceModel: Model<Evidence>,
 		private readonly workplaceService: WorkplaceService,
+		private readonly caseEventService: CaseEventService,
 	) {}
 
 	public async createCase(memberId: Types.ObjectId, input: CaseInput): Promise<Case> {
@@ -38,6 +41,7 @@ export class CaseService {
 				caseIndustry: workplace.workplaceIndustry,
 			}),
 		);
+		await this.recordStatus(memberId, created._id, null, CaseStatus.DRAFT);
 		return created.toObject();
 	}
 
@@ -58,7 +62,14 @@ export class CaseService {
 	}
 
 	public async getCase(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Case> {
-		return await this.findMine(memberId, caseId);
+		const found = await this.findMine(memberId, caseId);
+		await this.caseEventService.recordView(CaseEventType.CASE_VIEWED, found._id, memberId);
+		return found;
+	}
+
+	public async getCaseEvents(memberId: Types.ObjectId, input: CaseEventsInquiry): Promise<CaseEvents> {
+		const { _id } = await this.findMine(memberId, input.search.caseId);
+		return await this.caseEventService.getCaseEvents(_id, input);
 	}
 
 	public async getMyCases(memberId: Types.ObjectId, input: MyCasesInquiry): Promise<Cases> {
@@ -137,7 +148,19 @@ export class CaseService {
 	): Promise<Case> {
 		const current = await this.findMine(memberId, caseId);
 		if (!canChangeStatus(current.caseStatus, caseStatus)) throw new ConflictException(Message.WRONG_CASE_STATUS);
-		return await this.save(current, { ...fields, caseStatus });
+		const saved = await this.save(current, { ...fields, caseStatus });
+		await this.recordStatus(memberId, saved._id, current.caseStatus, caseStatus);
+		return saved;
+	}
+
+	private async recordStatus(
+		actorId: Types.ObjectId,
+		caseId: Types.ObjectId,
+		fromStatus: CaseStatus | null,
+		toStatus: CaseStatus,
+	): Promise<void> {
+		const eventType = CaseEventType.STATUS_CHANGED;
+		await this.caseEventService.record({ caseId, actorId, eventType, fromStatus, toStatus });
 	}
 
 	/** Every change goes through here. It fails when the case was changed after it was read. */

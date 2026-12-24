@@ -3,6 +3,7 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import type { Types } from 'mongoose';
 import { Case, Cases, CaseSummaries } from '../../libs/dto/case/case.js';
+import { CaseEvents, CaseEventsInquiry } from '../../libs/dto/case/case-event.js';
 import {
 	AllCasesInquiry,
 	CaseFiledInput,
@@ -96,6 +97,16 @@ export class CaseResolver {
 		@AuthMember('_id') memberId: Types.ObjectId,
 	): Promise<Case> {
 		return await this.caseService.closeCase(memberId, caseId);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Query(() => CaseEvents, { description: 'Who changed or opened the case, and when' })
+	public async getCaseEvents(
+		@Args('input') input: CaseEventsInquiry,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<CaseEvents> {
+		return await this.caseService.getCaseEvents(memberId, input);
 	}
 
 	/** ADMIN **/
