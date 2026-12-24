@@ -75,8 +75,12 @@ export class PetitionService {
 		}
 	}
 
-	public async updatePetition(memberId: Types.ObjectId, { _id, ...fields }: PetitionUpdate): Promise<Petition> {
+	public async updatePetition(memberId: Types.ObjectId, input: PetitionUpdate): Promise<Petition> {
+		const { _id, petitionVersion, ...fields } = input;
 		const draft = await this.findDraft(memberId, _id);
+		if (petitionVersion !== undefined && petitionVersion !== draft.__v) {
+			throw new ConflictException(Message.CHANGED_MEANWHILE);
+		}
 		const changes = Object.entries(fields).filter(([, value]) => value !== undefined);
 		const isChanged = changes.some(([key, value]) => value !== draft[key as keyof typeof fields]);
 		// It no longer shows what the Korean text says.

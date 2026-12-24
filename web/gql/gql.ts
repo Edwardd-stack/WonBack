@@ -20,8 +20,35 @@ type Documents = {
     "\n\tmutation RemoveNoticeByAdmin($noticeId: String!) {\n\t\tremoveNoticeByAdmin(noticeId: $noticeId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveNoticeByAdminDocument,
     "\n\tmutation CreateWageRuleByAdmin($input: WageRuleInput!) {\n\t\tcreateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.CreateWageRuleByAdminDocument,
     "\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.UpdateWageRuleByAdminDocument,
+    "\n\tmutation VerifyAgentProfileByAdmin($input: AgentVerifyInput!) {\n\t\tverifyAgentProfileByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tagentStatus\n\t\t}\n\t}\n": typeof types.VerifyAgentProfileByAdminDocument,
+    "\n\tmutation CloseCaseByAdmin($caseId: String!) {\n\t\tcloseCaseByAdmin(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": typeof types.CloseCaseByAdminDocument,
     "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetAllMembersByAdminDocument,
-    "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n": typeof types.GetAllCasesByAdminDocument,
+    "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t\tmeLiked\n\t}\n": typeof types.GetAllCasesByAdminDocument,
+    "\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetAllAgentProfilesByAdminDocument,
+    "\n\tmutation CreateAgentProfile($input: AgentProfileInput!) {\n\t\tcreateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": typeof types.CreateAgentProfileDocument,
+    "\n\tmutation UpdateAgentProfile($input: AgentProfileUpdate!) {\n\t\tupdateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": typeof types.UpdateAgentProfileDocument,
+    "\n\tmutation LikeTargetAgent($agentId: String!) {\n\t\tlikeTargetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": typeof types.LikeTargetAgentDocument,
+    "\n\tmutation LikeTargetCase($caseId: String!) {\n\t\tlikeTargetCase(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": typeof types.LikeTargetCaseDocument,
+    "\n\tmutation SubmitCase($caseId: String!) {\n\t\tsubmitCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.SubmitCaseDocument,
+    "\n\tmutation WithdrawCase($caseId: String!) {\n\t\twithdrawCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.WithdrawCaseDocument,
+    "\n\tmutation RequestConsultation($input: ConsultationRequestInput!) {\n\t\trequestConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.RequestConsultationDocument,
+    "\n\tmutation ProposeConsultation($input: ConsultationProposalInput!) {\n\t\tproposeConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.ProposeConsultationDocument,
+    "\n\tmutation AcceptConsultation($input: ConsultationAcceptInput!) {\n\t\tacceptConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.AcceptConsultationDocument,
+    "\n\tmutation RejectConsultation($consultationId: String!) {\n\t\trejectConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.RejectConsultationDocument,
+    "\n\tmutation CancelConsultation($consultationId: String!) {\n\t\tcancelConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.CancelConsultationDocument,
+    "\n\tmutation RevokeConsent($consultationId: String!) {\n\t\trevokeConsent(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.RevokeConsentDocument,
+    "\n\tmutation FinishConsultation($consultationId: String!) {\n\t\tfinishConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.FinishConsultationDocument,
+    "\n\tmutation ReviewPetition($input: PetitionReviewInput!) {\n\t\treviewPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": typeof types.ReviewPetitionDocument,
+    "\n\tmutation CreateMessage($input: MessageInput!) {\n\t\tcreateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n": typeof types.CreateMessageDocument,
+    "\n\tmutation ReadMessages($consultationId: String!) {\n\t\treadMessages(consultationId: $consultationId)\n\t}\n": typeof types.ReadMessagesDocument,
+    "\n\tmutation TranslateMessage($input: MessageTranslateInput!) {\n\t\ttranslateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n": typeof types.TranslateMessageDocument,
+    "\n\tquery GetAgents($input: AgentsInquiry!) {\n\t\tgetAgents(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment AgentFields on AgentProfile {\n\t\t_id\n\t\tmemberId\n\t\tagentStatus\n\t\tagentType\n\t\tagentName\n\t\tagentOrganization\n\t\tagentLanguages\n\t\tagentRegions\n\t\tagentCaseTypes\n\t\tagentIntro\n\t\tagentLikes\n\t\tmeLiked\n\t\tagentVersion\n\t}\n": typeof types.GetAgentsDocument,
+    "\n\tquery GetAgent($agentId: String!) {\n\t\tgetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": typeof types.GetAgentDocument,
+    "\n\tquery GetMyAgentProfile {\n\t\tgetMyAgentProfile {\n\t\t\t...AgentFields\n\t\t\tagentLicenseNo\n\t\t\tagentStatusReason\n\t\t}\n\t}\n": typeof types.GetMyAgentProfileDocument,
+    "\n\tquery GetOpenCases($input: OpenCasesInquiry!) {\n\t\tgetOpenCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetOpenCasesDocument,
+    "\n\tquery GetMyConsultations($input: ConsultationsInquiry!) {\n\t\tgetMyConsultations(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ConsultationFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ConsultationFields on Consultation {\n\t\t_id\n\t\tcaseId\n\t\tagentId\n\t\trequestedBy\n\t\tconsultationStatus\n\t\tconsentScopes\n\t\tconsentGivenAt\n\t\tconsentRevokedAt\n\t\tconsultationMessage\n\t\tcreatedAt\n\t\tworkerNick\n\t\tagentName\n\t\tagentType\n\t\tunreadMessages\n\t\tcaseSummary {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": typeof types.GetMyConsultationsDocument,
+    "\n\tquery GetConsultation($consultationId: String!) {\n\t\tgetConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": typeof types.GetConsultationDocument,
+    "\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n": typeof types.GetMessagesDocument,
     "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.SignupDocument,
     "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.LoginDocument,
     "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": typeof types.AgreePrivacyConsentDocument,
@@ -65,7 +92,7 @@ type Documents = {
     "\n\tquery GetCase($caseId: String!) {\n\t\tgetCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.GetCaseDocument,
     "\n\tquery GetCaseEvents($input: CaseEventsInquiry!) {\n\t\tgetCaseEvents(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tactorId\n\t\t\t\teventType\n\t\t\t\tfromStatus\n\t\t\t\ttoStatus\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetCaseEventsDocument,
     "\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetWageCalculationsDocument,
-    "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": typeof types.GetPetitionsDocument,
+    "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tpetitionVersion\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": typeof types.GetPetitionsDocument,
     "\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": typeof types.GetPetitionPdfDocument,
     "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t\truleUsedAt\n\t\t}\n\t}\n": typeof types.GetWageRulesDocument,
     "\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetNoticesDocument,
@@ -77,8 +104,35 @@ const documents: Documents = {
     "\n\tmutation RemoveNoticeByAdmin($noticeId: String!) {\n\t\tremoveNoticeByAdmin(noticeId: $noticeId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveNoticeByAdminDocument,
     "\n\tmutation CreateWageRuleByAdmin($input: WageRuleInput!) {\n\t\tcreateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.CreateWageRuleByAdminDocument,
     "\n\tmutation UpdateWageRuleByAdmin($input: WageRuleUpdate!) {\n\t\tupdateWageRuleByAdmin(input: $input) {\n\t\t\t_id\n\t\t}\n\t}\n": types.UpdateWageRuleByAdminDocument,
+    "\n\tmutation VerifyAgentProfileByAdmin($input: AgentVerifyInput!) {\n\t\tverifyAgentProfileByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tagentStatus\n\t\t}\n\t}\n": types.VerifyAgentProfileByAdminDocument,
+    "\n\tmutation CloseCaseByAdmin($caseId: String!) {\n\t\tcloseCaseByAdmin(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": types.CloseCaseByAdminDocument,
     "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetAllMembersByAdminDocument,
-    "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n": types.GetAllCasesByAdminDocument,
+    "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t\tmeLiked\n\t}\n": types.GetAllCasesByAdminDocument,
+    "\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetAllAgentProfilesByAdminDocument,
+    "\n\tmutation CreateAgentProfile($input: AgentProfileInput!) {\n\t\tcreateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": types.CreateAgentProfileDocument,
+    "\n\tmutation UpdateAgentProfile($input: AgentProfileUpdate!) {\n\t\tupdateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": types.UpdateAgentProfileDocument,
+    "\n\tmutation LikeTargetAgent($agentId: String!) {\n\t\tlikeTargetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": types.LikeTargetAgentDocument,
+    "\n\tmutation LikeTargetCase($caseId: String!) {\n\t\tlikeTargetCase(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": types.LikeTargetCaseDocument,
+    "\n\tmutation SubmitCase($caseId: String!) {\n\t\tsubmitCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.SubmitCaseDocument,
+    "\n\tmutation WithdrawCase($caseId: String!) {\n\t\twithdrawCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.WithdrawCaseDocument,
+    "\n\tmutation RequestConsultation($input: ConsultationRequestInput!) {\n\t\trequestConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.RequestConsultationDocument,
+    "\n\tmutation ProposeConsultation($input: ConsultationProposalInput!) {\n\t\tproposeConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.ProposeConsultationDocument,
+    "\n\tmutation AcceptConsultation($input: ConsultationAcceptInput!) {\n\t\tacceptConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.AcceptConsultationDocument,
+    "\n\tmutation RejectConsultation($consultationId: String!) {\n\t\trejectConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.RejectConsultationDocument,
+    "\n\tmutation CancelConsultation($consultationId: String!) {\n\t\tcancelConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.CancelConsultationDocument,
+    "\n\tmutation RevokeConsent($consultationId: String!) {\n\t\trevokeConsent(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.RevokeConsentDocument,
+    "\n\tmutation FinishConsultation($consultationId: String!) {\n\t\tfinishConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.FinishConsultationDocument,
+    "\n\tmutation ReviewPetition($input: PetitionReviewInput!) {\n\t\treviewPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": types.ReviewPetitionDocument,
+    "\n\tmutation CreateMessage($input: MessageInput!) {\n\t\tcreateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n": types.CreateMessageDocument,
+    "\n\tmutation ReadMessages($consultationId: String!) {\n\t\treadMessages(consultationId: $consultationId)\n\t}\n": types.ReadMessagesDocument,
+    "\n\tmutation TranslateMessage($input: MessageTranslateInput!) {\n\t\ttranslateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n": types.TranslateMessageDocument,
+    "\n\tquery GetAgents($input: AgentsInquiry!) {\n\t\tgetAgents(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment AgentFields on AgentProfile {\n\t\t_id\n\t\tmemberId\n\t\tagentStatus\n\t\tagentType\n\t\tagentName\n\t\tagentOrganization\n\t\tagentLanguages\n\t\tagentRegions\n\t\tagentCaseTypes\n\t\tagentIntro\n\t\tagentLikes\n\t\tmeLiked\n\t\tagentVersion\n\t}\n": types.GetAgentsDocument,
+    "\n\tquery GetAgent($agentId: String!) {\n\t\tgetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n": types.GetAgentDocument,
+    "\n\tquery GetMyAgentProfile {\n\t\tgetMyAgentProfile {\n\t\t\t...AgentFields\n\t\t\tagentLicenseNo\n\t\t\tagentStatusReason\n\t\t}\n\t}\n": types.GetMyAgentProfileDocument,
+    "\n\tquery GetOpenCases($input: OpenCasesInquiry!) {\n\t\tgetOpenCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetOpenCasesDocument,
+    "\n\tquery GetMyConsultations($input: ConsultationsInquiry!) {\n\t\tgetMyConsultations(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ConsultationFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ConsultationFields on Consultation {\n\t\t_id\n\t\tcaseId\n\t\tagentId\n\t\trequestedBy\n\t\tconsultationStatus\n\t\tconsentScopes\n\t\tconsentGivenAt\n\t\tconsentRevokedAt\n\t\tconsultationMessage\n\t\tcreatedAt\n\t\tworkerNick\n\t\tagentName\n\t\tagentType\n\t\tunreadMessages\n\t\tcaseSummary {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n": types.GetMyConsultationsDocument,
+    "\n\tquery GetConsultation($consultationId: String!) {\n\t\tgetConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n": types.GetConsultationDocument,
+    "\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n": types.GetMessagesDocument,
     "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.SignupDocument,
     "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.LoginDocument,
     "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": types.AgreePrivacyConsentDocument,
@@ -122,7 +176,7 @@ const documents: Documents = {
     "\n\tquery GetCase($caseId: String!) {\n\t\tgetCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.GetCaseDocument,
     "\n\tquery GetCaseEvents($input: CaseEventsInquiry!) {\n\t\tgetCaseEvents(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tactorId\n\t\t\t\teventType\n\t\t\t\tfromStatus\n\t\t\t\ttoStatus\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetCaseEventsDocument,
     "\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n": types.GetWageCalculationsDocument,
-    "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": types.GetPetitionsDocument,
+    "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tpetitionVersion\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": types.GetPetitionsDocument,
     "\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": types.GetPetitionPdfDocument,
     "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t\truleUsedAt\n\t\t}\n\t}\n": types.GetWageRulesDocument,
     "\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetNoticesDocument,
@@ -169,11 +223,119 @@ export function graphql(source: "\n\tmutation UpdateWageRuleByAdmin($input: Wage
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n\tmutation VerifyAgentProfileByAdmin($input: AgentVerifyInput!) {\n\t\tverifyAgentProfileByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tagentStatus\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation VerifyAgentProfileByAdmin($input: AgentVerifyInput!) {\n\t\tverifyAgentProfileByAdmin(input: $input) {\n\t\t\t_id\n\t\t\tagentStatus\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CloseCaseByAdmin($caseId: String!) {\n\t\tcloseCaseByAdmin(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CloseCaseByAdmin($caseId: String!) {\n\t\tcloseCaseByAdmin(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetAllMembersByAdmin($input: MembersInquiry!) {\n\t\tgetAllMembersByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tmemberNick\n\t\t\t\tmemberType\n\t\t\t\tmemberStatus\n\t\t\t\tmemberLanguage\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n"): (typeof documents)["\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t}\n"];
+export function graphql(source: "\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t\tmeLiked\n\t}\n"): (typeof documents)["\n\tquery GetAllCasesByAdmin($input: AllCasesInquiry!) {\n\t\tgetAllCasesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseSummaryFields on CaseSummary {\n\t\t_id\n\t\tcaseStatus\n\t\tcaseTypes\n\t\tcaseRegion\n\t\tcaseIndustry\n\t\tcaseLanguage\n\t\tcaseAmountRange\n\t\tcasePeriodMonths\n\t\tmeLiked\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetAllAgentProfilesByAdmin($input: AllAgentsInquiry!) {\n\t\tgetAllAgentProfilesByAdmin(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t\tagentLicenseNo\n\t\t\t\tagentStatusReason\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateAgentProfile($input: AgentProfileInput!) {\n\t\tcreateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateAgentProfile($input: AgentProfileInput!) {\n\t\tcreateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateAgentProfile($input: AgentProfileUpdate!) {\n\t\tupdateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateAgentProfile($input: AgentProfileUpdate!) {\n\t\tupdateAgentProfile(input: $input) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation LikeTargetAgent($agentId: String!) {\n\t\tlikeTargetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation LikeTargetAgent($agentId: String!) {\n\t\tlikeTargetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation LikeTargetCase($caseId: String!) {\n\t\tlikeTargetCase(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation LikeTargetCase($caseId: String!) {\n\t\tlikeTargetCase(caseId: $caseId) {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation SubmitCase($caseId: String!) {\n\t\tsubmitCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation SubmitCase($caseId: String!) {\n\t\tsubmitCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation WithdrawCase($caseId: String!) {\n\t\twithdrawCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation WithdrawCase($caseId: String!) {\n\t\twithdrawCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RequestConsultation($input: ConsultationRequestInput!) {\n\t\trequestConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RequestConsultation($input: ConsultationRequestInput!) {\n\t\trequestConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ProposeConsultation($input: ConsultationProposalInput!) {\n\t\tproposeConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation ProposeConsultation($input: ConsultationProposalInput!) {\n\t\tproposeConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation AcceptConsultation($input: ConsultationAcceptInput!) {\n\t\tacceptConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation AcceptConsultation($input: ConsultationAcceptInput!) {\n\t\tacceptConsultation(input: $input) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RejectConsultation($consultationId: String!) {\n\t\trejectConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RejectConsultation($consultationId: String!) {\n\t\trejectConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CancelConsultation($consultationId: String!) {\n\t\tcancelConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CancelConsultation($consultationId: String!) {\n\t\tcancelConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RevokeConsent($consultationId: String!) {\n\t\trevokeConsent(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RevokeConsent($consultationId: String!) {\n\t\trevokeConsent(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation FinishConsultation($consultationId: String!) {\n\t\tfinishConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation FinishConsultation($consultationId: String!) {\n\t\tfinishConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ReviewPetition($input: PetitionReviewInput!) {\n\t\treviewPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation ReviewPetition($input: PetitionReviewInput!) {\n\t\treviewPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateMessage($input: MessageInput!) {\n\t\tcreateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateMessage($input: MessageInput!) {\n\t\tcreateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ReadMessages($consultationId: String!) {\n\t\treadMessages(consultationId: $consultationId)\n\t}\n"): (typeof documents)["\n\tmutation ReadMessages($consultationId: String!) {\n\t\treadMessages(consultationId: $consultationId)\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation TranslateMessage($input: MessageTranslateInput!) {\n\t\ttranslateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation TranslateMessage($input: MessageTranslateInput!) {\n\t\ttranslateMessage(input: $input) {\n\t\t\t...MessageFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetAgents($input: AgentsInquiry!) {\n\t\tgetAgents(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment AgentFields on AgentProfile {\n\t\t_id\n\t\tmemberId\n\t\tagentStatus\n\t\tagentType\n\t\tagentName\n\t\tagentOrganization\n\t\tagentLanguages\n\t\tagentRegions\n\t\tagentCaseTypes\n\t\tagentIntro\n\t\tagentLikes\n\t\tmeLiked\n\t\tagentVersion\n\t}\n"): (typeof documents)["\n\tquery GetAgents($input: AgentsInquiry!) {\n\t\tgetAgents(input: $input) {\n\t\t\tlist {\n\t\t\t\t...AgentFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment AgentFields on AgentProfile {\n\t\t_id\n\t\tmemberId\n\t\tagentStatus\n\t\tagentType\n\t\tagentName\n\t\tagentOrganization\n\t\tagentLanguages\n\t\tagentRegions\n\t\tagentCaseTypes\n\t\tagentIntro\n\t\tagentLikes\n\t\tmeLiked\n\t\tagentVersion\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetAgent($agentId: String!) {\n\t\tgetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetAgent($agentId: String!) {\n\t\tgetAgent(agentId: $agentId) {\n\t\t\t...AgentFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetMyAgentProfile {\n\t\tgetMyAgentProfile {\n\t\t\t...AgentFields\n\t\t\tagentLicenseNo\n\t\t\tagentStatusReason\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetMyAgentProfile {\n\t\tgetMyAgentProfile {\n\t\t\t...AgentFields\n\t\t\tagentLicenseNo\n\t\t\tagentStatusReason\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetOpenCases($input: OpenCasesInquiry!) {\n\t\tgetOpenCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetOpenCases($input: OpenCasesInquiry!) {\n\t\tgetOpenCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseSummaryFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetMyConsultations($input: ConsultationsInquiry!) {\n\t\tgetMyConsultations(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ConsultationFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ConsultationFields on Consultation {\n\t\t_id\n\t\tcaseId\n\t\tagentId\n\t\trequestedBy\n\t\tconsultationStatus\n\t\tconsentScopes\n\t\tconsentGivenAt\n\t\tconsentRevokedAt\n\t\tconsultationMessage\n\t\tcreatedAt\n\t\tworkerNick\n\t\tagentName\n\t\tagentType\n\t\tunreadMessages\n\t\tcaseSummary {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetMyConsultations($input: ConsultationsInquiry!) {\n\t\tgetMyConsultations(input: $input) {\n\t\t\tlist {\n\t\t\t\t...ConsultationFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment ConsultationFields on Consultation {\n\t\t_id\n\t\tcaseId\n\t\tagentId\n\t\trequestedBy\n\t\tconsultationStatus\n\t\tconsentScopes\n\t\tconsentGivenAt\n\t\tconsentRevokedAt\n\t\tconsultationMessage\n\t\tcreatedAt\n\t\tworkerNick\n\t\tagentName\n\t\tagentType\n\t\tunreadMessages\n\t\tcaseSummary {\n\t\t\t...CaseSummaryFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetConsultation($consultationId: String!) {\n\t\tgetConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetConsultation($consultationId: String!) {\n\t\tgetConsultation(consultationId: $consultationId) {\n\t\t\t...ConsultationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n"): (typeof documents)["\n\tquery GetMessages($input: MessagesInquiry!) {\n\t\tgetMessages(input: $input) {\n\t\t\tlist {\n\t\t\t\t...MessageFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment MessageFields on ConsultationMessage {\n\t\t_id\n\t\tsenderId\n\t\tmessageContent\n\t\tmessageTranslations {\n\t\t\tlanguage\n\t\t\ttext\n\t\t}\n\t\treadAt\n\t\tcreatedAt\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -349,7 +511,7 @@ export function graphql(source: "\n\tquery GetWageCalculations($caseId: String!)
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n"): (typeof documents)["\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n"];
+export function graphql(source: "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tpetitionVersion\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n"): (typeof documents)["\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tpetitionBackTranslation\n\t\tpetitionVersion\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

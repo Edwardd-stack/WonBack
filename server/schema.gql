@@ -1154,6 +1154,9 @@ input PetitionUpdate {
   petitionContentKo: String
   petitionLanguage: Language
   petitionStory: String
+
+  """If sent, a newer text of a specialist is not overwritten"""
+  petitionVersion: Int
 }
 
 type PrivacyConsent {

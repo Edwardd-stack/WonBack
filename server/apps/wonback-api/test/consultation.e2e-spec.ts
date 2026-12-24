@@ -283,6 +283,8 @@ describe('consultations (e2e)', () => {
 				{ _id: sample.petitionId, calcVersion: 1, petitionVersion },
 				'{ petitionStatus }',
 			);
+		const stale = { _id: sample.petitionId, petitionContentKo: '샘플', petitionVersion: 0 };
+		expect(await send(worker, 'updatePetition', 'PetitionUpdate', stale, '{ _id }')).toBe(Message.CHANGED_MEANWHILE);
 		expect(await confirm(0)).toBe(Message.CHANGED_MEANWHILE);
 		expect(await confirm(1)).toEqual({ petitionStatus: 'CONFIRMED' });
 	});

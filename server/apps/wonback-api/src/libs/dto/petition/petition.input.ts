@@ -44,6 +44,12 @@ export class PetitionUpdate {
 	@MaxLength(MAX_STORY_LENGTH)
 	@Field(() => String, { nullable: true })
 	petitionContentKo?: string | null;
+
+	@IfSent()
+	@IsInt()
+	@Min(0)
+	@Field(() => Int, { nullable: true, description: 'If sent, a newer text of a specialist is not overwritten' })
+	petitionVersion?: number;
 }
 
 @InputType()
