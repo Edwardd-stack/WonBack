@@ -14,8 +14,9 @@ export class EvidenceController {
 		@Param('evidenceId') evidenceId: string,
 		@Query('expires') expires: unknown,
 		@Query('signature') signature: unknown,
+		@Query('viewer') viewer?: unknown,
 	): Promise<StreamableFile> {
-		const { content, mime } = await this.evidenceService.openByLink(evidenceId, expires, signature);
+		const { content, mime } = await this.evidenceService.openByLink({ id: evidenceId, expires, signature, viewer });
 		return new StreamableFile(content, { type: mime, disposition: 'inline', length: content.length });
 	}
 }

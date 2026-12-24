@@ -39,6 +39,9 @@ export const AI_REQUESTS_PER_DAY = 30;
 export const ID_NUMBER_PATTERN = /\d{6}\s?-?\s?[1-8]\d{6}/;
 
 export const MAX_STORY_LENGTH = 5000;
+export const MAX_MESSAGE_LENGTH = 2000;
+/** A request without an answer ends after this time. */
+export const CONSULTATION_EXPIRE_DAYS = 14;
 /** Fonts for the PDF. The server starts from the `server` folder. */
 export const FONT_DIR = 'assets/fonts';
 

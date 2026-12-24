@@ -26,10 +26,20 @@ export class WonbackBatchController {
 		await this.run('batchOpenShiftReminder', () => this.batchService.batchOpenShiftReminder());
 	}
 
+	@Cron(CronExpression.EVERY_DAY_AT_4AM, { name: 'batchExpireConsultations', ...SEOUL })
+	public async batchExpireConsultations(): Promise<void> {
+		await this.run('batchExpireConsultations', () => this.batchService.batchExpireConsultations());
+	}
+
+	@Cron(CronExpression.EVERY_DAY_AT_5AM, { name: 'batchTopAgents', ...SEOUL })
+	public async batchTopAgents(): Promise<void> {
+		await this.run('batchTopAgents', () => this.batchService.batchTopAgents());
+	}
+
 	/** A failed run is logged and the next one tries again. */
 	private async run(name: string, job: () => Promise<number>): Promise<void> {
 		try {
-			this.logger.log(`${name}: ${await job()} new`);
+			this.logger.log(`${name}: ${await job()} done`);
 		} catch (err) {
 			this.logger.error(`${name} failed`, err);
 		}

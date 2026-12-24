@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import PetitionSchema from '../../schemas/Petition.model.js';
+import { AgentModule } from '../agent/agent.module.js';
 import { AiModule } from '../ai/ai.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { CaseModule } from '../case/case.module.js';
@@ -15,6 +16,7 @@ import { PetitionService } from './petition.service.js';
 	imports: [
 		AuthModule,
 		AiModule,
+		AgentModule,
 		MemberModule,
 		WorkplaceModule,
 		CaseModule,

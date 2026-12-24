@@ -16,15 +16,20 @@ const MEMBERS = `agreePrivacyConsent withdrawPrivacyConsent getMyPrivacyConsents
 	imageUploader getNotifications getUnreadNotificationCount readNotification readAllNotifications`.split(/\s+/);
 
 const WORKERS = `createWorkplace updateWorkplace removeWorkplace getMyWorkplaces
-	clockIn clockOut undoClockOut createWorkLog updateWorkLog removeWorkLog getWorkLogs getWorkLogSummary
-	evidenceUploader updateEvidence removeEvidence getEvidences getEvidenceUrl extractEvidence confirmEvidenceData
-	createCase updateCase removeCase closeCase markCaseFiled resolveCase getMyCases getCase getCaseEvents
-	calculateWage getWageCalculations
-	createPetition updatePetition translatePetition confirmPetition getPetitions getPetitionPdf
-	submitCase withdrawCase likeTargetAgent`.split(/\s+/);
+	clockIn clockOut undoClockOut createWorkLog updateWorkLog removeWorkLog getWorkLogSummary
+	evidenceUploader updateEvidence removeEvidence extractEvidence confirmEvidenceData
+	createCase updateCase removeCase closeCase markCaseFiled resolveCase getMyCases getCaseEvents
+	calculateWage 	createPetition updatePetition translatePetition confirmPetition 	submitCase withdrawCase likeTargetAgent requestConsultation revokeConsent`.split(
+	/\s+/,
+);
+
+/** Workers, and specialists for whom every request is checked against the consent of the worker. */
+const SHARED = `getCase getWageCalculations getWorkLogs getEvidences getEvidenceUrl getPetitions getPetitionPdf
+	acceptConsultation rejectConsultation cancelConsultation finishConsultation getMyConsultations getConsultation
+	createMessage getMessages readMessages translateMessage`.split(/\s+/);
 
 const AGENTS = `createAgentProfile updateAgentProfile getMyAgentProfile getOpenCases getOpenCase
-	likeTargetCase`.split(/\s+/);
+	likeTargetCase proposeConsultation reviewPetition`.split(/\s+/);
 
 const ADMINS = `getAllAgentProfilesByAdmin verifyAgentProfileByAdmin closeCaseByAdmin
 	getAllMembersByAdmin updateMemberByAdmin getAllCasesByAdmin
@@ -38,6 +43,7 @@ const ALLOWED: [readonly string[], readonly Role[]][] = [
 	[EVERYONE, ROLES],
 	[MEMBERS, Object.values(MemberType)],
 	[WORKERS, [MemberType.USER]],
+	[SHARED, [MemberType.USER, MemberType.AGENT]],
 	[AGENTS, [MemberType.AGENT]],
 	[ADMINS, [MemberType.ADMIN]],
 ];
@@ -139,6 +145,7 @@ describe('permissions (e2e)', () => {
 				caseId,
 				petitionId,
 				evidenceId,
+				agentId: caseId,
 				'WorkplaceUpdate._id': workplaceId,
 				'WorkLogUpdate._id': workLogId,
 				'EvidenceUpdate._id': evidenceId,
@@ -161,12 +168,12 @@ describe('permissions (e2e)', () => {
 		/** Operations of a worker that name an existing thing. */
 		const withId = () =>
 			operations.filter(([kind, field]) => {
-				if (!WORKERS.includes(field.name)) return false;
+				if (![...WORKERS, ...SHARED].includes(field.name)) return false;
 				return /"[0-9a-f]{24}"/.test(JSON.stringify(requestFor(kind, field, samples).variables));
 			});
 
 		/** Lists that take an id only as a filter: they show nothing instead of refusing. */
-		const FILTERED = ['getEvidences', 'getMyCases'];
+		const FILTERED = ['getEvidences', 'getMyCases', 'getMyConsultations'];
 
 		it('answers a stranger as if it did not exist', async () => {
 			expect(withId().length).toBeGreaterThan(25);
@@ -178,7 +185,7 @@ describe('permissions (e2e)', () => {
 			expect(wrong).toEqual([]);
 		});
 
-		it.each(FILTERED)('shows a stranger nothing in %s', async (name) => {
+		it.each(FILTERED.slice(0, 2))('shows a stranger nothing in %s', async (name) => {
 			const type = name === 'getEvidences' ? 'EvidencesInquiry' : 'MyCasesInquiry';
 			const query = `query ($input: ${type}!) { ${name}(input: $input) { list { _id } } }`;
 			const input = { page: 1, limit: 10, search: { workplaceId: samples.workplaceId } };

@@ -13,15 +13,24 @@ import {
 	MyCasesInquiry,
 	OpenCasesInquiry,
 } from '../../libs/dto/case/case.input.js';
+import type { Member } from '../../libs/dto/member/member.js';
+import { CaseEventType } from '../../libs/enums/case.enum.js';
+import { ConsentScope } from '../../libs/enums/consultation.enum.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { CaseAccessService } from './case-access.service.js';
+import { CaseEventService } from './case-event.service.js';
 import { CaseService } from './case.service.js';
 
 @Resolver()
 export class CaseResolver {
-	constructor(private readonly caseService: CaseService) {}
+	constructor(
+		private readonly caseService: CaseService,
+		private readonly caseAccessService: CaseAccessService,
+		private readonly caseEventService: CaseEventService,
+	) {}
 
 	@Roles([MemberType.USER])
 	@UseGuards(RolesGuard)
@@ -40,14 +49,16 @@ export class CaseResolver {
 		return await this.caseService.updateCase(memberId, input);
 	}
 
-	@Roles([MemberType.USER])
+	@Roles([MemberType.USER, MemberType.AGENT])
 	@UseGuards(RolesGuard)
-	@Query(() => Case)
+	@Query(() => Case, { description: 'The owner, and a specialist with the consent CASE_DETAIL' })
 	public async getCase(
 		@Args('caseId', { type: () => String }, ParseObjectIdPipe) caseId: Types.ObjectId,
-		@AuthMember('_id') memberId: Types.ObjectId,
+		@AuthMember() viewer: Member,
 	): Promise<Case> {
-		return await this.caseService.getCase(memberId, caseId);
+		const found = await this.caseAccessService.findFor(viewer, caseId, ConsentScope.CASE_DETAIL);
+		await this.caseEventService.recordView(CaseEventType.CASE_VIEWED, found._id, viewer._id);
+		return found;
 	}
 
 	@Roles([MemberType.USER])

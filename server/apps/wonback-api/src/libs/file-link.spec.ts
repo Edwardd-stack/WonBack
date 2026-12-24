@@ -34,6 +34,14 @@ describe('file link', () => {
 		expect(isValidFileLink(SECRET, 'evidences', { ...link, ...change }, before)).toBe(false);
 	});
 
+	it('belongs to the specialist it was made for', () => {
+		const url = new URL(createFileLink(SECRET, 'evidences', ID, expiresAt, 'agent-1'), 'http://localhost');
+		const own = { ...link, signature: url.searchParams.get('signature'), viewer: url.searchParams.get('viewer') };
+		expect(isValidFileLink(SECRET, 'evidences', own, before)).toBe(true);
+		expect(isValidFileLink(SECRET, 'evidences', { ...own, viewer: 'agent-2' }, before)).toBe(false);
+		expect(isValidFileLink(SECRET, 'evidences', { ...own, viewer: undefined }, before)).toBe(false);
+	});
+
 	it('refuses a link signed with another secret', () => {
 		expect(isValidFileLink('b'.repeat(32), 'evidences', link, before)).toBe(false);
 	});

@@ -14,11 +14,14 @@ import {
 	OpenCasesInquiry,
 } from '../../libs/dto/case/case.input.js';
 import type { PageInquiry } from '../../libs/dto/common/pagination.js';
+import type { Consultation } from '../../libs/dto/consultation/consultation.js';
 import type { Evidence } from '../../libs/dto/evidence/evidence.js';
 import type { Workplace } from '../../libs/dto/workplace/workplace.js';
 import { CaseEventType, CaseStatus } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { ConsultationStatus } from '../../libs/enums/consultation.enum.js';
 import { LikeGroup } from '../../libs/enums/like.enum.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
 import { NotificationGroup, NotificationType } from '../../libs/enums/notification.enum.js';
 import { AgentService } from '../agent/agent.service.js';
 import { LikeService } from '../like/like.service.js';
@@ -33,6 +36,7 @@ import { SUMMARY_FIELDS, toCaseSummary } from './case-summary.js';
 export class CaseService {
 	constructor(
 		@InjectModel('Case') private readonly caseModel: Model<Case>,
+		@InjectModel('Consultation') private readonly consultationModel: Model<Consultation>,
 		@InjectModel('Evidence') private readonly evidenceModel: Model<Evidence>,
 		private readonly workplaceService: WorkplaceService,
 		private readonly caseEventService: CaseEventService,
@@ -74,12 +78,6 @@ export class CaseService {
 			caseRegion: workplace.workplaceRegion,
 			caseIndustry: workplace.workplaceIndustry,
 		});
-	}
-
-	public async getCase(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Case> {
-		const found = await this.findMine(memberId, caseId);
-		await this.caseEventService.recordView(CaseEventType.CASE_VIEWED, found._id, memberId);
-		return found;
 	}
 
 	public async getCaseEvents(memberId: Types.ObjectId, input: CaseEventsInquiry): Promise<CaseEvents> {
@@ -150,6 +148,37 @@ export class CaseService {
 		// A consultation is ended by finishing it or by taking the consent back.
 		if (caseStatus !== CaseStatus.SUBMITTED) throw new ConflictException(Message.WRONG_CASE_STATUS);
 		return await this.changeStatus(memberId, caseId, CaseStatus.DRAFT);
+	}
+
+	/** CONSULTATION **/
+
+	public async startConsultation(workerId: Types.ObjectId, caseId: Types.ObjectId, actorId: Types.ObjectId) {
+		return await this.changeStatus(workerId, caseId, CaseStatus.MATCHED, {}, actorId);
+	}
+
+	/** A case that was filed or finished meanwhile stays as it is. */
+	public async endConsultation(
+		workerId: Types.ObjectId,
+		caseId: Types.ObjectId,
+		actorId: Types.ObjectId,
+	): Promise<void> {
+		const { caseStatus } = await this.findMine(workerId, caseId);
+		if (caseStatus === CaseStatus.MATCHED) await this.changeStatus(workerId, caseId, CaseStatus.DRAFT, {}, actorId);
+	}
+
+	public async getOwnerId(caseId: Types.ObjectId): Promise<Types.ObjectId> {
+		const found = await this.caseModel.findById(caseId).select('memberId').lean<Case>().exec();
+		if (!found) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return found.memberId;
+	}
+
+	public async getSummaries(caseIds: Types.ObjectId[]): Promise<Map<string, CaseSummary>> {
+		const found = await this.caseModel
+			.find({ _id: { $in: caseIds } })
+			.select(SUMMARY_FIELDS)
+			.lean<Case[]>()
+			.exec();
+		return new Map(found.map((item) => [String(item._id), toCaseSummary(item)]));
 	}
 
 	/** AGENT **/
@@ -241,7 +270,25 @@ export class CaseService {
 		if (!canChangeStatus(current.caseStatus, caseStatus)) throw new ConflictException(Message.WRONG_CASE_STATUS);
 		const saved = await this.save(current, { ...fields, caseStatus });
 		await this.recordStatus(actorId, saved._id, current.caseStatus, caseStatus);
+		await this.closeConsultations(saved);
 		return saved;
+	}
+
+	/** Requests that make no sense any more, and at the end of the case the consultation itself. */
+	private async closeConsultations({ _id: caseId, caseStatus }: Case): Promise<void> {
+		const { REQUESTED, ACCEPTED, CANCELED, FINISHED } = ConsultationStatus;
+		const end = async (match: QueryFilter<Consultation>, consultationStatus: ConsultationStatus) => {
+			const endedAt = new Date();
+			await this.consultationModel.updateMany({ ...match, caseId }, { $set: { consultationStatus, endedAt } }).exec();
+		};
+		if (caseStatus === CaseStatus.SUBMITTED || caseStatus === CaseStatus.MATCHED) return;
+		if (caseStatus === CaseStatus.DRAFT) {
+			// Not open any more: the offers end, but not what the worker has asked for.
+			await end({ consultationStatus: REQUESTED, requestedBy: MemberType.AGENT }, CANCELED);
+			return;
+		}
+		await end({ consultationStatus: REQUESTED }, CANCELED);
+		if (caseStatus !== CaseStatus.FILED) await end({ consultationStatus: ACCEPTED }, FINISHED);
 	}
 
 	private async withLikes(agentId: Types.ObjectId, cases: CaseSummary[]): Promise<CaseSummary[]> {

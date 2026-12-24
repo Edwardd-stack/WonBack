@@ -53,7 +53,12 @@ describe('petitions (e2e)', () => {
 		const caseId = await newCase();
 		return { caseId, id: (await create(caseId, extra)).data?.createPetition._id as string };
 	};
-	const confirm = (_id: string, calcVersion = 1, as = token) => api.gql(CONFIRM, { input: { _id, calcVersion } }, as);
+	const versionOf = async (id: string) => {
+		const petitions = api.app.get<Model<Petition>>(getModelToken('Petition'));
+		return (await petitions.findById(id).lean<Petition>())?.__v ?? 0;
+	};
+	const confirm = async (_id: string, calcVersion = 1, as = token) =>
+		await api.gql(CONFIRM, { input: { _id, calcVersion, petitionVersion: await versionOf(_id) } }, as);
 	const linkOf = async (id: string, as = token) => (await api.gql(PDF, { id }, as)).data?.getPetitionPdf.url as string;
 	const open = (url: string) => request(api.app.getHttpServer()).get(`/${url}`).responseType('blob');
 	const textOf = async (id: string) => {

@@ -320,9 +320,15 @@ describe('manual work logs (e2e)', () => {
 		const codes = async (token?: string) => [...new Set((await Promise.all(calls(token))).map(codeOf))];
 		expect(await codes(other.token)).toEqual(['NOT_FOUND']);
 		expect(await codes()).toEqual(['UNAUTHENTICATED']);
-		for (const type of [MemberType.AGENT, MemberType.ADMIN]) {
-			expect(await codes((await api.signup(`manual_${type}`, type)).accessToken)).toEqual(['FORBIDDEN']);
-		}
+		expect(await codes((await api.signup('manual_admin', MemberType.ADMIN)).accessToken)).toEqual(['FORBIDDEN']);
+		// A specialist may read logs, but only through a case with the consent of the worker.
+		const agent = await api.signup('manual_agent', MemberType.AGENT);
+		expect((await Promise.all(calls(agent.accessToken))).map(codeOf)).toEqual([
+			'FORBIDDEN',
+			'FORBIDDEN',
+			'FORBIDDEN',
+			'NOT_FOUND',
+		]);
 		expect((await worker.list()).list).toEqual([log]);
 	});
 });

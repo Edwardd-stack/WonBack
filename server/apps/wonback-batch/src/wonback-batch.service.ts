@@ -1,16 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { addDays, toKstDate } from '@wonback/wage-engine';
-import { Model } from 'mongoose';
+import { Model, type Types } from 'mongoose';
 import { ACTIVE_STATUSES } from '../../wonback-api/src/components/case/case-status.js';
 import { getNextExpireAt } from '../../wonback-api/src/components/wage-calculation/calculation.js';
-import { DEADLINE_REMINDER_DAYS, OPEN_SHIFT_REMINDER_HOURS } from '../../wonback-api/src/libs/config.js';
+import {
+	CONSULTATION_EXPIRE_DAYS,
+	DEADLINE_REMINDER_DAYS,
+	OPEN_SHIFT_REMINDER_HOURS,
+} from '../../wonback-api/src/libs/config.js';
+import type { AgentProfile } from '../../wonback-api/src/libs/dto/agent/agent-profile.js';
 import type { Case } from '../../wonback-api/src/libs/dto/case/case.js';
+import type { Consultation } from '../../wonback-api/src/libs/dto/consultation/consultation.js';
 import type { Member } from '../../wonback-api/src/libs/dto/member/member.js';
 import type { Notification } from '../../wonback-api/src/libs/dto/notification/notification.js';
 import type { WageCalculation } from '../../wonback-api/src/libs/dto/wage-calculation/wage-calculation.js';
 import type { WorkLog } from '../../wonback-api/src/libs/dto/work-log/work-log.js';
-import { MemberStatus } from '../../wonback-api/src/libs/enums/member.enum.js';
+import { ConsultationStatus } from '../../wonback-api/src/libs/enums/consultation.enum.js';
+import { MemberStatus, MemberType } from '../../wonback-api/src/libs/enums/member.enum.js';
 import { NotificationGroup, NotificationType } from '../../wonback-api/src/libs/enums/notification.enum.js';
 import { type NewNotification, notify } from '../../wonback-api/src/libs/notify.js';
 import { OPEN_SHIFT } from '../../wonback-api/src/schemas/WorkLog.model.js';
@@ -25,6 +32,8 @@ export class WonbackBatchService {
 		@InjectModel('Case') private readonly caseModel: Model<Case>,
 		@InjectModel('WageCalculation') private readonly calculationModel: Model<WageCalculation>,
 		@InjectModel('WorkLog') private readonly workLogModel: Model<WorkLog>,
+		@InjectModel('Consultation') private readonly consultationModel: Model<Consultation>,
+		@InjectModel('AgentProfile') private readonly agentModel: Model<AgentProfile>,
 		@InjectModel('Notification') private readonly notificationModel: Model<Notification>,
 	) {}
 
@@ -81,6 +90,56 @@ export class WonbackBatchService {
 			notificationRefId: _id,
 			notificationDate: workDate,
 		}));
+	}
+
+	/** Nobody answered. The one who asked is told and can look for someone else. */
+	public async batchExpireConsultations(now = new Date()): Promise<number> {
+		const { REQUESTED, CANCELED } = ConsultationStatus;
+		const before = new Date(now.getTime() - CONSULTATION_EXPIRE_DAYS * 86_400_000);
+		const old = this.consultationModel
+			.find({ consultationStatus: REQUESTED, createdAt: { $lt: before } })
+			.lean<Consultation[]>()
+			.cursor({ batchSize: CHUNK });
+		let expired = 0;
+		await this.sendAll(old, async ({ _id, requestedBy, workerId, agentId }) => {
+			// It may have been answered since it was read.
+			const { modifiedCount } = await this.consultationModel
+				.updateOne({ _id, consultationStatus: REQUESTED }, { $set: { consultationStatus: CANCELED, endedAt: now } })
+				.exec();
+			if (!modifiedCount) return null;
+			expired++;
+			return {
+				recipientId: requestedBy === MemberType.AGENT ? agentId : workerId,
+				notificationType: NotificationType.CONSULTATION,
+				notificationGroup: NotificationGroup.CONSULTATION,
+				notificationRefId: _id,
+				detail: 'EXPIRED',
+			};
+		});
+		return expired;
+	}
+
+	/** The order of the search: consultations that were finished count more than likes. */
+	public async batchTopAgents(): Promise<number> {
+		const finished = await this.consultationModel
+			.aggregate<{ _id: Types.ObjectId; count: number }>([
+				{ $match: { consultationStatus: ConsultationStatus.FINISHED } },
+				{ $group: { _id: '$agentId', count: { $sum: 1 } } },
+			])
+			.exec();
+		const counts = new Map(finished.map(({ _id, count }) => [String(_id), count]));
+		const agents = await this.agentModel.find().select('memberId agentLikes agentRank').lean<AgentProfile[]>().exec();
+		const changes = agents
+			.map(({ _id, memberId, agentLikes, agentRank }) => ({
+				_id,
+				agentRank,
+				next: 3 * (counts.get(String(memberId)) ?? 0) + agentLikes,
+			}))
+			.filter(({ agentRank, next }) => agentRank !== next)
+			.map(({ _id, next }) => ({ updateOne: { filter: { _id }, update: { $set: { agentRank: next } } } }));
+		// Not a change of the profile, so `updatedAt`, the waiting order of the admin page, stays.
+		if (changes.length) await this.agentModel.bulkWrite(changes, { timestamps: false });
+		return changes.length;
 	}
 
 	private async sendAll<T>(

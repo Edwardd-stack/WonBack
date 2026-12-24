@@ -66,6 +66,11 @@ export class WorkLogSearch {
 	workplaceId: string;
 
 	@IfSent()
+	@IsMongoId()
+	@Field(() => String, { nullable: true, description: 'Only the period of this case. Required for a specialist' })
+	caseId?: string;
+
+	@IfSent()
 	@IsCalendarDate()
 	@Field(() => String, { nullable: true, description: 'First day, YYYY-MM-DD' })
 	from?: DateString;

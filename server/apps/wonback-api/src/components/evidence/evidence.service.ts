@@ -5,7 +5,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import type { FileUpload } from 'graphql-upload/processRequest.mjs';
-import { Model, type QueryFilter, type Types } from 'mongoose';
+import { Model, type QueryFilter, Types } from 'mongoose';
 import { AI_TIMEOUT_MS, FILE_LINK_SECONDS, getEvidenceDir, MAX_EVIDENCE_BYTES } from '../../libs/config.js';
 import { Evidence, Evidences, SignedUrl } from '../../libs/dto/evidence/evidence.js';
 import {
@@ -17,11 +17,14 @@ import {
 import { CaseEventType } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
 import { AiStatus } from '../../libs/enums/evidence.enum.js';
-import { createFileLink, isValidFileLink } from '../../libs/file-link.js';
+import { ConsentScope } from '../../libs/enums/consultation.enum.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { createFileLink, type FileLink, isValidFileLink } from '../../libs/file-link.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
 import { detectFileType, readUpload } from '../../libs/upload.js';
 import { AiService } from '../ai/ai.service.js';
 import { ACTIVE_STATUSES } from '../case/case-status.js';
+import { agentOf, CaseAccessService, type Viewer } from '../case/case-access.service.js';
 import { CaseEventService } from '../case/case-event.service.js';
 import { CaseService } from '../case/case.service.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
@@ -38,6 +41,7 @@ export class EvidenceService {
 		private readonly workplaceService: WorkplaceService,
 		private readonly caseService: CaseService,
 		private readonly caseEventService: CaseEventService,
+		private readonly caseAccessService: CaseAccessService,
 		private readonly aiService: AiService,
 		config: ConfigService,
 	) {
@@ -176,9 +180,14 @@ export class EvidenceService {
 		return evidence;
 	}
 
-	public async getEvidences(memberId: Types.ObjectId, input: EvidencesInquiry): Promise<Evidences> {
+	/** A specialist sees only what the worker has added to the case. */
+	public async getEvidences(viewer: Viewer, input: EvidencesInquiry): Promise<Evidences> {
 		const { page, limit, direction = -1, search } = input;
-		const match: QueryFilter<Evidence> = { memberId, deletedAt: null };
+		const match: QueryFilter<Evidence> = { memberId: viewer._id, deletedAt: null };
+		if (viewer.memberType === MemberType.AGENT) {
+			if (!search.caseId) throw new NotFoundException(Message.NO_DATA_FOUND);
+			match.memberId = (await this.caseAccessService.findFor(viewer, search.caseId, ConsentScope.EVIDENCE)).memberId;
+		}
 		if (search.workplaceId) match.workplaceId = search.workplaceId;
 		if (search.caseId) match.caseId = search.caseId;
 		if (search.evidenceType) match.evidenceType = search.evidenceType;
@@ -195,26 +204,37 @@ export class EvidenceService {
 		return { list, metaCounter: [{ total }] };
 	}
 
-	public async getEvidenceUrl(memberId: Types.ObjectId, evidenceId: Types.ObjectId): Promise<SignedUrl> {
-		const evidence = await this.findMine(memberId, evidenceId);
+	public async getEvidenceUrl(viewer: Viewer, evidenceId: Types.ObjectId): Promise<SignedUrl> {
+		const evidence = await this.findFor(viewer, evidenceId);
 		if (evidence.caseId) {
 			// Recorded before the link is given out, so a document of a case is never opened without a trace.
 			const { EVIDENCE_VIEWED } = CaseEventType;
-			await this.caseEventService.recordView(EVIDENCE_VIEWED, evidence.caseId, memberId, evidence._id);
+			await this.caseEventService.recordView(EVIDENCE_VIEWED, evidence.caseId, viewer._id, evidence._id);
 		}
 		const expiresAt = new Date(Date.now() + FILE_LINK_SECONDS * 1000);
-		return { url: createFileLink(this.secret, 'evidences', String(evidence._id), expiresAt), expiresAt };
+		const viewerId = viewer.memberType === MemberType.AGENT ? String(viewer._id) : undefined;
+		return { url: createFileLink(this.secret, 'evidences', String(evidence._id), expiresAt, viewerId), expiresAt };
 	}
 
-	/** Used by the link, so there is no member here: the signature is the permission. */
-	public async openByLink(evidenceId: string, expires: unknown, signature: unknown) {
-		if (!isValidFileLink(this.secret, 'evidences', { id: evidenceId, expires, signature }, new Date())) {
+	/** Used by the link, so there is no token here: the signature is the permission of the owner. */
+	public async openByLink(link: FileLink) {
+		if (!isValidFileLink(this.secret, 'evidences', link, new Date())) {
 			throw new NotFoundException(Message.LINK_EXPIRED);
 		}
-		const evidence = await this.evidenceModel.findOne({ _id: evidenceId, deletedAt: null }).lean<Evidence>().exec();
+		// The consent may have ended since the link was made.
+		if (link.viewer) await this.findFor(agentOf(link.viewer), new Types.ObjectId(link.id));
+		const evidence = await this.evidenceModel.findOne({ _id: link.id, deletedAt: null }).lean<Evidence>().exec();
 		const content = evidence && (await readFile(pathOf(evidence.evidenceFileKey)).catch(() => null));
 		if (!content) throw new NotFoundException(Message.NO_DATA_FOUND);
 		return { content, mime: evidence.evidenceMime };
+	}
+
+	private async findFor(viewer: Viewer, evidenceId: Types.ObjectId): Promise<Evidence> {
+		if (viewer.memberType !== MemberType.AGENT) return await this.findMine(viewer._id, evidenceId);
+		const evidence = await this.evidenceModel.findOne({ _id: evidenceId, deletedAt: null }).lean<Evidence>().exec();
+		if (!evidence?.caseId) throw new NotFoundException(Message.NO_DATA_FOUND);
+		await this.caseAccessService.findFor(viewer, evidence.caseId, ConsentScope.EVIDENCE);
+		return evidence;
 	}
 
 	private async checkCase(memberId: Types.ObjectId, caseId: string, workplaceId: Types.ObjectId): Promise<void> {

@@ -11,6 +11,7 @@ import {
 	EvidencesInquiry,
 	EvidenceUpdate,
 } from '../../libs/dto/evidence/evidence.input.js';
+import type { Member } from '../../libs/dto/member/member.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -72,23 +73,20 @@ export class EvidenceResolver {
 		return await this.evidenceService.confirmEvidenceData(memberId, input);
 	}
 
-	@Roles([MemberType.USER])
+	@Roles([MemberType.USER, MemberType.AGENT])
 	@UseGuards(RolesGuard)
 	@Query(() => Evidences)
-	public async getEvidences(
-		@Args('input') input: EvidencesInquiry,
-		@AuthMember('_id') memberId: Types.ObjectId,
-	): Promise<Evidences> {
-		return await this.evidenceService.getEvidences(memberId, input);
+	public async getEvidences(@Args('input') input: EvidencesInquiry, @AuthMember() viewer: Member): Promise<Evidences> {
+		return await this.evidenceService.getEvidences(viewer, input);
 	}
 
-	@Roles([MemberType.USER])
+	@Roles([MemberType.USER, MemberType.AGENT])
 	@UseGuards(RolesGuard)
 	@Query(() => SignedUrl, { description: 'A link to the file that works for 5 minutes' })
 	public async getEvidenceUrl(
 		@Args('evidenceId', { type: () => String }, ParseObjectIdPipe) evidenceId: Types.ObjectId,
-		@AuthMember('_id') memberId: Types.ObjectId,
+		@AuthMember() viewer: Member,
 	): Promise<SignedUrl> {
-		return await this.evidenceService.getEvidenceUrl(memberId, evidenceId);
+		return await this.evidenceService.getEvidenceUrl(viewer, evidenceId);
 	}
 }

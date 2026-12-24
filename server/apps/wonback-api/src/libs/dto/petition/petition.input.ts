@@ -1,6 +1,6 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsEnum, IsInt, IsMongoId, IsOptional, MaxLength, Min } from 'class-validator';
-import { MAX_STORY_LENGTH } from '../../config.js';
+import { IsEnum, IsInt, IsMongoId, IsOptional, Length, Matches, MaxLength, Min } from 'class-validator';
+import { MAX_STORY_LENGTH, NOT_BLANK } from '../../config.js';
 import { Language } from '../../enums/common.enum.js';
 import { IfSent } from '../../validators.js';
 
@@ -56,4 +56,21 @@ export class PetitionConfirmInput {
 	@Min(1)
 	@Field(() => Int, { description: 'Version of the calculation that the worker has seen in the preview' })
 	calcVersion: number;
+
+	@IsInt()
+	@Min(0)
+	@Field(() => Int, { description: 'petitionVersion of the text that the worker has seen in the preview' })
+	petitionVersion: number;
+}
+
+@InputType()
+export class PetitionReviewInput {
+	@IsMongoId()
+	@Field(() => String)
+	_id: string;
+
+	@Length(1, MAX_STORY_LENGTH)
+	@Matches(NOT_BLANK)
+	@Field(() => String)
+	petitionContentKo: string;
 }

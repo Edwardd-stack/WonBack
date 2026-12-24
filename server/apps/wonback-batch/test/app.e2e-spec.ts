@@ -49,7 +49,9 @@ describe('wonback-batch (e2e)', () => {
 		const jobs = app.get(SchedulerRegistry).getCronJobs();
 		expect([...jobs.keys()].sort((a, b) => a.localeCompare(b))).toEqual([
 			'batchDeadlineReminder',
+			'batchExpireConsultations',
 			'batchOpenShiftReminder',
+			'batchTopAgents',
 		]);
 		const next = jobs.get('batchDeadlineReminder')!.nextDate();
 		expect(next.setZone('Asia/Seoul').toFormat('HH:mm')).toBe('09:00');
@@ -171,6 +173,65 @@ describe('wonback-batch (e2e)', () => {
 				{ notificationType: 'OPEN_SHIFT', notificationRefId: shift, notificationDate: '2026-07-20' },
 			]);
 			expect(await notificationsOf(finished)).toEqual([]);
+		});
+	});
+
+	describe('consultations', () => {
+		const newConsultation = async (createdAt: string, extra: object = {}) => {
+			const workerId = await newMember();
+			const agentId = new Types.ObjectId();
+			const { _id } = await modelOf('Consultation').create({
+				caseId: new Types.ObjectId(),
+				workerId,
+				agentId,
+				requestedBy: 'USER',
+				consultationMessage: 'x',
+				createdAt: at(createdAt),
+				...extra,
+			});
+			return { _id, workerId };
+		};
+		const statusOf = async (_id: Types.ObjectId) =>
+			(await modelOf('Consultation').findById(_id).lean()).consultationStatus as string;
+
+		it('end after 14 days without an answer, and the one who asked is told once', async () => {
+			const old = await newConsultation('2029-01-01');
+			const fresh = await newConsultation('2029-01-10');
+			const accepted = await newConsultation('2029-01-01', { consultationStatus: 'ACCEPTED' });
+			expect(await service.batchExpireConsultations(at('2029-01-16'))).toBe(1);
+			expect(await service.batchExpireConsultations(at('2029-01-16'))).toBe(0);
+			expect(await Promise.all([old, fresh, accepted].map(({ _id }) => statusOf(_id)))).toEqual([
+				'CANCELED',
+				'REQUESTED',
+				'ACCEPTED',
+			]);
+			expect(await notificationsOf(old.workerId)).toMatchObject([{ notificationType: 'CONSULTATION' }]);
+			expect(await notificationsOf(fresh.workerId)).toEqual([]);
+		});
+
+		it('set the order of the specialists', async () => {
+			const newAgent = async (agentLikes: number) => {
+				const memberId = new Types.ObjectId();
+				await modelOf('AgentProfile').create({
+					memberId,
+					agentType: 'LAWYER',
+					agentName: 'x',
+					agentOrganization: 'x',
+					agentLicenseNo: 'x',
+					agentLanguages: ['KO'],
+					agentRegions: ['SEOUL'],
+					agentCaseTypes: ['OVERTIME'],
+					agentIntro: 'x',
+					agentLikes,
+				});
+				return memberId;
+			};
+			const [liked, experienced] = [await newAgent(2), await newAgent(0)];
+			await newConsultation('2029-01-01', { agentId: experienced, consultationStatus: 'FINISHED' });
+			expect(await service.batchTopAgents()).toBe(2);
+			expect(await service.batchTopAgents()).toBe(0);
+			const sorted = await modelOf('AgentProfile').find().sort({ agentRank: -1 }).lean();
+			expect(sorted.map(({ memberId }) => String(memberId))).toEqual([experienced, liked].map(String));
 		});
 	});
 });

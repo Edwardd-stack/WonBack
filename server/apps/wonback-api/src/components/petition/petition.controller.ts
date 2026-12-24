@@ -14,8 +14,9 @@ export class PetitionController {
 		@Param('petitionId') petitionId: string,
 		@Query('expires') expires: unknown,
 		@Query('signature') signature: unknown,
+		@Query('viewer') viewer?: unknown,
 	): Promise<StreamableFile> {
-		const content = await this.petitionService.openByLink(petitionId, expires, signature);
+		const content = await this.petitionService.openByLink({ id: petitionId, expires, signature, viewer });
 		return new StreamableFile(content, {
 			type: 'application/pdf',
 			disposition: 'inline; filename="wonback-summary.pdf"',

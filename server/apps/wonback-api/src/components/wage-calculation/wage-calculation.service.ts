@@ -12,6 +12,8 @@ import type { WorkLog } from '../../libs/dto/work-log/work-log.js';
 import { CaseEventType } from '../../libs/enums/case.enum.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
 import { toContract, toEngineLog, toEngineRule } from '../../libs/wage-input.js';
+import { CaseAccessService, type Viewer } from '../case/case-access.service.js';
+import { ConsentScope } from '../../libs/enums/consultation.enum.js';
 import { CaseEventService } from '../case/case-event.service.js';
 import { CaseService } from '../case/case.service.js';
 import { WageRuleService } from '../wage-rule/wage-rule.service.js';
@@ -26,6 +28,7 @@ export class WageCalculationService {
 		@InjectModel('WorkLog') private readonly workLogModel: Model<WorkLog>,
 		private readonly caseService: CaseService,
 		private readonly caseEventService: CaseEventService,
+		private readonly caseAccessService: CaseAccessService,
 		private readonly wageRuleService: WageRuleService,
 	) {}
 
@@ -84,8 +87,8 @@ export class WageCalculationService {
 	}
 
 	/** Newest first. */
-	public async getWageCalculations(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<WageCalculation[]> {
-		await this.caseService.findMine(memberId, caseId);
+	public async getWageCalculations(viewer: Viewer, caseId: Types.ObjectId): Promise<WageCalculation[]> {
+		await this.caseAccessService.findFor(viewer, caseId, ConsentScope.CASE_DETAIL);
 		return await this.calculationModel.find({ caseId }).sort({ calcVersion: -1 }).lean<WageCalculation[]>().exec();
 	}
 

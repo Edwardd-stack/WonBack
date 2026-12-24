@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AgentModule } from './agent/agent.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CaseModule } from './case/case.module.js';
+import { ConsultationModule } from './consultation/consultation.module.js';
 import { EvidenceModule } from './evidence/evidence.module.js';
 import { MemberModule } from './member/member.module.js';
 import { NoticeModule } from './notice/notice.module.js';
@@ -23,6 +24,7 @@ import { WorkplaceModule } from './workplace/workplace.module.js';
 		WorkLogModule,
 		EvidenceModule,
 		CaseModule,
+		ConsultationModule,
 		WageRuleModule,
 		WageCalculationModule,
 		PetitionModule,

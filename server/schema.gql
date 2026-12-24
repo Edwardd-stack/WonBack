@@ -139,7 +139,9 @@ input AllCasesSearch {
   caseStatus: CaseStatus
 }
 
-"""A question about the pay of one period. Seen by its owner only"""
+"""
+A question about the pay of one period. Seen by its owner, and by a specialist with consent
+"""
 type Case {
   _id: String!
 
@@ -349,6 +351,109 @@ input CaseUpdate {
 type Cases {
   list: [Case!]!
   metaCounter: [TotalCounter!]!
+}
+
+enum ConsentScope {
+  CASE_DETAIL
+  EVIDENCE
+  PETITION
+  WORK_LOG
+}
+
+"""One worker and one specialist about one case. Seen by these two only"""
+type Consultation {
+  _id: String!
+  acceptedAt: DateTime
+  agentId: String!
+  agentName: String!
+  agentType: AgentType
+  caseId: String!
+  caseSummary: CaseSummary
+  consentGivenAt: DateTime
+  consentRevokedAt: DateTime
+
+  """What the worker shares. Used only while ACCEPTED"""
+  consentScopes: [ConsentScope!]!
+
+  """The first words of the one who asked"""
+  consultationMessage: String!
+  consultationStatus: ConsultationStatus!
+  createdAt: DateTime!
+  endedAt: DateTime
+
+  """USER: the worker asked. AGENT: the specialist offered help"""
+  requestedBy: MemberType!
+
+  """Messages that the reader has not read"""
+  unreadMessages: Int!
+
+  """Hidden from the specialist until the consultation is accepted"""
+  workerNick: String
+}
+
+input ConsultationAcceptInput {
+  _id: String!
+
+  """Required from the worker, who decides what to share"""
+  consentScopes: [ConsentScope!]
+}
+
+"""Seen by the two members of the consultation only"""
+type ConsultationMessage {
+  _id: String!
+  consultationId: String!
+  createdAt: DateTime!
+  messageContent: String!
+
+  """Made by the AI on request. The original always stays"""
+  messageTranslations: [MessageTranslation!]!
+  readAt: DateTime
+  senderId: String!
+}
+
+type ConsultationMessages {
+  list: [ConsultationMessage!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input ConsultationProposalInput {
+  caseId: String!
+  consultationMessage: String!
+}
+
+input ConsultationRequestInput {
+  """memberId of a verified specialist"""
+  agentId: String!
+  caseId: String!
+
+  """What the specialist may see after accepting. CASE_DETAIL is required"""
+  consentScopes: [ConsentScope!]!
+  consultationMessage: String!
+}
+
+enum ConsultationStatus {
+  ACCEPTED
+  CANCELED
+  FINISHED
+  REJECTED
+  REQUESTED
+}
+
+type Consultations {
+  list: [Consultation!]!
+  metaCounter: [TotalCounter!]!
+}
+
+input ConsultationsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: ConsultationsSearch!
+}
+
+input ConsultationsSearch {
+  caseId: String
+  consultationStatus: ConsultationStatus
 }
 
 """
@@ -648,6 +753,32 @@ input MembersInquiry {
   sort: String
 }
 
+input MessageInput {
+  consultationId: String!
+  messageContent: String!
+}
+
+input MessageTranslateInput {
+  _id: String!
+  language: Language!
+}
+
+type MessageTranslation {
+  language: Language!
+  text: String!
+}
+
+input MessagesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: MessagesSearch!
+}
+
+input MessagesSearch {
+  consultationId: String!
+}
+
 type MonthlyWageSettlement {
   """due − paid. 0 = matches, negative = more was paid"""
   difference: Float
@@ -672,10 +803,15 @@ type MonthlyWageSettlement {
 }
 
 type Mutation {
+  """By the one who was asked"""
+  acceptConsultation(input: ConsultationAcceptInput!): Consultation!
   agreePrivacyConsent(input: PrivacyConsentInput!): PrivacyConsent!
 
   """Calculated from the records and wage rules, without AI"""
   calculateWage(caseId: String!): WageCalculation!
+
+  """By the one who asked, while there is no answer"""
+  cancelConsultation(consultationId: String!): Consultation!
 
   """Starts a shift now. The time is set by the server"""
   clockIn(workplaceId: String!): WorkLog!
@@ -698,6 +834,7 @@ type Mutation {
   """Waits for an admin before anyone can see it"""
   createAgentProfile(input: AgentProfileInput!): AgentProfile!
   createCase(input: CaseInput!): Case!
+  createMessage(input: MessageInput!): ConsultationMessage!
   createNoticeByAdmin(input: NoticeInput!): Notice!
 
   """One draft per case. The case needs a calculation"""
@@ -713,6 +850,7 @@ type Mutation {
 
   """Suggests the values of a contract or payslip. Needs the AI consent"""
   extractEvidence(evidenceId: String!): Evidence!
+  finishConsultation(consultationId: String!): Consultation!
   imageUploader(file: Upload!, target: ImageTarget!): String!
 
   """Saves a specialist, or takes it back"""
@@ -725,9 +863,18 @@ type Mutation {
   """A mark only. The worker files personally"""
   markCaseFiled(input: CaseFiledInput!): Case!
 
+  """Offers help for an open case. The worker decides"""
+  proposeConsultation(input: ConsultationProposalInput!): Consultation!
+
   """How many were unread"""
   readAllNotifications: Int!
+
+  """Returns how many were new"""
+  readMessages(consultationId: String!): Int!
   readNotification(notificationId: String!): Notification!
+
+  """By the one who was asked"""
+  rejectConsultation(consultationId: String!): Consultation!
 
   """Drafts only"""
   removeCase(caseId: String!): Case!
@@ -738,12 +885,24 @@ type Mutation {
   removeWorkLog(workLogId: String!): WorkLog!
   removeWorkplace(workplaceId: String!): Workplace!
 
+  """Shares the chosen parts of the case when the specialist accepts"""
+  requestConsultation(input: ConsultationRequestInput!): Consultation!
+
   """After filing, with the amount that was paid"""
   resolveCase(input: CaseResolveInput!): Case!
+
+  """Corrects the Korean text of a draft. Labour attorneys and lawyers only"""
+  reviewPetition(input: PetitionReviewInput!): Petition!
+
+  """Ends the access of the specialist at once"""
+  revokeConsent(consultationId: String!): Consultation!
   signup(input: MemberInput!): Member!
 
   """Shows the anonymous summary to verified specialists"""
   submitCase(caseId: String!): Case!
+
+  """Needs the AI consent of the reader and of the writer"""
+  translateMessage(input: MessageTranslateInput!): ConsultationMessage!
 
   """
   Suggests the Korean text of a draft and translates it back for comparison. Needs the AI consent
@@ -951,6 +1110,9 @@ type Petition {
   petitionLanguage: Language!
   petitionStatus: PetitionStatus!
   petitionStory: String!
+
+  """Raised by every change. Sent back with the confirmation"""
+  petitionVersion: Int!
   updatedAt: DateTime!
 }
 
@@ -959,6 +1121,9 @@ input PetitionConfirmInput {
 
   """Version of the calculation that the worker has seen in the preview"""
   calcVersion: Int!
+
+  """petitionVersion of the text that the worker has seen in the preview"""
+  petitionVersion: Int!
 }
 
 input PetitionInput {
@@ -972,6 +1137,11 @@ input PetitionInput {
 
   """In the own words of the worker, in any language"""
   petitionStory: String!
+}
+
+input PetitionReviewInput {
+  _id: String!
+  petitionContentKo: String!
 }
 
 enum PetitionStatus {
@@ -1023,17 +1193,24 @@ type Query {
   getAllAgentProfilesByAdmin(input: AllAgentsInquiry!): AgentProfiles!
   getAllCasesByAdmin(input: AllCasesInquiry!): CaseSummaries!
   getAllMembersByAdmin(input: MembersInquiry!): Members!
+
+  """The owner, and a specialist with the consent CASE_DETAIL"""
   getCase(caseId: String!): Case!
 
   """Who changed or opened the case, and when"""
   getCaseEvents(input: CaseEventsInquiry!): CaseEvents!
+  getConsultation(consultationId: String!): Consultation!
 
   """A link to the file that works for 5 minutes"""
   getEvidenceUrl(evidenceId: String!): SignedUrl!
   getEvidences(input: EvidencesInquiry!): Evidences!
   getMember(memberId: String!): Member!
+
+  """Newest first"""
+  getMessages(input: MessagesInquiry!): ConsultationMessages!
   getMyAgentProfile: AgentProfile
   getMyCases(input: MyCasesInquiry!): Cases!
+  getMyConsultations(input: ConsultationsInquiry!): Consultations!
   getMyPrivacyConsents: [PrivacyConsent!]!
   getMyProfile: Member!
   getMyWorkplaces(input: OrdinaryInquiry!): Workplaces!
@@ -1370,6 +1547,9 @@ input WorkLogInput {
 }
 
 input WorkLogSearch {
+  """Only the period of this case. Required for a specialist"""
+  caseId: String
+
   """First day, YYYY-MM-DD"""
   from: String
 

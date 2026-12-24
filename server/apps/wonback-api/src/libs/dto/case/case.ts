@@ -15,7 +15,9 @@ export class CasePayment {
 	amount: number;
 }
 
-@ObjectType({ description: 'A question about the pay of one period. Seen by its owner only' })
+@ObjectType({
+	description: 'A question about the pay of one period. Seen by its owner, and by a specialist with consent',
+})
 export class Case {
 	@Field(() => String)
 	_id: Types.ObjectId;

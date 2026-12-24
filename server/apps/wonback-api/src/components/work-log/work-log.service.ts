@@ -5,6 +5,7 @@ import { Model, type Types } from 'mongoose';
 import { WorkLog, WorkLogs, WorkLogSummary, type WorkLogValues } from '../../libs/dto/work-log/work-log.js';
 import {
 	WorkLogInput,
+	WorkLogSearch,
 	WorkLogsInquiry,
 	WorkLogSummaryInput,
 	WorkLogUpdate,
@@ -12,10 +13,13 @@ import {
 import type { Workplace } from '../../libs/dto/workplace/workplace.js';
 import { CLOCK_OUT_UNDO_MINUTES } from '../../libs/config.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { ConsentScope } from '../../libs/enums/consultation.enum.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
 import { WorkSource, WorkStatus } from '../../libs/enums/work-log.enum.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
 import { toContract, toEngineLog } from '../../libs/wage-input.js';
 import { OPEN_SHIFT } from '../../schemas/WorkLog.model.js';
+import { CaseAccessService, type Viewer } from '../case/case-access.service.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
 import { getBreakMinutes, getDayType, getShiftMinutes, isValidShift } from './shift.js';
 
@@ -39,6 +43,7 @@ export class WorkLogService {
 	constructor(
 		@InjectModel('WorkLog') private readonly workLogModel: Model<WorkLog>,
 		private readonly workplaceService: WorkplaceService,
+		private readonly caseAccessService: CaseAccessService,
 	) {}
 
 	public async clockIn(memberId: Types.ObjectId, workplaceId: Types.ObjectId): Promise<WorkLog> {
@@ -165,11 +170,12 @@ export class WorkLogService {
 		return removed;
 	}
 
-	public async getWorkLogs(memberId: Types.ObjectId, input: WorkLogsInquiry): Promise<WorkLogs> {
+	public async getWorkLogs(viewer: Viewer, input: WorkLogsInquiry): Promise<WorkLogs> {
 		const { page, limit, direction = -1, search } = input;
+		const { memberId, from, to } = await this.getLogScope(viewer, search);
 		const { _id: workplaceId } = await this.workplaceService.findMine(memberId, search.workplaceId);
-		const workDate = { ...(search.from && { $gte: search.from }), ...(search.to && { $lte: search.to }) };
-		const match = { workplaceId, deletedAt: null, ...((search.from || search.to) && { workDate }) };
+		const workDate = { ...(from && { $gte: from }), ...(to && { $lte: to }) };
+		const match = { workplaceId, deletedAt: null, ...((from || to) && { workDate }) };
 		const [list, total] = await Promise.all([
 			this.workLogModel
 				.find(match)
@@ -208,6 +214,18 @@ export class WorkLogService {
 			.exec();
 		if (!workLog) throw new NotFoundException(Message.NO_DATA_FOUND);
 		return workLog;
+	}
+
+	/** A consent covers the period of the case and nothing outside it. */
+	private async getLogScope(viewer: Viewer, { workplaceId, caseId, from, to }: WorkLogSearch) {
+		if (!caseId) {
+			if (viewer.memberType === MemberType.AGENT) throw new NotFoundException(Message.NO_DATA_FOUND);
+			return { memberId: viewer._id, from, to };
+		}
+		const found = await this.caseAccessService.findFor(viewer, caseId, ConsentScope.WORK_LOG);
+		if (String(found.workplaceId) !== workplaceId) throw new NotFoundException(Message.NO_DATA_FOUND);
+		const { memberId, casePeriodStart: start, casePeriodEnd: end } = found;
+		return { memberId, from: from && from > start ? from : start, to: to && to < end ? to : end };
 	}
 
 	private async findDay(workplaceId: Types.ObjectId, workDate: string): Promise<WorkLog[]> {

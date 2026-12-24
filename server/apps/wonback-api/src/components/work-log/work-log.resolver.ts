@@ -9,6 +9,7 @@ import {
 	WorkLogSummaryInput,
 	WorkLogUpdate,
 } from '../../libs/dto/work-log/work-log.input.js';
+import type { Member } from '../../libs/dto/member/member.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -79,14 +80,11 @@ export class WorkLogResolver {
 		return await this.workLogService.removeWorkLog(memberId, workLogId);
 	}
 
-	@Roles([MemberType.USER])
+	@Roles([MemberType.USER, MemberType.AGENT])
 	@UseGuards(RolesGuard)
 	@Query(() => WorkLogs)
-	public async getWorkLogs(
-		@Args('input') input: WorkLogsInquiry,
-		@AuthMember('_id') memberId: Types.ObjectId,
-	): Promise<WorkLogs> {
-		return await this.workLogService.getWorkLogs(memberId, input);
+	public async getWorkLogs(@Args('input') input: WorkLogsInquiry, @AuthMember() viewer: Member): Promise<WorkLogs> {
+		return await this.workLogService.getWorkLogs(viewer, input);
 	}
 
 	@Roles([MemberType.USER])

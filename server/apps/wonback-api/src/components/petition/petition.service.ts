@@ -1,21 +1,37 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+	BadRequestException,
+	ConflictException,
+	ForbiddenException,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, type Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { FILE_LINK_SECONDS, ID_NUMBER_PATTERN, MAX_STORY_LENGTH } from '../../libs/config.js';
 import type { Case } from '../../libs/dto/case/case.js';
 import { SignedUrl } from '../../libs/dto/evidence/evidence.js';
 import { Petition } from '../../libs/dto/petition/petition.js';
-import { PetitionConfirmInput, PetitionInput, PetitionUpdate } from '../../libs/dto/petition/petition.input.js';
+import {
+	PetitionConfirmInput,
+	PetitionInput,
+	PetitionReviewInput,
+	PetitionUpdate,
+} from '../../libs/dto/petition/petition.input.js';
 import type { WageCalculation } from '../../libs/dto/wage-calculation/wage-calculation.js';
 import { CaseEventType } from '../../libs/enums/case.enum.js';
 import { Language, Message } from '../../libs/enums/common.enum.js';
+import { AgentType } from '../../libs/enums/agent.enum.js';
+import { ConsentScope } from '../../libs/enums/consultation.enum.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
 import { PetitionStatus } from '../../libs/enums/petition.enum.js';
-import { createFileLink, isValidFileLink } from '../../libs/file-link.js';
+import { createFileLink, type FileLink, isValidFileLink } from '../../libs/file-link.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
+import { AgentService } from '../agent/agent.service.js';
 import { AiService } from '../ai/ai.service.js';
 import { readTranslation, translationOf } from '../ai/translate.js';
 import { ACTIVE_STATUSES } from '../case/case-status.js';
+import { agentOf, CaseAccessService, type Viewer } from '../case/case-access.service.js';
 import { CaseEventService } from '../case/case-event.service.js';
 import { CaseService } from '../case/case.service.js';
 import { MemberService } from '../member/member.service.js';
@@ -41,6 +57,8 @@ export class PetitionService {
 		private readonly workplaceService: WorkplaceService,
 		private readonly memberService: MemberService,
 		private readonly aiService: AiService,
+		private readonly agentService: AgentService,
+		private readonly caseAccessService: CaseAccessService,
 		config: ConfigService,
 	) {
 		this.secret = config.getOrThrow<string>('SECRET_TOKEN');
@@ -88,6 +106,8 @@ export class PetitionService {
 	/** From here on nothing in the document changes: neither its text, nor its amounts, nor its names. */
 	public async confirmPetition(memberId: Types.ObjectId, input: PetitionConfirmInput): Promise<Petition> {
 		const draft = await this.findDraft(memberId, input._id);
+		// A specialist may have changed the text after the preview.
+		if (draft.__v !== input.petitionVersion) throw new ConflictException(Message.CHANGED_MEANWHILE);
 		if (!koreanTextOf(draft)) throw new BadRequestException(Message.KOREAN_TEXT_REQUIRED);
 		const found = await this.findOpenCase(memberId, draft.caseId);
 		const { calcVersion } = await this.findCalculation(draft.caseId);
@@ -110,23 +130,26 @@ export class PetitionService {
 	}
 
 	/** Newest first. */
-	public async getPetitions(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Petition[]> {
-		await this.caseService.findMine(memberId, caseId);
-		return await this.petitionModel.find({ caseId, memberId }).sort({ createdAt: -1 }).lean<Petition[]>().exec();
+	public async getPetitions(viewer: Viewer, caseId: Types.ObjectId): Promise<Petition[]> {
+		await this.caseAccessService.findFor(viewer, caseId, ConsentScope.PETITION);
+		return await this.petitionModel.find({ caseId }).sort({ createdAt: -1 }).lean<Petition[]>().exec();
 	}
 
-	public async getPetitionPdf(memberId: Types.ObjectId, petitionId: Types.ObjectId): Promise<SignedUrl> {
-		const { _id } = await this.findMine(memberId, petitionId);
+	public async getPetitionPdf(viewer: Viewer, petitionId: Types.ObjectId): Promise<SignedUrl> {
+		const { _id } = await this.findFor(viewer, petitionId);
 		const expiresAt = new Date(Date.now() + FILE_LINK_SECONDS * 1000);
-		return { url: createFileLink(this.secret, 'petitions', String(_id), expiresAt), expiresAt };
+		const viewerId = viewer.memberType === MemberType.AGENT ? String(viewer._id) : undefined;
+		return { url: createFileLink(this.secret, 'petitions', String(_id), expiresAt, viewerId), expiresAt };
 	}
 
-	/** Used by the link, so there is no member here: the signature is the permission. */
-	public async openByLink(id: string, expires: unknown, signature: unknown): Promise<Buffer> {
-		if (!isValidFileLink(this.secret, 'petitions', { id, expires, signature }, new Date())) {
+	/** Used by the link, so there is no token here: the signature is the permission of the owner. */
+	public async openByLink(link: FileLink): Promise<Buffer> {
+		if (!isValidFileLink(this.secret, 'petitions', link, new Date())) {
 			throw new NotFoundException(Message.LINK_EXPIRED);
 		}
-		const petition = await this.petitionModel.findById(id).lean<Petition>().exec();
+		// The consent may have ended since the link was made.
+		if (link.viewer) await this.findFor(agentOf(link.viewer), new Types.ObjectId(link.id));
+		const petition = await this.petitionModel.findById(link.id).lean<Petition>().exec();
 		if (!petition) throw new NotFoundException(Message.NO_DATA_FOUND);
 		const { memberId, caseId, calcVersion } = petition;
 		const calculation = await this.findCalculation(caseId, calcVersion);
@@ -136,12 +159,33 @@ export class PetitionService {
 		return await createPetitionPdf(Object.assign(petition, names), calculation);
 	}
 
+	/**
+	 * A labour attorney or a lawyer may correct the Korean text of a draft. The own words of the worker stay
+	 * untouched, and only the worker can confirm the document.
+	 */
+	public async reviewPetition(agent: Viewer, { _id, petitionContentKo }: PetitionReviewInput): Promise<Petition> {
+		const { agentType } = await this.agentService.checkVerified(agent._id);
+		if (agentType === AgentType.SUPPORT_CENTER) throw new ForbiddenException(Message.NOT_ALLOWED_REQUEST);
+		const draft = await this.findFor(agent, new Types.ObjectId(_id));
+		if (draft.petitionStatus !== DRAFT) throw new ConflictException(Message.PETITION_IS_CONFIRMED);
+		if (draft.petitionLanguage === Language.KO) throw new BadRequestException(Message.KOREAN_STORY_IS_OWN_TEXT);
+		return await this.saveDraft(draft, { petitionContentKo, petitionBackTranslation: null });
+	}
+
 	/** Someone else's document gives the same answer as an unknown id. */
 	public async findMine(memberId: Types.ObjectId, petitionId: Types.ObjectId | string): Promise<Petition> {
 		const petition = await this.petitionModel.findOne({ _id: petitionId, memberId }).lean<Petition>().exec();
 		if (!petition) throw new NotFoundException(Message.NO_DATA_FOUND);
 		// A removed case takes its documents with it.
 		await this.caseService.findMine(memberId, petition.caseId);
+		return petition;
+	}
+
+	private async findFor(viewer: Viewer, petitionId: Types.ObjectId): Promise<Petition> {
+		if (viewer.memberType !== MemberType.AGENT) return await this.findMine(viewer._id, petitionId);
+		const petition = await this.petitionModel.findById(petitionId).lean<Petition>().exec();
+		if (!petition) throw new NotFoundException(Message.NO_DATA_FOUND);
+		await this.caseAccessService.findFor(viewer, petition.caseId, ConsentScope.PETITION);
 		return petition;
 	}
 
