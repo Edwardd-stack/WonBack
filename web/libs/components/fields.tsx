@@ -89,7 +89,7 @@ const chipSx = (selected: boolean) =>
 		textAlign: 'center',
 		minHeight: 48,
 		px: 1,
-		borderRadius: 3,
+		borderRadius: 0.85,
 		fontSize: 15,
 		fontWeight: 700,
 		cursor: 'pointer',

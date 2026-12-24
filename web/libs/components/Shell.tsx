@@ -30,11 +30,7 @@ const Notifications = () => {
 	const { data } = useQuery(GET_UNREAD_COUNT, { pollInterval: POLL });
 	const count = data?.getUnreadNotificationCount ?? 0;
 	return (
-		<IconButton
-			component={Link}
-			href="/my/notifications"
-			aria-label={count > 0 ? t('unread', { n: count }) : t('notifications')}
-		>
+		<IconButton href="/my/notifications" aria-label={count > 0 ? t('unread', { n: count }) : t('notifications')}>
 			<Badge color="primary" variant="dot" invisible={count === 0}>
 				<Icon name="bell" />
 			</Badge>
@@ -104,7 +100,6 @@ export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children:
 								return (
 									<Button
 										key={href}
-										component={Link}
 										href={href}
 										size="small"
 										variant="text"
@@ -123,13 +118,13 @@ export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children:
 						{isLoggedIn ? (
 							<>
 								<Notifications />
-								<IconButton component={Link} href="/my/account" aria-label={t('account')}>
+								<IconButton href="/my/account" aria-label={t('account')}>
 									<Icon name="user" />
 								</IconButton>
 							</>
 						) : (
 							pathname !== '/account/join' && (
-								<Button component={Link} href="/account/join?mode=login" size="small" variant="text">
+								<Button href="/account/join?mode=login" size="small" variant="text">
 									{t('login')}
 								</Button>
 							)

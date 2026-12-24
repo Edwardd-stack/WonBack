@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { createTheme } from '@mui/material/styles';
 
 interface Surface {
@@ -74,6 +75,8 @@ export const theme = createTheme({
 		MuiCssBaseline: {
 			styleOverrides: { body: { wordBreak: 'keep-all', overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' } },
 		},
+		// `href` on a button or an icon button changes the page without a full load.
+		MuiButtonBase: { defaultProps: { LinkComponent: Link } },
 		MuiButton: {
 			defaultProps: { disableElevation: true },
 			styleOverrides: {

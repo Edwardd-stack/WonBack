@@ -30,7 +30,7 @@ export const Page = ({
 			{title && (
 				<Box sx={{ display: 'flex', alignItems: 'center', minHeight: 44, pl: back ? 1.5 : 3, pr: 3, mb: 1 }}>
 					{back && (
-						<IconButton component={Link} href={back} aria-label={t('back')}>
+						<IconButton href={back} aria-label={t('back')}>
 							<Icon name="left" />
 						</IconButton>
 					)}
@@ -51,7 +51,7 @@ export const Section = ({
 }: {
 	title?: ReactNode;
 	action?: ReactNode;
-	/** The thick band above a section on a phone. */
+	/** A band above the section, thick on a phone. */
 	divided?: boolean;
 	children: ReactNode;
 	sx?: SxProps<Theme>;
@@ -61,7 +61,9 @@ export const Section = ({
 		sx={
 			[
 				{ px: 3, py: 3, display: 'flex', flexDirection: 'column', gap: 1.5 },
-				divided ? { borderTop: '10px solid', borderColor: 'surface.soft' } : {},
+				divided
+					? { borderTop: { xs: '10px solid', md: '1px solid' }, borderColor: { xs: 'surface.soft', md: 'divider' } }
+					: {},
 				...(Array.isArray(sx) ? (sx as SxProps<Theme>[]) : [sx]),
 			] as SxProps<Theme>
 		}
@@ -136,7 +138,7 @@ export const LinkCard = ({
 		sx={{
 			px: 2,
 			py: 1.75,
-			borderRadius: 3.5,
+			borderRadius: 1,
 			bgcolor: 'surface.soft',
 			color: 'text.primary',
 			textDecoration: 'none',
@@ -173,7 +175,7 @@ export const Empty = ({
 		</Typography>
 		<Typography sx={{ color: 'text.secondary' }}>{text}</Typography>
 		{href && action && (
-			<Button component={Link} href={href} variant="contained" sx={{ mt: 2 }}>
+			<Button href={href} variant="contained" sx={{ mt: 2 }}>
 				{action}
 			</Button>
 		)}
@@ -224,7 +226,7 @@ export const Note = ({ icon = 'info', children }: { icon?: IconName; children: R
 			display: 'flex',
 			gap: 1.25,
 			p: 2,
-			borderRadius: 3.5,
+			borderRadius: 1,
 			bgcolor: 'surface.soft',
 			color: 'text.secondary',
 			fontSize: 15,

@@ -4,6 +4,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const config: NextConfig = {
 	poweredByHeader: false,
 	agentRules: false,
+	devIndicators: false,
 	experimental: { agentUpgrade: false },
 	// Signed links to private files stay on this origin.
 	rewrites: () =>
