@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { isDemo } from '@/libs/demo';
 import { JoinForm } from './JoinForm';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations('join'))('signup') });
@@ -11,7 +12,9 @@ const JoinPage = async ({ searchParams }: PageProps<'/account/join'>) => {
 	const { mode, next } = await searchParams;
 	const target = typeof next === 'string' ? next : undefined;
 	// Who was sent here from a page of a member already has an account.
-	return <JoinForm startsWithLogin={mode === 'login' || target !== undefined} next={safePath(target)} />;
+	return (
+		<JoinForm startsWithLogin={mode === 'login' || target !== undefined} next={safePath(target)} isDemo={isDemo()} />
+	);
 };
 
 export default JoinPage;

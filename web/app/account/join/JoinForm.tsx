@@ -7,14 +7,23 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { AGREE_PRIVACY_CONSENT, LOGIN, SIGN_UP } from '@/apollo/user/mutation';
-import type { Language, MemberType } from '@/gql/graphql';
+import type { Language, LoginInput, MemberType } from '@/gql/graphql';
 import { ConsentText } from '@/libs/components/ConsentText';
 import { Check, Choice, Field } from '@/libs/components/fields';
 import { ErrorNote, Page, Section } from '@/libs/components/ui';
 import { CONSENT_VERSION } from '@/libs/consent';
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/libs/demo';
 import { homeOf } from '@/libs/hooks/useRole';
 
-export const JoinForm = ({ startsWithLogin, next }: { startsWithLogin: boolean; next: string }) => {
+export const JoinForm = ({
+	startsWithLogin,
+	next,
+	isDemo,
+}: {
+	startsWithLogin: boolean;
+	next: string;
+	isDemo: boolean;
+}) => {
 	const t = useTranslations('join');
 	const common = useTranslations('common');
 	const language = useLocale().toUpperCase() as Language;
@@ -41,14 +50,26 @@ export const JoinForm = ({ startsWithLogin, next }: { startsWithLogin: boolean; 
 		router.refresh();
 	};
 
+	const enterAs = async (input: LoginInput) => {
+		const { data } = await login({ variables: { input } });
+		enter(next === '/my' ? homeOf(data?.login.memberType) : next);
+	};
+	const enterDemo = async (nick: string) => {
+		setBusy(true);
+		setError(null);
+		await enterAs({ memberNick: nick, memberPassword: DEMO_PASSWORD }).catch((err: unknown) => {
+			setError(err);
+			setBusy(false);
+		});
+	};
+
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
 		setBusy(true);
 		setError(null);
 		try {
 			if (isLogin) {
-				const { data } = await login({ variables: { input: { memberNick, memberPassword } } });
-				enter(next === '/my' ? homeOf(data?.login.memberType) : next);
+				await enterAs({ memberNick, memberPassword });
 				return;
 			}
 			await signup({
@@ -92,6 +113,24 @@ export const JoinForm = ({ startsWithLogin, next }: { startsWithLogin: boolean; 
 				</Typography>
 				{!isLogin && <Typography sx={{ color: 'text.secondary' }}>{t('signupText')}</Typography>}
 			</Section>
+			{isDemo && (
+				<Section title={t('demo')} sx={{ pt: 0 }}>
+					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+						{DEMO_ACCOUNTS.map(({ role, memberNick: nick }) => (
+							<Button
+								key={role}
+								variant="soft"
+								size="small"
+								disabled={isBusy}
+								onClick={() => void enterDemo(nick)}
+								sx={{ flex: 1 }}
+							>
+								{t(`demoRole.${role}`)}
+							</Button>
+						))}
+					</Box>
+				</Section>
+			)}
 			<Box component="form" onSubmit={(event) => void submit(event)}>
 				<Section sx={{ pt: 0, gap: 2.5 }}>
 					{!isLogin && (

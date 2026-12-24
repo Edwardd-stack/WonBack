@@ -140,15 +140,43 @@ const checked = await asWorker('mutation ($input: CaseInput!) { createCase(input
 });
 await asWorker('mutation ($id: String!) { calculateWage(caseId: $id) { _id } }', { id: checked._id });
 
-const NOTICES = {
-	KO: ['샘플 데이터 안내', '이 화면의 사업장, 근무 기록, 금액은 모두 만들어 낸 예시입니다.'],
-	EN: ['About the sample data', 'The workplace, the working hours and the amounts shown here are all made up.'],
-	UZ: ['Namuna maʼlumotlar haqida', 'Bu yerdagi ish joyi, ish vaqtlari va summalar oʻylab topilgan namunadir.'],
-};
-for (const [noticeLanguage, [noticeTitle, noticeContent]] of Object.entries(NOTICES)) {
+const NOTICES = [
+	['NOTICE', 'KO', '샘플 데이터 안내', '이 화면의 사업장, 근무 기록, 금액은 모두 만들어 낸 예시입니다.'],
+	[
+		'NOTICE',
+		'EN',
+		'About the sample data',
+		'The workplace, the working hours and the amounts shown here are all made up.',
+	],
+	[
+		'NOTICE',
+		'UZ',
+		'Namuna maʼlumotlar haqida',
+		'Bu yerdagi ish joyi, ish vaqtlari va summalar oʻylab topilgan namunadir.',
+	],
+	[
+		'FAQ',
+		'KO',
+		'계산한 금액과 받은 금액이 다르면 어떻게 하나요?',
+		'먼저 빠진 근무 기록이나 지급 항목이 없는지 확인해 주세요. 계산 내역을 회사와 함께 보면서 이야기하면 도움이 돼요.',
+	],
+	[
+		'FAQ',
+		'EN',
+		'What if the calculated and the paid amounts differ?',
+		'First check that no shift or payment is missing. It helps to look at the breakdown together with the company.',
+	],
+	[
+		'FAQ',
+		'UZ',
+		'Hisoblangan va toʻlangan summa farq qilsa-chi?',
+		'Avval biror ish kuni yoki toʻlov kiritilmay qolmaganini tekshiring. Hisob tafsilotini kompaniya bilan birga koʻrib chiqish foydali.',
+	],
+];
+for (const [noticeCategory, noticeLanguage, noticeTitle, noticeContent] of NOTICES) {
 	await gql(
 		'mutation ($input: NoticeInput!) { createNoticeByAdmin(input: $input) { _id } }',
-		{ input: { noticeCategory: 'NOTICE', noticeStatus: 'ACTIVE', noticeLanguage, noticeTitle, noticeContent } },
+		{ input: { noticeCategory, noticeStatus: 'ACTIVE', noticeLanguage, noticeTitle, noticeContent } },
 		admin.accessToken,
 	);
 }

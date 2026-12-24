@@ -48,7 +48,8 @@
 		"account": "My account",
 		"skip": "Skip to content",
 		"members": "Members",
-		"notices": "Notices"
+		"notices": "Notices",
+		"demo": "Sample data to look around. All names and amounts are made up."
 	},
 	"notFound": {
 		"title": "We cannot find this page",
@@ -174,7 +175,12 @@
 		"needRequired": "You can sign up after agreeing to the two required items.",
 		"kind": "Who are you?",
 		"kindUser": "Worker",
-		"kindAgent": "Specialist"
+		"kindAgent": "Specialist",
+		"demo": "Look around with a sample account",
+		"demoRole": {
+			"USER": "As a worker",
+			"ADMIN": "As an administrator"
+		}
 	},
 	"consent": {
 		"serviceTitle": "Collection and use of personal data",

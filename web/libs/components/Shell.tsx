@@ -56,7 +56,15 @@ const Notifications = () => {
 	);
 };
 
-export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children: ReactNode }) => {
+export const Shell = ({
+	isLoggedIn,
+	isDemo,
+	children,
+}: {
+	isLoggedIn: boolean;
+	isDemo: boolean;
+	children: ReactNode;
+}) => {
 	const t = useTranslations('nav');
 	const pathname = usePathname();
 	const role = useRole(!isLoggedIn);
@@ -76,6 +84,13 @@ export const Shell = ({ isLoggedIn, children }: { isLoggedIn: boolean; children:
 			>
 				{t('skip')}
 			</Box>
+			{isDemo && (
+				<Box
+					sx={{ bgcolor: 'surface.badge', color: 'primary.light', fontSize: 14, textAlign: 'center', px: 3, py: 0.75 }}
+				>
+					{t('demo')}
+				</Box>
+			)}
 			<Box
 				component="header"
 				sx={{

@@ -48,7 +48,8 @@
 		"account": "Mening hisobim",
 		"skip": "Asosiy qismga oʻtish",
 		"members": "Aʼzolar",
-		"notices": "Eʼlonlar"
+		"notices": "Eʼlonlar",
+		"demo": "Koʻrib chiqish uchun namuna. Barcha ism va summalar oʻylab topilgan."
 	},
 	"notFound": {
 		"title": "Sahifa topilmadi",
@@ -174,7 +175,12 @@
 		"needRequired": "Ikkita majburiy bandga rozi boʻlgach roʻyxatdan oʻtasiz.",
 		"kind": "Siz kimsiz?",
 		"kindUser": "Ishchi",
-		"kindAgent": "Mutaxassis"
+		"kindAgent": "Mutaxassis",
+		"demo": "Namuna hisob bilan koʻrish",
+		"demoRole": {
+			"USER": "Ishchi sifatida",
+			"ADMIN": "Administrator sifatida"
+		}
 	},
 	"consent": {
 		"serviceTitle": "Shaxsiy maʼlumotlarni yigʻish va ishlatish",

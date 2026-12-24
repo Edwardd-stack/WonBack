@@ -9,6 +9,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { Shell } from '@/libs/components/Shell';
+import { isDemo } from '@/libs/demo';
 import { SESSION_COOKIE } from '@/libs/session';
 import { Providers } from './providers';
 
@@ -32,7 +33,9 @@ const RootLayout = async ({ children }: { children: ReactNode }) => (
 			<AppRouterCacheProvider>
 				<NextIntlClientProvider>
 					<Providers>
-						<Shell isLoggedIn={(await cookies()).has(SESSION_COOKIE)}>{children}</Shell>
+						<Shell isLoggedIn={(await cookies()).has(SESSION_COOKIE)} isDemo={isDemo()}>
+							{children}
+						</Shell>
 					</Providers>
 				</NextIntlClientProvider>
 			</AppRouterCacheProvider>

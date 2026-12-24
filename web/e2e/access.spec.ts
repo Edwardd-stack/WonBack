@@ -29,3 +29,12 @@ test('the language and the theme stay after a reload', async ({ page }) => {
 	await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test('sample data is marked, and an administrator sees cases without names', async ({ page }) => {
+	await page.goto('/account/join');
+	await expect(page.getByText('샘플 데이터예요', { exact: false })).toBeVisible();
+	await page.getByRole('button', { name: '관리자로 보기' }).click();
+	await page.goto('/admin/cases');
+	await expect(page.getByRole('article').filter({ hasText: '경기 · 제조업' }).first()).toBeVisible();
+	await expect(page.getByText('샘플 제조업체')).toHaveCount(0);
+});

@@ -27,10 +27,10 @@ web/                     Next.js (App Router) · 한국어/English/Oʻzbekcha
 
 ```bash
 npm --prefix server install && npm --prefix server run demo   # 임시 DB + API (3003)
-npm --prefix web install && npm --prefix web run dev          # http://localhost:3000
+npm --prefix web install && npm --prefix web run demo         # http://localhost:3000
 ```
 
-샘플 계정은 `demo_worker`, `demo_admin`이고 비밀번호는 `wonback-demo`입니다. 모든 데이터는 만들어 낸 예시이며, 종료하면 사라집니다.
+로그인 화면에서 샘플 계정(근로자, 관리자)을 버튼으로 바로 열 수 있습니다. 모든 데이터는 만들어 낸 예시이며, 종료하면 사라집니다.
 
 ## 실행
 

@@ -31,7 +31,7 @@ export default defineConfig({
 		},
 		{
 			command: `npm run build && npx next start --port ${WEB_PORT}`,
-			env: { API_URL },
+			env: { API_URL, DEMO_MODE: 'true' },
 			url: `http://localhost:${WEB_PORT}/rules`,
 			timeout: 180_000,
 		},
