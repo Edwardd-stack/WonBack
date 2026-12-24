@@ -31,6 +31,13 @@ export const getEvidenceDir = (env = process.env): string => env.EVIDENCE_DIR ??
 /** How long a link to a private file works. */
 export const FILE_LINK_SECONDS = 5 * 60;
 
+/** A long document can take a while. */
+export const AI_TIMEOUT_MS = 60_000;
+/** Keeps the cost of one account within limits. */
+export const AI_REQUESTS_PER_DAY = 30;
+/** Korean registration numbers of residents and foreigners: they must not leave the server. */
+export const ID_NUMBER_PATTERN = /\d{6}\s?-?\s?[1-8]\d{6}/;
+
 export const MAX_STORY_LENGTH = 5000;
 /** Fonts for the PDF. The server starts from the `server` folder. */
 export const FONT_DIR = 'assets/fonts';

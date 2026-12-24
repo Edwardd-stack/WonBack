@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import PetitionSchema from '../../schemas/Petition.model.js';
+import { AiModule } from '../ai/ai.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { CaseModule } from '../case/case.module.js';
 import { MemberModule } from '../member/member.module.js';
@@ -13,6 +14,7 @@ import { PetitionService } from './petition.service.js';
 @Module({
 	imports: [
 		AuthModule,
+		AiModule,
 		MemberModule,
 		WorkplaceModule,
 		CaseModule,

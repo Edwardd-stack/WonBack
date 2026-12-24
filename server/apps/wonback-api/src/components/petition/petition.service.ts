@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, type Types } from 'mongoose';
-import { FILE_LINK_SECONDS } from '../../libs/config.js';
+import { FILE_LINK_SECONDS, ID_NUMBER_PATTERN, MAX_STORY_LENGTH } from '../../libs/config.js';
 import type { Case } from '../../libs/dto/case/case.js';
 import { SignedUrl } from '../../libs/dto/evidence/evidence.js';
 import { Petition } from '../../libs/dto/petition/petition.js';
@@ -13,6 +13,8 @@ import { Language, Message } from '../../libs/enums/common.enum.js';
 import { PetitionStatus } from '../../libs/enums/petition.enum.js';
 import { createFileLink, isValidFileLink } from '../../libs/file-link.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
+import { AiService } from '../ai/ai.service.js';
+import { readTranslation, translationOf } from '../ai/translate.js';
 import { ACTIVE_STATUSES } from '../case/case-status.js';
 import { CaseEventService } from '../case/case-event.service.js';
 import { CaseService } from '../case/case.service.js';
@@ -38,6 +40,7 @@ export class PetitionService {
 		private readonly calculationService: WageCalculationService,
 		private readonly workplaceService: WorkplaceService,
 		private readonly memberService: MemberService,
+		private readonly aiService: AiService,
 		config: ConfigService,
 	) {
 		this.secret = config.getOrThrow<string>('SECRET_TOKEN');
@@ -55,7 +58,31 @@ export class PetitionService {
 	}
 
 	public async updatePetition(memberId: Types.ObjectId, { _id, ...fields }: PetitionUpdate): Promise<Petition> {
-		return await this.saveDraft(await this.findDraft(memberId, _id), fields);
+		const draft = await this.findDraft(memberId, _id);
+		const changes = Object.entries(fields).filter(([, value]) => value !== undefined);
+		const isChanged = changes.some(([key, value]) => value !== draft[key as keyof typeof fields]);
+		// It no longer shows what the Korean text says.
+		return await this.saveDraft(draft, isChanged ? { ...fields, petitionBackTranslation: null } : fields);
+	}
+
+	/**
+	 * Two separate requests: the second one gets only the Korean text, so a mistake of the first one
+	 * becomes visible to a worker who does not read Korean.
+	 */
+	public async translatePetition(memberId: Types.ObjectId, petitionId: Types.ObjectId): Promise<Petition> {
+		const draft = await this.findDraft(memberId, petitionId);
+		const { petitionStory, petitionLanguage } = draft;
+		if (petitionLanguage === Language.KO || !petitionStory.trim()) {
+			throw new BadRequestException(Message.NOTHING_TO_TRANSLATE);
+		}
+		if (ID_NUMBER_PATTERN.test(petitionStory)) throw new BadRequestException(Message.HIDE_ID_NUMBER);
+		const translate = async (text: string, to: Language, from: Language): Promise<string> => {
+			const answer = await this.aiService.ask(memberId, 'PETITION', () => translationOf(text, to, from));
+			return readTranslation(answer, MAX_STORY_LENGTH);
+		};
+		const petitionContentKo = await translate(petitionStory, Language.KO, petitionLanguage);
+		const petitionBackTranslation = await translate(petitionContentKo, petitionLanguage, Language.KO);
+		return await this.saveDraft(draft, { petitionContentKo, petitionBackTranslation });
 	}
 
 	/** From here on nothing in the document changes: neither its text, nor its amounts, nor its names. */

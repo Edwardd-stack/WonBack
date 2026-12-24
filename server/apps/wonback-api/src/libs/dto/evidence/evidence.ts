@@ -1,8 +1,9 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import type { DateString } from '@wonback/wage-engine';
 import type { Types } from 'mongoose';
-import { EvidenceType } from '../../enums/evidence.enum.js';
+import { AiStatus, EvidenceType } from '../../enums/evidence.enum.js';
 import { TotalCounter } from '../common/pagination.js';
+import { EvidenceData } from './evidence-data.js';
 
 @ObjectType({ description: 'A private document. The file itself opens only through getEvidenceUrl' })
 export class Evidence {
@@ -40,6 +41,20 @@ export class Evidence {
 
 	@Field(() => String, { nullable: true, description: 'Date on the document, YYYY-MM-DD' })
 	evidenceDate: DateString | null;
+
+	@Field(() => AiStatus)
+	aiStatus: AiStatus;
+
+	aiStartedAt: Date | null;
+
+	@Field(() => EvidenceData, { nullable: true, description: 'Suggested by the AI. Never used in a calculation' })
+	aiData: EvidenceData | null;
+
+	@Field(() => EvidenceData, { nullable: true, description: 'Checked by the worker against the document' })
+	confirmedData: EvidenceData | null;
+
+	@Field(() => Date, { nullable: true })
+	confirmedAt: Date | null;
 
 	deletedAt: Date | null;
 

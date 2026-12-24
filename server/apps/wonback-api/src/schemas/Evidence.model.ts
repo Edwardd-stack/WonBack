@@ -1,6 +1,6 @@
 import { Schema } from 'mongoose';
 import type { Evidence } from '../libs/dto/evidence/evidence.js';
-import { EvidenceType } from '../libs/enums/evidence.enum.js';
+import { AiStatus, EvidenceType } from '../libs/enums/evidence.enum.js';
 
 const EvidenceSchema = new Schema<Evidence>(
 	{
@@ -15,6 +15,11 @@ const EvidenceSchema = new Schema<Evidence>(
 		evidenceHash: { type: String, required: true, immutable: true },
 		evidenceMaskConfirmedAt: { type: Date, required: true, immutable: true },
 		evidenceDate: { type: String, default: null },
+		aiStatus: { type: String, enum: AiStatus, default: AiStatus.NONE },
+		aiStartedAt: { type: Date, default: null },
+		aiData: { type: Schema.Types.Mixed, default: null },
+		confirmedData: { type: Schema.Types.Mixed, default: null },
+		confirmedAt: { type: Date, default: null },
 		deletedAt: { type: Date, default: null },
 	},
 	{ timestamps: true, collection: 'evidences' },

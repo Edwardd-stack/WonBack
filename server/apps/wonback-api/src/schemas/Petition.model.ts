@@ -12,6 +12,7 @@ const PetitionSchema = new Schema<Petition>(
 		// May be empty in a draft, so `required` would refuse it.
 		petitionStory: { type: String, default: '' },
 		petitionContentKo: { type: String, default: null },
+		petitionBackTranslation: { type: String, default: null },
 		calcVersion: { type: Number, default: null },
 		petitionWriter: { type: String, default: null },
 		petitionWorkplace: { type: String, default: null },

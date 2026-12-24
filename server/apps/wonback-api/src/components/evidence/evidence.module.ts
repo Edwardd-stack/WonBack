@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import EvidenceSchema from '../../schemas/Evidence.model.js';
+import { AiModule } from '../ai/ai.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { CaseModule } from '../case/case.module.js';
 import { WorkplaceModule } from '../workplace/workplace.module.js';
@@ -11,6 +12,7 @@ import { EvidenceService } from './evidence.service.js';
 @Module({
 	imports: [
 		AuthModule,
+		AiModule,
 		WorkplaceModule,
 		CaseModule,
 		MongooseModule.forFeature([{ name: 'Evidence', schema: EvidenceSchema }]),

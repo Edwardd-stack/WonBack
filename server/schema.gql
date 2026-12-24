@@ -1,3 +1,10 @@
+enum AiStatus {
+  DONE
+  FAILED
+  NONE
+  PROCESSING
+}
+
 input AllCasesInquiry {
   direction: Direction
   limit: Int!
@@ -234,8 +241,16 @@ enum Direction {
 type Evidence {
   _id: String!
 
+  """Suggested by the AI. Never used in a calculation"""
+  aiData: EvidenceData
+  aiStatus: AiStatus!
+
   """Only documents attached to a case can be shared later"""
   caseId: String
+  confirmedAt: DateTime
+
+  """Checked by the worker against the document"""
+  confirmedData: EvidenceData
   createdAt: DateTime!
 
   """Date on the document, YYYY-MM-DD"""
@@ -254,6 +269,69 @@ type Evidence {
   evidenceType: EvidenceType!
   updatedAt: DateTime!
   workplaceId: String!
+}
+
+type EvidenceData {
+  """Contract: break in a working day, minutes"""
+  breakMinutes: Int
+
+  """Payslip: total before tax and deductions, won"""
+  grossAmount: Int
+
+  """Payslip: month of the wage, YYYY-MM"""
+  month: String
+
+  """Payslip: amount paid out, won"""
+  netAmount: Int
+
+  """Contract: day of the month"""
+  payDay: Int
+
+  """Contract: first working day"""
+  startedAt: String
+
+  """Contract: won per hour, day or month"""
+  wageAmount: Int
+
+  """Contract"""
+  wageType: WageType
+
+  """Contract: agreed hours per week"""
+  weeklyHours: Float
+}
+
+input EvidenceDataConfirmInput {
+  _id: String!
+  data: EvidenceDataInput!
+}
+
+input EvidenceDataInput {
+  """Contract: break in a working day, minutes"""
+  breakMinutes: Int
+
+  """Payslip: total before tax and deductions, won"""
+  grossAmount: Int
+
+  """Payslip: month of the wage, YYYY-MM"""
+  month: String
+
+  """Payslip: amount paid out, won"""
+  netAmount: Int
+
+  """Contract: day of the month"""
+  payDay: Int
+
+  """Contract: first working day"""
+  startedAt: String
+
+  """Contract: won per hour, day or month"""
+  wageAmount: Int
+
+  """Contract"""
+  wageType: WageType
+
+  """Contract: agreed hours per week"""
+  weeklyHours: Float
 }
 
 input EvidenceInput {
@@ -484,6 +562,9 @@ type Mutation {
   """Ends the case without a result"""
   closeCase(caseId: String!): Case!
 
+  """Saves the values that the worker has checked. Works without the AI too"""
+  confirmEvidenceData(input: EvidenceDataConfirmInput!): Evidence!
+
   """The worker has read the document. It cannot change after this"""
   confirmPetition(input: PetitionConfirmInput!): Petition!
   createCase(input: CaseInput!): Case!
@@ -499,6 +580,9 @@ type Mutation {
 
   """jpg, png or pdf, 10 MB at most"""
   evidenceUploader(file: Upload!, input: EvidenceInput!): Evidence!
+
+  """Suggests the values of a contract or payslip. Needs the AI consent"""
+  extractEvidence(evidenceId: String!): Evidence!
   imageUploader(file: Upload!, target: ImageTarget!): String!
   login(input: LoginInput!): Member!
 
@@ -521,6 +605,11 @@ type Mutation {
   """After filing, with the amount that was paid"""
   resolveCase(input: CaseResolveInput!): Case!
   signup(input: MemberInput!): Member!
+
+  """
+  Suggests the Korean text of a draft and translates it back for comparison. Needs the AI consent
+  """
+  translatePetition(petitionId: String!): Petition!
 
   """Opens the shift again, only within 5 minutes after clocking out"""
   undoClockOut(workLogId: String!): WorkLog!
@@ -690,6 +779,11 @@ type Petition {
   caseId: String!
   confirmedAt: DateTime
   createdAt: DateTime!
+
+  """
+  The Korean text of the AI, translated back on its own. Gone when one of the texts changes
+  """
+  petitionBackTranslation: String
   petitionContentKo: String
   petitionLanguage: Language!
   petitionStatus: PetitionStatus!

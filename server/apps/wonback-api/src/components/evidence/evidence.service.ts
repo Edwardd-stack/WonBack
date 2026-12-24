@@ -6,18 +6,26 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import type { FileUpload } from 'graphql-upload/processRequest.mjs';
 import { Model, type QueryFilter, type Types } from 'mongoose';
-import { FILE_LINK_SECONDS, getEvidenceDir, MAX_EVIDENCE_BYTES } from '../../libs/config.js';
+import { AI_TIMEOUT_MS, FILE_LINK_SECONDS, getEvidenceDir, MAX_EVIDENCE_BYTES } from '../../libs/config.js';
 import { Evidence, Evidences, SignedUrl } from '../../libs/dto/evidence/evidence.js';
-import { EvidenceInput, EvidencesInquiry, EvidenceUpdate } from '../../libs/dto/evidence/evidence.input.js';
+import {
+	EvidenceDataConfirmInput,
+	EvidenceInput,
+	EvidencesInquiry,
+	EvidenceUpdate,
+} from '../../libs/dto/evidence/evidence.input.js';
 import { CaseEventType } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { AiStatus } from '../../libs/enums/evidence.enum.js';
 import { createFileLink, isValidFileLink } from '../../libs/file-link.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
 import { detectFileType, readUpload } from '../../libs/upload.js';
+import { AiService } from '../ai/ai.service.js';
 import { ACTIVE_STATUSES } from '../case/case-status.js';
 import { CaseEventService } from '../case/case-event.service.js';
 import { CaseService } from '../case/case.service.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
+import { EXTRACTED_FIELDS, EXTRACTION_INSTRUCTION, schemaFor, toEvidenceData } from './evidence-extraction.js';
 
 const pathOf = (fileKey: string): string => join(getEvidenceDir(), fileKey);
 
@@ -30,6 +38,7 @@ export class EvidenceService {
 		private readonly workplaceService: WorkplaceService,
 		private readonly caseService: CaseService,
 		private readonly caseEventService: CaseEventService,
+		private readonly aiService: AiService,
 		config: ConfigService,
 	) {
 		this.secret = config.getOrThrow<string>('SECRET_TOKEN');
@@ -72,11 +81,82 @@ export class EvidenceService {
 			if (String(current.caseId) !== String(fields.caseId)) await this.checkNotFiled(memberId, current);
 			if (fields.caseId) await this.checkCase(memberId, fields.caseId, current.workplaceId);
 		}
+		// The values belong to one kind of document.
+		const reset = { aiStatus: AiStatus.NONE, aiData: null, confirmedData: null, confirmedAt: null };
+		const isOtherType =
+			fields.evidenceType !== undefined && (await this.findMine(memberId, _id)).evidenceType !== fields.evidenceType;
+		const changes = isOtherType ? { ...fields, ...reset } : fields;
 		const evidence = await this.evidenceModel
-			.findOneAndUpdate({ _id, memberId, deletedAt: null }, { $set: fields }, { returnDocument: 'after' })
+			.findOneAndUpdate({ _id, memberId, deletedAt: null }, { $set: changes }, { returnDocument: 'after' })
 			.lean<Evidence>()
 			.exec();
 		if (!evidence) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return evidence;
+	}
+
+	/** Reads the document with the AI. The answer is only a suggestion until the worker has confirmed it. */
+	public async extractEvidence(memberId: Types.ObjectId, evidenceId: Types.ObjectId): Promise<Evidence> {
+		const { evidenceType, evidenceMime, evidenceFileKey } = await this.findMine(memberId, evidenceId);
+		const fields = EXTRACTED_FIELDS[evidenceType];
+		if (!fields) throw new BadRequestException(Message.WRONG_AI_DOCUMENT);
+
+		// One request at a time. A run that never ended, because the server stopped, does not block the next one.
+		const aiStartedAt = new Date();
+		const started = await this.evidenceModel
+			.updateOne(
+				{
+					_id: evidenceId,
+					deletedAt: null,
+					$or: [
+						{ aiStatus: { $ne: AiStatus.PROCESSING } },
+						{ aiStartedAt: { $lt: new Date(Date.now() - 2 * AI_TIMEOUT_MS) } },
+					],
+				},
+				{ $set: { aiStatus: AiStatus.PROCESSING, aiStartedAt } },
+			)
+			.exec();
+		if (!started.modifiedCount) throw new ConflictException(Message.AI_ALREADY_RUNNING);
+
+		const finish = async (changes: Partial<Evidence>): Promise<Evidence | null> =>
+			await this.evidenceModel
+				.findOneAndUpdate({ _id: evidenceId, aiStartedAt, evidenceType, deletedAt: null }, { $set: changes })
+				.setOptions({ returnDocument: 'after' })
+				.lean<Evidence>()
+				.exec();
+		try {
+			const answer = await this.aiService.ask(memberId, 'EVIDENCE', async () => ({
+				instruction: EXTRACTION_INSTRUCTION,
+				input: [
+					{
+						type: evidenceMime === 'application/pdf' ? 'document' : 'image',
+						mime_type: evidenceMime,
+						data: (await readFile(pathOf(evidenceFileKey))).toString('base64'),
+					},
+				],
+				schema: schemaFor(fields),
+			}));
+			const evidence = await finish({ aiStatus: AiStatus.DONE, aiData: toEvidenceData(fields, answer) });
+			if (!evidence) throw new ConflictException(Message.CHANGED_MEANWHILE);
+			return evidence;
+		} catch (err) {
+			await finish({ aiStatus: AiStatus.FAILED });
+			throw err;
+		}
+	}
+
+	public async confirmEvidenceData(memberId: Types.ObjectId, input: EvidenceDataConfirmInput): Promise<Evidence> {
+		const { evidenceType } = await this.findMine(memberId, input._id);
+		const fields = EXTRACTED_FIELDS[evidenceType];
+		if (!fields) throw new BadRequestException(Message.WRONG_AI_DOCUMENT);
+		const evidence = await this.evidenceModel
+			.findOneAndUpdate(
+				{ _id: input._id, memberId, evidenceType, deletedAt: null },
+				{ $set: { confirmedData: toEvidenceData(fields, input.data), confirmedAt: new Date() } },
+				{ returnDocument: 'after' },
+			)
+			.lean<Evidence>()
+			.exec();
+		if (!evidence) throw new ConflictException(Message.CHANGED_MEANWHILE);
 		return evidence;
 	}
 

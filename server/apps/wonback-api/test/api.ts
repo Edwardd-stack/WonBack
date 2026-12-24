@@ -1,6 +1,6 @@
 import { getModelToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { Model } from 'mongoose';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
@@ -46,8 +46,10 @@ export const CASE_INPUT = {
 let phone = 10_000_000;
 
 /** Starts the real app on the temporary database, with short helpers for GraphQL calls. */
-export const startApi = async () => {
-	const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+export const startApi = async (prepare?: (builder: TestingModuleBuilder) => unknown) => {
+	const builder = Test.createTestingModule({ imports: [AppModule] });
+	prepare?.(builder);
+	const moduleRef = await builder.compile();
 	const app = moduleRef.createNestApplication<NestExpressApplication>();
 	setupApp(app);
 	await app.init();

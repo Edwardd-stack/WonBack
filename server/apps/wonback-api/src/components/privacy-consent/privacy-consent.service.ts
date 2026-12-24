@@ -46,6 +46,15 @@ export class PrivacyConsentService {
 		return await this.findLatest(memberId, consentType);
 	}
 
+	/** Only for the current text: a consent to an older one does not count any more. */
+	public async hasConsent(memberId: Types.ObjectId, consentType: PrivacyConsentType): Promise<boolean> {
+		const consentVersion = CONSENT_VERSIONS[consentType];
+		const found = await this.consentModel
+			.exists({ memberId, consentType, consentVersion, consentWithdrawnAt: null })
+			.exec();
+		return found !== null;
+	}
+
 	public async getMyPrivacyConsents(memberId: Types.ObjectId): Promise<PrivacyConsent[]> {
 		return await this.consentModel
 			.find({ memberId })

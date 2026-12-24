@@ -25,6 +25,12 @@ export class Petition {
 	@Field(() => String, { nullable: true })
 	petitionContentKo: string | null;
 
+	@Field(() => String, {
+		nullable: true,
+		description: 'The Korean text of the AI, translated back on its own. Gone when one of the texts changes',
+	})
+	petitionBackTranslation: string | null;
+
 	@Field(() => Int, { nullable: true, description: 'Fixed when confirmed. A draft shows the newest calculation' })
 	calcVersion: number | null;
 

@@ -5,7 +5,12 @@ import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
 import type { FileUpload } from 'graphql-upload/processRequest.mjs';
 import type { Types } from 'mongoose';
 import { Evidence, Evidences, SignedUrl } from '../../libs/dto/evidence/evidence.js';
-import { EvidenceInput, EvidencesInquiry, EvidenceUpdate } from '../../libs/dto/evidence/evidence.input.js';
+import {
+	EvidenceDataConfirmInput,
+	EvidenceInput,
+	EvidencesInquiry,
+	EvidenceUpdate,
+} from '../../libs/dto/evidence/evidence.input.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -45,6 +50,26 @@ export class EvidenceResolver {
 		@AuthMember('_id') memberId: Types.ObjectId,
 	): Promise<Evidence> {
 		return await this.evidenceService.removeEvidence(memberId, evidenceId);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Mutation(() => Evidence, { description: 'Suggests the values of a contract or payslip. Needs the AI consent' })
+	public async extractEvidence(
+		@Args('evidenceId', { type: () => String }, ParseObjectIdPipe) evidenceId: Types.ObjectId,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<Evidence> {
+		return await this.evidenceService.extractEvidence(memberId, evidenceId);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
+	@Mutation(() => Evidence, { description: 'Saves the values that the worker has checked. Works without the AI too' })
+	public async confirmEvidenceData(
+		@Args('input') input: EvidenceDataConfirmInput,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<Evidence> {
+		return await this.evidenceService.confirmEvidenceData(memberId, input);
 	}
 
 	@Roles([MemberType.USER])

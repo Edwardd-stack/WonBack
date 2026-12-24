@@ -17,9 +17,11 @@ export const formatError = (formatted: GraphQLFormattedError, error: unknown): G
 	const { path, extensions } = formatted;
 	const { statusCode, message } = (extensions?.originalError ?? {}) as HttpErrorBody;
 
-	if (statusCode && statusCode < 500) {
-		const text = Array.isArray(message) ? message.join(', ') : (message ?? formatted.message);
-		const reason = REASONS.get(text);
+	const text = Array.isArray(message) ? message.join(', ') : (message ?? formatted.message);
+	const reason = REASONS.get(text);
+
+	// An outage that we have named ourselves, like that of the AI, holds no detail to hide.
+	if (statusCode && (statusCode < 500 || reason)) {
 		return {
 			message: text,
 			path,

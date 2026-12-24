@@ -37,6 +37,18 @@ export class PetitionResolver {
 
 	@Roles([MemberType.USER])
 	@UseGuards(RolesGuard)
+	@Mutation(() => Petition, {
+		description: 'Suggests the Korean text of a draft and translates it back for comparison. Needs the AI consent',
+	})
+	public async translatePetition(
+		@Args('petitionId', { type: () => String }, ParseObjectIdPipe) petitionId: Types.ObjectId,
+		@AuthMember('_id') memberId: Types.ObjectId,
+	): Promise<Petition> {
+		return await this.petitionService.translatePetition(memberId, petitionId);
+	}
+
+	@Roles([MemberType.USER])
+	@UseGuards(RolesGuard)
 	@Mutation(() => Petition, { description: 'The worker has read the document. It cannot change after this' })
 	public async confirmPetition(
 		@Args('input') input: PetitionConfirmInput,

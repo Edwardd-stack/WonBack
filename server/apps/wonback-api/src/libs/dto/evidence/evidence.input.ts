@@ -7,6 +7,7 @@ import { Message } from '../../enums/common.enum.js';
 import { EvidenceType } from '../../enums/evidence.enum.js';
 import { IfSent, IsCalendarDate } from '../../validators.js';
 import { PageInquiry } from '../common/pagination.js';
+import { EvidenceData } from './evidence-data.js';
 
 @InputType()
 export class EvidenceInput {
@@ -65,6 +66,18 @@ export class EvidenceUpdate {
 	@IsCalendarDate()
 	@Field(() => String, { nullable: true })
 	evidenceDate?: DateString | null;
+}
+
+@InputType()
+export class EvidenceDataConfirmInput {
+	@IsMongoId()
+	@Field(() => String)
+	_id: string;
+
+	@ValidateNested()
+	@Type(() => EvidenceData)
+	@Field(() => EvidenceData)
+	data: EvidenceData;
 }
 
 @InputType()
