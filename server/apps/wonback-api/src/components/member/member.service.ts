@@ -54,10 +54,7 @@ export class MemberService {
 		return await this.withToken(member);
 	}
 
-	/**
-	 * Ordinary members are private: asking for someone else gives the same answer as an unknown id.
-	 * Verified specialists become visible here in stage 2, when `agentProfiles` can tell who is VERIFIED.
-	 */
+	/** Members are private: asking for someone else gives the same answer as an unknown id. See `getAgent`. */
 	public async getMember(memberId: Types.ObjectId | null, targetId: Types.ObjectId): Promise<Member> {
 		if (!memberId?.equals(targetId)) throw new NotFoundException(Message.NO_DATA_FOUND);
 

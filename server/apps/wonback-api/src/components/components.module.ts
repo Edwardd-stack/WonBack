@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AgentModule } from './agent/agent.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CaseModule } from './case/case.module.js';
 import { EvidenceModule } from './evidence/evidence.module.js';
@@ -16,6 +17,7 @@ import { WorkplaceModule } from './workplace/workplace.module.js';
 	imports: [
 		AuthModule,
 		MemberModule,
+		AgentModule,
 		PrivacyConsentModule,
 		WorkplaceModule,
 		WorkLogModule,

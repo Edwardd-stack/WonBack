@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { InjectModel } from '@nestjs/mongoose';
 import { addDays, type DateString, isWithin, toKstDate } from '@wonback/wage-engine';
 import { Model, type QueryFilter, type Types } from 'mongoose';
-import { Case, CasePayment, Cases, CaseSummaries } from '../../libs/dto/case/case.js';
+import { Case, CasePayment, Cases, CaseSummaries, CaseSummary } from '../../libs/dto/case/case.js';
 import { CaseEvents, CaseEventsInquiry } from '../../libs/dto/case/case-event.js';
 import {
 	AllCasesInquiry,
@@ -11,11 +11,18 @@ import {
 	CaseResolveInput,
 	CaseUpdate,
 	MyCasesInquiry,
+	OpenCasesInquiry,
 } from '../../libs/dto/case/case.input.js';
+import type { PageInquiry } from '../../libs/dto/common/pagination.js';
 import type { Evidence } from '../../libs/dto/evidence/evidence.js';
 import type { Workplace } from '../../libs/dto/workplace/workplace.js';
 import { CaseEventType, CaseStatus } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
+import { NotificationGroup, NotificationType } from '../../libs/enums/notification.enum.js';
+import { AgentService } from '../agent/agent.service.js';
+import { LikeService } from '../like/like.service.js';
+import { NotificationService } from '../notification/notification.service.js';
 import type { CaseResult } from '../wage-calculation/calculation.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
 import { CaseEventService } from './case-event.service.js';
@@ -29,6 +36,9 @@ export class CaseService {
 		@InjectModel('Evidence') private readonly evidenceModel: Model<Evidence>,
 		private readonly workplaceService: WorkplaceService,
 		private readonly caseEventService: CaseEventService,
+		private readonly agentService: AgentService,
+		private readonly likeService: LikeService,
+		private readonly notificationService: NotificationService,
 	) {}
 
 	public async createCase(memberId: Types.ObjectId, input: CaseInput): Promise<Case> {
@@ -130,7 +140,66 @@ export class CaseService {
 			.exec();
 	}
 
+	/** From here on verified specialists see the anonymous summary, never the case itself. */
+	public async submitCase(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Case> {
+		return await this.changeStatus(memberId, caseId, CaseStatus.SUBMITTED);
+	}
+
+	public async withdrawCase(memberId: Types.ObjectId, caseId: Types.ObjectId): Promise<Case> {
+		const { caseStatus } = await this.findMine(memberId, caseId);
+		// A consultation is ended by finishing it or by taking the consent back.
+		if (caseStatus !== CaseStatus.SUBMITTED) throw new ConflictException(Message.WRONG_CASE_STATUS);
+		return await this.changeStatus(memberId, caseId, CaseStatus.DRAFT);
+	}
+
+	/** AGENT **/
+
+	public async getOpenCases(agentId: Types.ObjectId, input: OpenCasesInquiry): Promise<CaseSummaries> {
+		await this.agentService.checkVerified(agentId);
+		const { search } = input;
+		const match: QueryFilter<Case> = { caseStatus: CaseStatus.SUBMITTED, deletedAt: null };
+		if (search.caseRegion) match.caseRegion = search.caseRegion;
+		if (search.caseIndustry) match.caseIndustry = search.caseIndustry;
+		if (search.caseLanguage) match.caseLanguage = search.caseLanguage;
+		if (search.caseType) match.caseTypes = search.caseType;
+		if (search.isLiked) match._id = { $in: await this.likeService.getLikedIds(agentId, LikeGroup.CASE) };
+		const { list, metaCounter } = await this.findPage(match, input, SUMMARY_FIELDS);
+		return { list: await this.withLikes(agentId, list.map(toCaseSummary)), metaCounter };
+	}
+
+	public async getOpenCase(agentId: Types.ObjectId, caseId: Types.ObjectId | string): Promise<CaseSummary> {
+		await this.agentService.checkVerified(agentId);
+		const found = await this.caseModel
+			.findOne({ _id: caseId, caseStatus: CaseStatus.SUBMITTED, deletedAt: null })
+			.select(SUMMARY_FIELDS)
+			.lean<Case>()
+			.exec();
+		if (!found) throw new NotFoundException(Message.NO_DATA_FOUND);
+		return (await this.withLikes(agentId, [toCaseSummary(found)]))[0];
+	}
+
+	public async likeTargetCase(agentId: Types.ObjectId, caseId: Types.ObjectId): Promise<CaseSummary> {
+		await this.getOpenCase(agentId, caseId);
+		await this.likeService.toggleLike(agentId, LikeGroup.CASE, caseId);
+		return await this.getOpenCase(agentId, caseId);
+	}
+
 	/** ADMIN **/
+
+	/** Against misuse. The worker keeps every record and can start a new case. */
+	public async closeCaseByAdmin(adminId: Types.ObjectId, caseId: Types.ObjectId): Promise<CaseSummary> {
+		const found = await this.caseModel.findOne({ _id: caseId, deletedAt: null }).select('memberId').lean<Case>().exec();
+		if (!found) throw new NotFoundException(Message.NO_DATA_FOUND);
+		const closed = await this.changeStatus(found.memberId, caseId, CaseStatus.CLOSED, {}, adminId);
+		await this.notificationService.send({
+			recipientId: found.memberId,
+			notificationType: NotificationType.CASE_STATUS,
+			notificationGroup: NotificationGroup.CASE,
+			notificationRefId: closed._id,
+			detail: CaseStatus.CLOSED,
+		});
+		return toCaseSummary(closed);
+	}
 
 	public async getAllCasesByAdmin(input: AllCasesInquiry): Promise<CaseSummaries> {
 		const { search } = input;
@@ -144,7 +213,7 @@ export class CaseService {
 
 	private async findPage(
 		match: QueryFilter<Case>,
-		{ page, limit, direction = -1 }: MyCasesInquiry | AllCasesInquiry,
+		{ page, limit, direction = -1 }: PageInquiry,
 		fields = '',
 	): Promise<Cases> {
 		const [list, total] = await Promise.all([
@@ -166,12 +235,19 @@ export class CaseService {
 		caseId: Types.ObjectId | string,
 		caseStatus: CaseStatus,
 		fields: Partial<Case> = {},
+		actorId = memberId,
 	): Promise<Case> {
 		const current = await this.findMine(memberId, caseId);
 		if (!canChangeStatus(current.caseStatus, caseStatus)) throw new ConflictException(Message.WRONG_CASE_STATUS);
 		const saved = await this.save(current, { ...fields, caseStatus });
-		await this.recordStatus(memberId, saved._id, current.caseStatus, caseStatus);
+		await this.recordStatus(actorId, saved._id, current.caseStatus, caseStatus);
 		return saved;
+	}
+
+	private async withLikes(agentId: Types.ObjectId, cases: CaseSummary[]): Promise<CaseSummary[]> {
+		const ids = cases.map(({ _id }) => _id);
+		const liked = await this.likeService.findLiked(agentId, LikeGroup.CASE, ids);
+		return cases.map((item) => Object.assign(item, { meLiked: liked.has(String(item._id)) }));
 	}
 
 	private async recordStatus(

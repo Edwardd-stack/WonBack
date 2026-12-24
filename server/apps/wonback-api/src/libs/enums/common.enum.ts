@@ -92,6 +92,9 @@ export enum Message {
 	WRONG_AI_DOCUMENT = 'Values can be read from contracts and payslips only!',
 	HIDE_ID_NUMBER = 'Please remove ID numbers from the text first!',
 	NOTHING_TO_TRANSLATE = 'There is no text in another language to translate!',
+	AGENT_PROFILE_EXISTS = 'You already have a profile, please change that one!',
+	AGENT_NOT_VERIFIED = 'This is possible after your profile has been verified!',
+	REASON_REQUIRED = 'Please write the reason!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }

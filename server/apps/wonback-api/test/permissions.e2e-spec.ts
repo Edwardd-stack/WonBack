@@ -10,7 +10,7 @@ import { MemberType } from './../src/libs/enums/member.enum.js';
 import { startApi, WORKPLACE_INPUT } from './api.js';
 import { requestFor, type Samples } from './sample-args.js';
 
-const EVERYONE = 'login signup getWageRules getNotices getMember'.split(' ');
+const EVERYONE = 'login signup getWageRules getNotices getMember getAgents getAgent'.split(' ');
 
 const MEMBERS = `agreePrivacyConsent withdrawPrivacyConsent getMyPrivacyConsents checkAuth getMyProfile updateMember
 	imageUploader getNotifications getUnreadNotificationCount readNotification readAllNotifications`.split(/\s+/);
@@ -20,9 +20,14 @@ const WORKERS = `createWorkplace updateWorkplace removeWorkplace getMyWorkplaces
 	evidenceUploader updateEvidence removeEvidence getEvidences getEvidenceUrl extractEvidence confirmEvidenceData
 	createCase updateCase removeCase closeCase markCaseFiled resolveCase getMyCases getCase getCaseEvents
 	calculateWage getWageCalculations
-	createPetition updatePetition translatePetition confirmPetition getPetitions getPetitionPdf`.split(/\s+/);
+	createPetition updatePetition translatePetition confirmPetition getPetitions getPetitionPdf
+	submitCase withdrawCase likeTargetAgent`.split(/\s+/);
 
-const ADMINS = `getAllMembersByAdmin updateMemberByAdmin getAllCasesByAdmin
+const AGENTS = `createAgentProfile updateAgentProfile getMyAgentProfile getOpenCases getOpenCase
+	likeTargetCase`.split(/\s+/);
+
+const ADMINS = `getAllAgentProfilesByAdmin verifyAgentProfileByAdmin closeCaseByAdmin
+	getAllMembersByAdmin updateMemberByAdmin getAllCasesByAdmin
 	createNoticeByAdmin updateNoticeByAdmin removeNoticeByAdmin createWageRuleByAdmin updateWageRuleByAdmin`.split(/\s+/);
 
 const GUEST = 'GUEST';
@@ -33,6 +38,7 @@ const ALLOWED: [readonly string[], readonly Role[]][] = [
 	[EVERYONE, ROLES],
 	[MEMBERS, Object.values(MemberType)],
 	[WORKERS, [MemberType.USER]],
+	[AGENTS, [MemberType.AGENT]],
 	[ADMINS, [MemberType.ADMIN]],
 ];
 

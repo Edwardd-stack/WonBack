@@ -295,6 +295,7 @@ describe('cases (e2e)', () => {
 					'caseRegion',
 					'caseStatus',
 					'caseTypes',
+					'meLiked',
 				].sort(),
 			);
 		});

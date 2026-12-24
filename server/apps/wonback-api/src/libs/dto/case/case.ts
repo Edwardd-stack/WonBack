@@ -128,6 +128,9 @@ export class CaseSummary {
 
 	@Field(() => Int)
 	casePeriodMonths: number;
+
+	@Field(() => Boolean, { nullable: true, description: 'Saved by the specialist who asks' })
+	meLiked?: boolean;
 }
 
 @ObjectType()

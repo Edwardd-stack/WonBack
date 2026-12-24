@@ -108,3 +108,15 @@ export const meetingPoint = (count: number) => {
 };
 
 export const codeOf = (result: GqlResult) => result.errors?.[0]?.extensions.code;
+
+/** A made-up specialist. */
+export const AGENT_INPUT = {
+	agentType: 'LABOR_ATTORNEY',
+	agentName: 'Sample Specialist',
+	agentOrganization: 'Sample Office',
+	agentLicenseNo: 'SAMPLE-1',
+	agentLanguages: ['KO', 'UZ'],
+	agentRegions: ['DAEJEON'],
+	agentCaseTypes: ['OVERTIME', 'WEEKLY_HOLIDAY'],
+	agentIntro: 'A made-up introduction',
+};

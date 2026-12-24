@@ -4,6 +4,7 @@ import { Type } from 'class-transformer';
 import {
 	ArrayNotEmpty,
 	ArrayUnique,
+	IsBoolean,
 	IsEnum,
 	IsInt,
 	IsMongoId,
@@ -208,4 +209,40 @@ export class AllCasesInquiry extends PageInquiry {
 	@Type(() => AllCasesSearch)
 	@Field(() => AllCasesSearch)
 	search: AllCasesSearch;
+}
+
+@InputType()
+export class OpenCasesSearch {
+	@IfSent()
+	@IsEnum(Region)
+	@Field(() => Region, { nullable: true })
+	caseRegion?: Region;
+
+	@IfSent()
+	@IsEnum(Industry)
+	@Field(() => Industry, { nullable: true })
+	caseIndustry?: Industry;
+
+	@IfSent()
+	@IsEnum(Language)
+	@Field(() => Language, { nullable: true })
+	caseLanguage?: Language;
+
+	@IfSent()
+	@IsEnum(CaseType)
+	@Field(() => CaseType, { nullable: true })
+	caseType?: CaseType;
+
+	@IfSent()
+	@IsBoolean()
+	@Field(() => Boolean, { nullable: true, description: 'Only the cases that the specialist has saved' })
+	isLiked?: boolean;
+}
+
+@InputType()
+export class OpenCasesInquiry extends PageInquiry {
+	@ValidateNested()
+	@Type(() => OpenCasesSearch)
+	@Field(() => OpenCasesSearch)
+	search: OpenCasesSearch;
 }

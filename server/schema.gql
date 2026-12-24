@@ -1,8 +1,129 @@
+"""A specialist. Visible to others only while VERIFIED"""
+type AgentProfile {
+  _id: String!
+  agentCaseTypes: [CaseType!]!
+  agentIntro: String!
+  agentLanguages: [Language!]!
+
+  """For the specialist and admins only"""
+  agentLicenseNo: String
+  agentLikes: Int!
+  agentName: String!
+  agentOrganization: String!
+  agentRegions: [Region!]!
+  agentStatus: AgentStatus!
+
+  """Why it was not verified. For the specialist and admins only"""
+  agentStatusReason: String
+  agentType: AgentType!
+  agentVersion: Int!
+  createdAt: DateTime!
+
+  """Saved by the member who asks"""
+  meLiked: Boolean
+  memberId: String!
+  updatedAt: DateTime!
+  verifiedAt: DateTime
+}
+
+input AgentProfileInput {
+  agentCaseTypes: [CaseType!]!
+  agentIntro: String!
+  agentLanguages: [Language!]!
+
+  """Licence number, or the registration number of a support centre"""
+  agentLicenseNo: String!
+
+  """Shown to members"""
+  agentName: String!
+  agentOrganization: String!
+  agentRegions: [Region!]!
+  agentType: AgentType!
+}
+
+"""
+A change of the type, name, organization or licence number is verified again
+"""
+input AgentProfileUpdate {
+  agentCaseTypes: [CaseType!]
+  agentIntro: String
+  agentLanguages: [Language!]
+
+  """Licence number, or the registration number of a support centre"""
+  agentLicenseNo: String
+
+  """Shown to members"""
+  agentName: String
+  agentOrganization: String
+  agentRegions: [Region!]
+  agentType: AgentType
+}
+
+type AgentProfiles {
+  list: [AgentProfile!]!
+  metaCounter: [TotalCounter!]!
+}
+
+enum AgentStatus {
+  PENDING
+  REJECTED
+  SUSPENDED
+  VERIFIED
+}
+
+enum AgentType {
+  LABOR_ATTORNEY
+  LAWYER
+  SUPPORT_CENTER
+}
+
+input AgentVerifyInput {
+  _id: String!
+  agentStatus: AgentStatus!
+
+  """Required unless VERIFIED. The specialist can read it"""
+  agentStatusReason: String
+
+  """Version of the profile that the admin has seen"""
+  agentVersion: Int!
+}
+
+input AgentsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: AgentsSearch!
+}
+
+input AgentsSearch {
+  agentCaseType: CaseType
+  agentLanguage: Language
+  agentRegion: Region
+  agentType: AgentType
+
+  """Only the specialists that the member has saved"""
+  isLiked: Boolean
+
+  """Part of the name or the organization"""
+  text: String
+}
+
 enum AiStatus {
   DONE
   FAILED
   NONE
   PROCESSING
+}
+
+input AllAgentsInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: AllAgentsSearch!
+}
+
+input AllAgentsSearch {
+  agentStatus: AgentStatus
 }
 
 input AllCasesInquiry {
@@ -192,6 +313,9 @@ type CaseSummary {
   caseRegion: Region!
   caseStatus: CaseStatus!
   caseTypes: [CaseType!]!
+
+  """Saved by the specialist who asks"""
+  meLiked: Boolean
 }
 
 enum CaseType {
@@ -562,11 +686,17 @@ type Mutation {
   """Ends the case without a result"""
   closeCase(caseId: String!): Case!
 
+  """Ends an open case or a consultation that breaks the rules"""
+  closeCaseByAdmin(caseId: String!): CaseSummary!
+
   """Saves the values that the worker has checked. Works without the AI too"""
   confirmEvidenceData(input: EvidenceDataConfirmInput!): Evidence!
 
   """The worker has read the document. It cannot change after this"""
   confirmPetition(input: PetitionConfirmInput!): Petition!
+
+  """Waits for an admin before anyone can see it"""
+  createAgentProfile(input: AgentProfileInput!): AgentProfile!
   createCase(input: CaseInput!): Case!
   createNoticeByAdmin(input: NoticeInput!): Notice!
 
@@ -584,6 +714,12 @@ type Mutation {
   """Suggests the values of a contract or payslip. Needs the AI consent"""
   extractEvidence(evidenceId: String!): Evidence!
   imageUploader(file: Upload!, target: ImageTarget!): String!
+
+  """Saves a specialist, or takes it back"""
+  likeTargetAgent(agentId: String!): AgentProfile!
+
+  """Saves an open case, or takes it back"""
+  likeTargetCase(caseId: String!): CaseSummary!
   login(input: LoginInput!): Member!
 
   """A mark only. The worker files personally"""
@@ -606,6 +742,9 @@ type Mutation {
   resolveCase(input: CaseResolveInput!): Case!
   signup(input: MemberInput!): Member!
 
+  """Shows the anonymous summary to verified specialists"""
+  submitCase(caseId: String!): Case!
+
   """
   Suggests the Korean text of a draft and translates it back for comparison. Needs the AI consent
   """
@@ -613,6 +752,7 @@ type Mutation {
 
   """Opens the shift again, only within 5 minutes after clocking out"""
   undoClockOut(workLogId: String!): WorkLog!
+  updateAgentProfile(input: AgentProfileUpdate!): AgentProfile!
 
   """Until the case is filed"""
   updateCase(input: CaseUpdate!): Case!
@@ -630,6 +770,12 @@ type Mutation {
   """Corrects a record. The old values stay in workHistory"""
   updateWorkLog(input: WorkLogUpdate!): WorkLog!
   updateWorkplace(input: WorkplaceUpdate!): Workplace!
+
+  """Anything else than VERIFIED ends the access to cases at once"""
+  verifyAgentProfileByAdmin(input: AgentVerifyInput!): AgentProfile!
+
+  """Not open to specialists any more"""
+  withdrawCase(caseId: String!): Case!
   withdrawPrivacyConsent(consentType: PrivacyConsentType!): PrivacyConsent!
 }
 
@@ -764,6 +910,23 @@ input NotificationsInquiry {
   search: NotificationSearch!
 }
 
+input OpenCasesInquiry {
+  direction: Direction
+  limit: Int!
+  page: Int!
+  search: OpenCasesSearch!
+}
+
+input OpenCasesSearch {
+  caseIndustry: Industry
+  caseLanguage: Language
+  caseRegion: Region
+  caseType: CaseType
+
+  """Only the cases that the specialist has saved"""
+  isLiked: Boolean
+}
+
 input OrdinaryInquiry {
   direction: Direction
   limit: Int!
@@ -849,6 +1012,15 @@ enum PrivacyConsentType {
 
 type Query {
   checkAuth: String!
+
+  """A verified specialist, by memberId"""
+  getAgent(agentId: String!): AgentProfile!
+
+  """Verified specialists only"""
+  getAgents(input: AgentsInquiry!): AgentProfiles!
+
+  """The longest waiting first"""
+  getAllAgentProfilesByAdmin(input: AllAgentsInquiry!): AgentProfiles!
   getAllCasesByAdmin(input: AllCasesInquiry!): CaseSummaries!
   getAllMembersByAdmin(input: MembersInquiry!): Members!
   getCase(caseId: String!): Case!
@@ -860,6 +1032,7 @@ type Query {
   getEvidenceUrl(evidenceId: String!): SignedUrl!
   getEvidences(input: EvidencesInquiry!): Evidences!
   getMember(memberId: String!): Member!
+  getMyAgentProfile: AgentProfile
   getMyCases(input: MyCasesInquiry!): Cases!
   getMyPrivacyConsents: [PrivacyConsent!]!
   getMyProfile: Member!
@@ -870,6 +1043,12 @@ type Query {
 
   """Newest first"""
   getNotifications(input: NotificationsInquiry!): Notifications!
+
+  """Verified specialists only"""
+  getOpenCase(caseId: String!): CaseSummary!
+
+  """Verified specialists only"""
+  getOpenCases(input: OpenCasesInquiry!): CaseSummaries!
 
   """A link to the PDF that works for 5 minutes. A draft is marked as one"""
   getPetitionPdf(petitionId: String!): SignedUrl!
