@@ -1,6 +1,8 @@
 import { Field, Float, Int, ObjectType } from '@nestjs/graphql';
 import type {
 	AssumptionCode,
+	Contract,
+	DateRange,
 	DateString,
 	KnownWorkplaceSize,
 	LegalBasisCode,
@@ -155,6 +157,10 @@ export class WageCalculation {
 
 	@Field(() => String, { description: 'Korean day up to which interest and limitation are calculated' })
 	calcAsOf: DateString;
+
+	/** The terms and days it was made from. The workplace may be corrected later, this record not. */
+	calcContract: Contract;
+	calcPeriod: DateRange;
 
 	@Field(() => [WageScenario], { description: 'One result, or two when the workplace size is unknown' })
 	calcScenarios: WageScenario[];

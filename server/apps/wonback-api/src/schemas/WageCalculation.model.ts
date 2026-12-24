@@ -9,6 +9,8 @@ const WageCalculationSchema = new Schema<WageCalculation>(
 		wageRuleIds: { type: [{ type: Schema.Types.ObjectId, ref: 'WageRule' }], required: true },
 		calcEngineVersion: { type: String, required: true },
 		calcAsOf: { type: String, required: true },
+		calcContract: { type: Schema.Types.Mixed, required: true },
+		calcPeriod: { type: Schema.Types.Mixed, required: true },
 		// Kept exactly as the engine returned it. Nothing else writes here.
 		calcScenarios: { type: Schema.Types.Mixed, required: true },
 		inputHash: { type: String, required: true },

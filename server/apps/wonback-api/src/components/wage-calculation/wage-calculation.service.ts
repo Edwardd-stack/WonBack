@@ -65,6 +65,8 @@ export class WageCalculationService {
 			wageRuleIds: rules.map(({ _id }) => _id),
 			calcEngineVersion: engineVersion,
 			calcAsOf: asOf,
+			calcContract: input.contract,
+			calcPeriod: period,
 			calcScenarios: scenarios as WageCalculation['calcScenarios'],
 			inputHash: hashInput(input),
 		});
@@ -83,6 +85,15 @@ export class WageCalculationService {
 		return await this.calculationModel.find({ caseId }).sort({ calcVersion: -1 }).lean<WageCalculation[]>().exec();
 	}
 
+	/** The caller checks first that the member may see this case. */
+	public async findLatest(caseId: Types.ObjectId): Promise<WageCalculation | null> {
+		return await this.calculationModel.findOne({ caseId }).sort({ calcVersion: -1 }).lean<WageCalculation>().exec();
+	}
+
+	public async findVersion(caseId: Types.ObjectId, calcVersion: number): Promise<WageCalculation | null> {
+		return await this.calculationModel.findOne({ caseId, calcVersion }).lean<WageCalculation>().exec();
+	}
+
 	private run(input: WageCalculationInput): EngineResult {
 		try {
 			return calculateWages(input);
@@ -95,11 +106,7 @@ export class WageCalculationService {
 
 	private async saveVersion(values: NewCalculation): Promise<{ calculation: WageCalculation; isNew: boolean }> {
 		const { caseId, inputHash } = values;
-		const last = await this.calculationModel
-			.findOne({ caseId })
-			.sort({ calcVersion: -1 })
-			.lean<WageCalculation>()
-			.exec();
+		const last = await this.findLatest(caseId);
 		if (last?.inputHash === inputHash) return { calculation: last, isNew: false };
 		try {
 			const created = await this.calculationModel.create({ ...values, calcVersion: (last?.calcVersion ?? 0) + 1 });

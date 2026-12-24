@@ -28,7 +28,12 @@ export const VIEW_EVENT_MINUTES = 10;
 export const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
 /** Never served as static files. */
 export const getEvidenceDir = (env = process.env): string => env.EVIDENCE_DIR ?? 'private/evidences';
-export const EVIDENCE_LINK_SECONDS = 5 * 60;
+/** How long a link to a private file works. */
+export const FILE_LINK_SECONDS = 5 * 60;
+
+export const MAX_STORY_LENGTH = 5000;
+/** Fonts for the PDF. The server starts from the `server` folder. */
+export const FONT_DIR = 'assets/fonts';
 
 /** Raise a version when its consent text changes. Members are then asked again and the old record stays. */
 export const CONSENT_VERSIONS: Record<PrivacyConsentType, string> = {

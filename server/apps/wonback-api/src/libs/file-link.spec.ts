@@ -1,4 +1,4 @@
-import { createEvidenceLink, isValidEvidenceLink } from './evidence-link.js';
+import { createFileLink, isValidFileLink } from './file-link.js';
 
 const SECRET = 'a'.repeat(32);
 const ID = '1'.repeat(24);
@@ -8,22 +8,22 @@ const before = new Date('2026-03-02T00:04:59Z');
 const parse = (link: string) => {
 	const url = new URL(link, 'http://localhost');
 	return {
-		evidenceId: url.pathname.split('/')[2],
+		id: url.pathname.split('/')[2],
 		expires: url.searchParams.get('expires'),
 		signature: url.searchParams.get('signature'),
 	};
 };
 
-describe('evidence link', () => {
-	const link = parse(createEvidenceLink(SECRET, ID, expiresAt));
+describe('file link', () => {
+	const link = parse(createFileLink(SECRET, 'evidences', ID, expiresAt));
 
 	it('is valid until it expires', () => {
-		expect(isValidEvidenceLink(SECRET, link, before)).toBe(true);
-		expect(isValidEvidenceLink(SECRET, link, expiresAt)).toBe(false);
+		expect(isValidFileLink(SECRET, 'evidences', link, before)).toBe(true);
+		expect(isValidFileLink(SECRET, 'evidences', link, expiresAt)).toBe(false);
 	});
 
 	it.each([
-		['another document', { evidenceId: '2'.repeat(24) }],
+		['another document', { id: '2'.repeat(24) }],
 		['a later time', { expires: String(expiresAt.getTime() + 60_000) }],
 		['another signature', { signature: 'f'.repeat(64) }],
 		['a short signature', { signature: 'f' }],
@@ -31,10 +31,14 @@ describe('evidence link', () => {
 		['a repeated parameter', { signature: [link.signature, link.signature] }],
 		['no time', { expires: undefined }],
 	])('refuses %s', (_, change) => {
-		expect(isValidEvidenceLink(SECRET, { ...link, ...change }, before)).toBe(false);
+		expect(isValidFileLink(SECRET, 'evidences', { ...link, ...change }, before)).toBe(false);
 	});
 
 	it('refuses a link signed with another secret', () => {
-		expect(isValidEvidenceLink('b'.repeat(32), link, before)).toBe(false);
+		expect(isValidFileLink('b'.repeat(32), 'evidences', link, before)).toBe(false);
+	});
+
+	it('does not open a file of another kind with the same id', () => {
+		expect(isValidFileLink(SECRET, 'petitions', link, before)).toBe(false);
 	});
 });

@@ -6,18 +6,18 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import type { FileUpload } from 'graphql-upload/processRequest.mjs';
 import { Model, type QueryFilter, type Types } from 'mongoose';
-import { EVIDENCE_LINK_SECONDS, getEvidenceDir, MAX_EVIDENCE_BYTES } from '../../libs/config.js';
+import { FILE_LINK_SECONDS, getEvidenceDir, MAX_EVIDENCE_BYTES } from '../../libs/config.js';
 import { Evidence, Evidences, SignedUrl } from '../../libs/dto/evidence/evidence.js';
 import { EvidenceInput, EvidencesInquiry, EvidenceUpdate } from '../../libs/dto/evidence/evidence.input.js';
 import { CaseEventType } from '../../libs/enums/case.enum.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { createFileLink, isValidFileLink } from '../../libs/file-link.js';
 import { isDuplicateKeyError } from '../../libs/mongo.js';
 import { detectFileType, readUpload } from '../../libs/upload.js';
 import { ACTIVE_STATUSES } from '../case/case-status.js';
 import { CaseEventService } from '../case/case-event.service.js';
 import { CaseService } from '../case/case.service.js';
 import { WorkplaceService } from '../workplace/workplace.service.js';
-import { createEvidenceLink, isValidEvidenceLink } from './evidence-link.js';
 
 const pathOf = (fileKey: string): string => join(getEvidenceDir(), fileKey);
 
@@ -122,13 +122,13 @@ export class EvidenceService {
 			const { EVIDENCE_VIEWED } = CaseEventType;
 			await this.caseEventService.recordView(EVIDENCE_VIEWED, evidence.caseId, memberId, evidence._id);
 		}
-		const expiresAt = new Date(Date.now() + EVIDENCE_LINK_SECONDS * 1000);
-		return { url: createEvidenceLink(this.secret, String(evidence._id), expiresAt), expiresAt };
+		const expiresAt = new Date(Date.now() + FILE_LINK_SECONDS * 1000);
+		return { url: createFileLink(this.secret, 'evidences', String(evidence._id), expiresAt), expiresAt };
 	}
 
 	/** Used by the link, so there is no member here: the signature is the permission. */
 	public async openByLink(evidenceId: string, expires: unknown, signature: unknown) {
-		if (!isValidEvidenceLink(this.secret, { evidenceId, expires, signature }, new Date())) {
+		if (!isValidFileLink(this.secret, 'evidences', { id: evidenceId, expires, signature }, new Date())) {
 			throw new NotFoundException(Message.LINK_EXPIRED);
 		}
 		const evidence = await this.evidenceModel.findOne({ _id: evidenceId, deletedAt: null }).lean<Evidence>().exec();

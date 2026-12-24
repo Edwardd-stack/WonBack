@@ -19,5 +19,6 @@ import { WageCalculationService } from './wage-calculation.service.js';
 		]),
 	],
 	providers: [WageCalculationResolver, WageCalculationService],
+	exports: [WageCalculationService],
 })
 export class WageCalculationModule {}
