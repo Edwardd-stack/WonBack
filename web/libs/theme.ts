@@ -80,7 +80,7 @@ export const theme = createTheme({
 		MuiButton: {
 			defaultProps: { disableElevation: true },
 			styleOverrides: {
-				root: { minHeight: 56, padding: '8px 20px', lineHeight: 1.25 },
+				root: { minHeight: 56, padding: '8px 20px', lineHeight: 1.25, textAlign: 'center' },
 				sizeSmall: { minHeight: 44, fontSize: 15 },
 			},
 			variants: [
