@@ -47,6 +47,10 @@ export enum Message {
 	NOT_AUTHENTICATED = 'You are not authenticated, please login first!',
 	ONLY_SPECIFIC_ROLES_ALLOWED = 'Allowed only for members with specific roles!',
 	OUTDATED_CONSENT_VERSION = 'This consent text is out of date, please read the current one!',
+	WRONG_WORK_PERIOD = 'The last working day cannot be before the first one!',
+	SIZE_CHANGE_DATE_REQUIRED = 'Please send workplaceSize together with the date it applies from!',
+	WRONG_SIZE_CHANGE_DATE = 'The size change date must be within the work period and not in the future!',
+	CHANGED_MEANWHILE = 'The data was changed meanwhile, please reload and try again!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }

@@ -1,12 +1,10 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { Transform } from 'class-transformer';
-import { IsByteLength, IsEnum, IsMongoId, IsOptional, Matches, MaxLength, ValidateIf } from 'class-validator';
+import { IsByteLength, IsEnum, IsMongoId, IsOptional, Matches, MaxLength } from 'class-validator';
 import { MEMBER_IMAGE_PATTERN, NICK_PATTERN, PASSWORD_BYTES, PHONE_PATTERN, toPhoneDigits } from '../../config.js';
 import { Language } from '../../enums/common.enum.js';
 import { MemberStatus } from '../../enums/member.enum.js';
-
-/** The field may be left out, but not sent as null (`IsOptional` would accept null). */
-const IfSent = () => ValidateIf((_, value) => value !== undefined);
+import { IfSent } from '../../validators.js';
 
 /** What members can change about themselves. Role and status are left out on purpose. */
 @InputType()

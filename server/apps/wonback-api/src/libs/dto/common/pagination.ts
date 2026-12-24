@@ -22,6 +22,10 @@ export abstract class PageInquiry {
 	direction?: Direction;
 }
 
+/** For lists without a filter. */
+@InputType()
+export class OrdinaryInquiry extends PageInquiry {}
+
 @ObjectType()
 export class TotalCounter {
 	@Field(() => Int)
