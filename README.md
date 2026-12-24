@@ -12,10 +12,25 @@ Clear work-hour records and transparent pay calculation for foreign workers in K
 
 ```
 server/                  NestJS 모노레포
-├── apps/wonback-api     GraphQL API (회원·동의·근무지·근무 기록·증빙 자료·케이스·급여 규칙·계산 저장 완료, 나머지 준비 중)
-├── apps/wonback-batch   알림 배치 (준비 중)
+├── apps/wonback-api     GraphQL API
+├── apps/wonback-batch   알림 배치 (청구 기한, 퇴근 미입력)
 └── libs/wage-engine     급여 계산 엔진 (순수 TypeScript)
+web/                     Next.js (App Router) · 한국어/English/Oʻzbekcha
+├── app                  화면과 API 프록시 (로그인 토큰은 httpOnly 쿠키에만 저장)
+├── apollo               GraphQL 쿼리 (server/schema.gql에서 타입 생성)
+└── libs, messages       공통 컴포넌트, 번역
 ```
+
+## 빠른 체험
+
+데이터베이스나 환경 변수 없이 샘플 데이터로 바로 실행할 수 있습니다. (Node.js 22 이상)
+
+```bash
+npm --prefix server install && npm --prefix server run demo   # 임시 DB + API (3003)
+npm --prefix web install && npm --prefix web run dev          # http://localhost:3000
+```
+
+샘플 계정은 `demo_worker`, `demo_admin`이고 비밀번호는 `wonback-demo`입니다. 모든 데이터는 만들어 낸 예시이며, 종료하면 사라집니다.
 
 ## 실행
 

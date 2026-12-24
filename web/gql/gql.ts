@@ -1,0 +1,298 @@
+/* eslint-disable */
+import * as types from './graphql';
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+
+/**
+ * Map of all GraphQL operations in the project.
+ *
+ * This map has several performance disadvantages:
+ * 1. It is not tree-shakeable, so it will include all operations in the project.
+ * 2. It is not minifiable, so the string of a GraphQL query will be multiple times inside the bundle.
+ * 3. It does not support dead code elimination, so it will add unused operations.
+ *
+ * Therefore it is highly recommended to use the babel or swc plugin for production.
+ * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
+ */
+type Documents = {
+    "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.SignupDocument,
+    "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": typeof types.LoginDocument,
+    "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": typeof types.AgreePrivacyConsentDocument,
+    "\n\tmutation WithdrawPrivacyConsent($consentType: PrivacyConsentType!) {\n\t\twithdrawPrivacyConsent(consentType: $consentType) {\n\t\t\t_id\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": typeof types.WithdrawPrivacyConsentDocument,
+    "\n\tmutation CreateWorkplace($input: WorkplaceInput!) {\n\t\tcreateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n": typeof types.CreateWorkplaceDocument,
+    "\n\tmutation UpdateWorkplace($input: WorkplaceUpdate!) {\n\t\tupdateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n": typeof types.UpdateWorkplaceDocument,
+    "\n\tmutation RemoveWorkplace($workplaceId: String!) {\n\t\tremoveWorkplace(workplaceId: $workplaceId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveWorkplaceDocument,
+    "\n\tmutation ClockIn($workplaceId: String!) {\n\t\tclockIn(workplaceId: $workplaceId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": typeof types.ClockInDocument,
+    "\n\tmutation ClockOut($workLogId: String!) {\n\t\tclockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": typeof types.ClockOutDocument,
+    "\n\tmutation UndoClockOut($workLogId: String!) {\n\t\tundoClockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": typeof types.UndoClockOutDocument,
+    "\n\tmutation CreateWorkLog($input: WorkLogInput!) {\n\t\tcreateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": typeof types.CreateWorkLogDocument,
+    "\n\tmutation UpdateWorkLog($input: WorkLogUpdate!) {\n\t\tupdateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": typeof types.UpdateWorkLogDocument,
+    "\n\tmutation RemoveWorkLog($workLogId: String!) {\n\t\tremoveWorkLog(workLogId: $workLogId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveWorkLogDocument,
+    "\n\tmutation UploadEvidence($file: Upload!, $input: EvidenceInput!) {\n\t\tevidenceUploader(file: $file, input: $input) {\n\t\t\t...EvidenceFields\n\t\t}\n\t}\n": typeof types.UploadEvidenceDocument,
+    "\n\tmutation RemoveEvidence($evidenceId: String!) {\n\t\tremoveEvidence(evidenceId: $evidenceId) {\n\t\t\t_id\n\t\t}\n\t}\n": typeof types.RemoveEvidenceDocument,
+    "\n\tmutation CreateCase($input: CaseInput!) {\n\t\tcreateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.CreateCaseDocument,
+    "\n\tmutation UpdateCase($input: CaseUpdate!) {\n\t\tupdateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.UpdateCaseDocument,
+    "\n\tmutation CloseCase($caseId: String!) {\n\t\tcloseCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.CloseCaseDocument,
+    "\n\tmutation MarkCaseFiled($input: CaseFiledInput!) {\n\t\tmarkCaseFiled(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.MarkCaseFiledDocument,
+    "\n\tmutation ResolveCase($input: CaseResolveInput!) {\n\t\tresolveCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.ResolveCaseDocument,
+    "\n\tmutation CalculateWage($caseId: String!) {\n\t\tcalculateWage(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n": typeof types.CalculateWageDocument,
+    "\n\tmutation CreatePetition($input: PetitionInput!) {\n\t\tcreatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": typeof types.CreatePetitionDocument,
+    "\n\tmutation UpdatePetition($input: PetitionUpdate!) {\n\t\tupdatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": typeof types.UpdatePetitionDocument,
+    "\n\tmutation ConfirmPetition($input: PetitionConfirmInput!) {\n\t\tconfirmPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": typeof types.ConfirmPetitionDocument,
+    "\n\tmutation ReadNotification($notificationId: String!) {\n\t\treadNotification(notificationId: $notificationId) {\n\t\t\t_id\n\t\t\tnotificationStatus\n\t\t}\n\t}\n": typeof types.ReadNotificationDocument,
+    "\n\tmutation ReadAllNotifications {\n\t\treadAllNotifications\n\t}\n": typeof types.ReadAllNotificationsDocument,
+    "\n\tquery GetMyProfile {\n\t\tgetMyProfile {\n\t\t\t_id\n\t\t\tmemberNick\n\t\t\tmemberPhone\n\t\t\tmemberType\n\t\t\tmemberLanguage\n\t\t}\n\t}\n": typeof types.GetMyProfileDocument,
+    "\n\tquery GetMyPrivacyConsents {\n\t\tgetMyPrivacyConsents {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": typeof types.GetMyPrivacyConsentsDocument,
+    "\n\tquery GetUnreadNotificationCount {\n\t\tgetUnreadNotificationCount\n\t}\n": typeof types.GetUnreadNotificationCountDocument,
+    "\n\tquery GetNotifications($input: NotificationsInquiry!) {\n\t\tgetNotifications(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnotificationType\n\t\t\t\tnotificationStatus\n\t\t\t\tnotificationGroup\n\t\t\t\tnotificationRefId\n\t\t\t\tnotificationDate\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetNotificationsDocument,
+    "\n\tquery GetMyWorkplaces($input: OrdinaryInquiry!) {\n\t\tgetMyWorkplaces(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkplaceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkplaceFields on Workplace {\n\t\t_id\n\t\tworkplaceName\n\t\tworkplaceAddress\n\t\tworkplaceRegion\n\t\tworkplaceIndustry\n\t\tworkplaceSize\n\t\tworkplaceExemptType\n\t\temployerName\n\t\temployerPhone\n\t\twageType\n\t\twageAmount\n\t\twageAllowances {\n\t\t\tname\n\t\t\tamount\n\t\t\tisOrdinary\n\t\t}\n\t\twageIncludesWeeklyHoliday\n\t\tweeklyHours\n\t\tworkDays\n\t\tweeklyHolidayDay\n\t\tpayDay\n\t\tpayMonthOffset\n\t\tbreakMinutes\n\t\thasContract\n\t\tcontractMonths\n\t\tprobationMonths\n\t\tovertimeClause\n\t\tisSimpleLabor\n\t\thasDepartureInsurance\n\t\tstartedAt\n\t\tendedAt\n\t}\n": typeof types.GetMyWorkplacesDocument,
+    "\n\tquery GetWorkLogs($input: WorkLogsInquiry!) {\n\t\tgetWorkLogs(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkLogFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkLogFields on WorkLog {\n\t\t_id\n\t\tworkplaceId\n\t\tworkDate\n\t\tworkStatus\n\t\tworkStartAt\n\t\tworkEndAt\n\t\tworkBreakMinutes\n\t\tworkDayType\n\t\tworkMemo\n\t\tworkSource\n\t\tworkHistory {\n\t\t\tworkDate\n\t\t\tworkStatus\n\t\t\tworkStartAt\n\t\t\tworkEndAt\n\t\t\tworkBreakMinutes\n\t\t\tchangedAt\n\t\t}\n\t\tupdatedAt\n\t}\n": typeof types.GetWorkLogsDocument,
+    "\n\tquery GetWorkLogSummary($input: WorkLogSummaryInput!) {\n\t\tgetWorkLogSummary(input: $input) {\n\t\t\tmonth\n\t\t\tworkedMinutes\n\t\t\tregularMinutes\n\t\t\tovertimeMinutes\n\t\t\tholidayMinutes\n\t\t\tnightMinutes\n\t\t\tworkedDays\n\t\t\tabsentDays\n\t\t\tpaidLeaveDays\n\t\t\temployerClosedDays\n\t\t\topenShifts\n\t\t\tneedsWorkplaceSize\n\t\t\tdays {\n\t\t\t\tdate\n\t\t\t\tregularMinutes\n\t\t\t\tovertimeMinutes\n\t\t\t\tholidayMinutes\n\t\t\t\tnightMinutes\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetWorkLogSummaryDocument,
+    "\n\tquery GetEvidences($input: EvidencesInquiry!) {\n\t\tgetEvidences(input: $input) {\n\t\t\tlist {\n\t\t\t\t...EvidenceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment EvidenceFields on Evidence {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseId\n\t\tevidenceType\n\t\tevidenceTitle\n\t\tevidenceDate\n\t\tevidenceMime\n\t\tevidenceSize\n\t\tcreatedAt\n\t}\n": typeof types.GetEvidencesDocument,
+    "\n\tquery GetEvidenceUrl($evidenceId: String!) {\n\t\tgetEvidenceUrl(evidenceId: $evidenceId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": typeof types.GetEvidenceUrlDocument,
+    "\n\tquery GetMyCases($input: MyCasesInquiry!) {\n\t\tgetMyCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseFields on Case {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseTypes\n\t\tcaseStatus\n\t\tcaseLanguage\n\t\tcasePeriodStart\n\t\tcasePeriodEnd\n\t\tcaseReportedAmount\n\t\tcasePayments {\n\t\t\tmonth\n\t\t\tamount\n\t\t}\n\t\tcaseSeverancePaid\n\t\tcaseDesc\n\t\tcaseCalcAmount\n\t\tcaseCalcVersion\n\t\tcaseExpireAt\n\t\tcaseSettledAmount\n\t\tfiledAt\n\t\tresolvedAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n": typeof types.GetMyCasesDocument,
+    "\n\tquery GetCase($caseId: String!) {\n\t\tgetCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": typeof types.GetCaseDocument,
+    "\n\tquery GetCaseEvents($input: CaseEventsInquiry!) {\n\t\tgetCaseEvents(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\teventType\n\t\t\t\tfromStatus\n\t\t\t\ttoStatus\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetCaseEventsDocument,
+    "\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetWageCalculationsDocument,
+    "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": typeof types.GetPetitionsDocument,
+    "\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": typeof types.GetPetitionPdfDocument,
+    "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n": typeof types.GetWageRulesDocument,
+    "\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": typeof types.GetNoticesDocument,
+};
+const documents: Documents = {
+    "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.SignupDocument,
+    "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n": types.LoginDocument,
+    "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": types.AgreePrivacyConsentDocument,
+    "\n\tmutation WithdrawPrivacyConsent($consentType: PrivacyConsentType!) {\n\t\twithdrawPrivacyConsent(consentType: $consentType) {\n\t\t\t_id\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": types.WithdrawPrivacyConsentDocument,
+    "\n\tmutation CreateWorkplace($input: WorkplaceInput!) {\n\t\tcreateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n": types.CreateWorkplaceDocument,
+    "\n\tmutation UpdateWorkplace($input: WorkplaceUpdate!) {\n\t\tupdateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n": types.UpdateWorkplaceDocument,
+    "\n\tmutation RemoveWorkplace($workplaceId: String!) {\n\t\tremoveWorkplace(workplaceId: $workplaceId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveWorkplaceDocument,
+    "\n\tmutation ClockIn($workplaceId: String!) {\n\t\tclockIn(workplaceId: $workplaceId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": types.ClockInDocument,
+    "\n\tmutation ClockOut($workLogId: String!) {\n\t\tclockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": types.ClockOutDocument,
+    "\n\tmutation UndoClockOut($workLogId: String!) {\n\t\tundoClockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": types.UndoClockOutDocument,
+    "\n\tmutation CreateWorkLog($input: WorkLogInput!) {\n\t\tcreateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": types.CreateWorkLogDocument,
+    "\n\tmutation UpdateWorkLog($input: WorkLogUpdate!) {\n\t\tupdateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n": types.UpdateWorkLogDocument,
+    "\n\tmutation RemoveWorkLog($workLogId: String!) {\n\t\tremoveWorkLog(workLogId: $workLogId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveWorkLogDocument,
+    "\n\tmutation UploadEvidence($file: Upload!, $input: EvidenceInput!) {\n\t\tevidenceUploader(file: $file, input: $input) {\n\t\t\t...EvidenceFields\n\t\t}\n\t}\n": types.UploadEvidenceDocument,
+    "\n\tmutation RemoveEvidence($evidenceId: String!) {\n\t\tremoveEvidence(evidenceId: $evidenceId) {\n\t\t\t_id\n\t\t}\n\t}\n": types.RemoveEvidenceDocument,
+    "\n\tmutation CreateCase($input: CaseInput!) {\n\t\tcreateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.CreateCaseDocument,
+    "\n\tmutation UpdateCase($input: CaseUpdate!) {\n\t\tupdateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.UpdateCaseDocument,
+    "\n\tmutation CloseCase($caseId: String!) {\n\t\tcloseCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.CloseCaseDocument,
+    "\n\tmutation MarkCaseFiled($input: CaseFiledInput!) {\n\t\tmarkCaseFiled(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.MarkCaseFiledDocument,
+    "\n\tmutation ResolveCase($input: CaseResolveInput!) {\n\t\tresolveCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.ResolveCaseDocument,
+    "\n\tmutation CalculateWage($caseId: String!) {\n\t\tcalculateWage(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n": types.CalculateWageDocument,
+    "\n\tmutation CreatePetition($input: PetitionInput!) {\n\t\tcreatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": types.CreatePetitionDocument,
+    "\n\tmutation UpdatePetition($input: PetitionUpdate!) {\n\t\tupdatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": types.UpdatePetitionDocument,
+    "\n\tmutation ConfirmPetition($input: PetitionConfirmInput!) {\n\t\tconfirmPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n": types.ConfirmPetitionDocument,
+    "\n\tmutation ReadNotification($notificationId: String!) {\n\t\treadNotification(notificationId: $notificationId) {\n\t\t\t_id\n\t\t\tnotificationStatus\n\t\t}\n\t}\n": types.ReadNotificationDocument,
+    "\n\tmutation ReadAllNotifications {\n\t\treadAllNotifications\n\t}\n": types.ReadAllNotificationsDocument,
+    "\n\tquery GetMyProfile {\n\t\tgetMyProfile {\n\t\t\t_id\n\t\t\tmemberNick\n\t\t\tmemberPhone\n\t\t\tmemberType\n\t\t\tmemberLanguage\n\t\t}\n\t}\n": types.GetMyProfileDocument,
+    "\n\tquery GetMyPrivacyConsents {\n\t\tgetMyPrivacyConsents {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n": types.GetMyPrivacyConsentsDocument,
+    "\n\tquery GetUnreadNotificationCount {\n\t\tgetUnreadNotificationCount\n\t}\n": types.GetUnreadNotificationCountDocument,
+    "\n\tquery GetNotifications($input: NotificationsInquiry!) {\n\t\tgetNotifications(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnotificationType\n\t\t\t\tnotificationStatus\n\t\t\t\tnotificationGroup\n\t\t\t\tnotificationRefId\n\t\t\t\tnotificationDate\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetNotificationsDocument,
+    "\n\tquery GetMyWorkplaces($input: OrdinaryInquiry!) {\n\t\tgetMyWorkplaces(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkplaceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkplaceFields on Workplace {\n\t\t_id\n\t\tworkplaceName\n\t\tworkplaceAddress\n\t\tworkplaceRegion\n\t\tworkplaceIndustry\n\t\tworkplaceSize\n\t\tworkplaceExemptType\n\t\temployerName\n\t\temployerPhone\n\t\twageType\n\t\twageAmount\n\t\twageAllowances {\n\t\t\tname\n\t\t\tamount\n\t\t\tisOrdinary\n\t\t}\n\t\twageIncludesWeeklyHoliday\n\t\tweeklyHours\n\t\tworkDays\n\t\tweeklyHolidayDay\n\t\tpayDay\n\t\tpayMonthOffset\n\t\tbreakMinutes\n\t\thasContract\n\t\tcontractMonths\n\t\tprobationMonths\n\t\tovertimeClause\n\t\tisSimpleLabor\n\t\thasDepartureInsurance\n\t\tstartedAt\n\t\tendedAt\n\t}\n": types.GetMyWorkplacesDocument,
+    "\n\tquery GetWorkLogs($input: WorkLogsInquiry!) {\n\t\tgetWorkLogs(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkLogFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkLogFields on WorkLog {\n\t\t_id\n\t\tworkplaceId\n\t\tworkDate\n\t\tworkStatus\n\t\tworkStartAt\n\t\tworkEndAt\n\t\tworkBreakMinutes\n\t\tworkDayType\n\t\tworkMemo\n\t\tworkSource\n\t\tworkHistory {\n\t\t\tworkDate\n\t\t\tworkStatus\n\t\t\tworkStartAt\n\t\t\tworkEndAt\n\t\t\tworkBreakMinutes\n\t\t\tchangedAt\n\t\t}\n\t\tupdatedAt\n\t}\n": types.GetWorkLogsDocument,
+    "\n\tquery GetWorkLogSummary($input: WorkLogSummaryInput!) {\n\t\tgetWorkLogSummary(input: $input) {\n\t\t\tmonth\n\t\t\tworkedMinutes\n\t\t\tregularMinutes\n\t\t\tovertimeMinutes\n\t\t\tholidayMinutes\n\t\t\tnightMinutes\n\t\t\tworkedDays\n\t\t\tabsentDays\n\t\t\tpaidLeaveDays\n\t\t\temployerClosedDays\n\t\t\topenShifts\n\t\t\tneedsWorkplaceSize\n\t\t\tdays {\n\t\t\t\tdate\n\t\t\t\tregularMinutes\n\t\t\t\tovertimeMinutes\n\t\t\t\tholidayMinutes\n\t\t\t\tnightMinutes\n\t\t\t}\n\t\t}\n\t}\n": types.GetWorkLogSummaryDocument,
+    "\n\tquery GetEvidences($input: EvidencesInquiry!) {\n\t\tgetEvidences(input: $input) {\n\t\t\tlist {\n\t\t\t\t...EvidenceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment EvidenceFields on Evidence {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseId\n\t\tevidenceType\n\t\tevidenceTitle\n\t\tevidenceDate\n\t\tevidenceMime\n\t\tevidenceSize\n\t\tcreatedAt\n\t}\n": types.GetEvidencesDocument,
+    "\n\tquery GetEvidenceUrl($evidenceId: String!) {\n\t\tgetEvidenceUrl(evidenceId: $evidenceId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": types.GetEvidenceUrlDocument,
+    "\n\tquery GetMyCases($input: MyCasesInquiry!) {\n\t\tgetMyCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseFields on Case {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseTypes\n\t\tcaseStatus\n\t\tcaseLanguage\n\t\tcasePeriodStart\n\t\tcasePeriodEnd\n\t\tcaseReportedAmount\n\t\tcasePayments {\n\t\t\tmonth\n\t\t\tamount\n\t\t}\n\t\tcaseSeverancePaid\n\t\tcaseDesc\n\t\tcaseCalcAmount\n\t\tcaseCalcVersion\n\t\tcaseExpireAt\n\t\tcaseSettledAmount\n\t\tfiledAt\n\t\tresolvedAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n": types.GetMyCasesDocument,
+    "\n\tquery GetCase($caseId: String!) {\n\t\tgetCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n": types.GetCaseDocument,
+    "\n\tquery GetCaseEvents($input: CaseEventsInquiry!) {\n\t\tgetCaseEvents(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\teventType\n\t\t\t\tfromStatus\n\t\t\t\ttoStatus\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetCaseEventsDocument,
+    "\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n": types.GetWageCalculationsDocument,
+    "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n": types.GetPetitionsDocument,
+    "\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n": types.GetPetitionPdfDocument,
+    "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n": types.GetWageRulesDocument,
+    "\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n": types.GetNoticesDocument,
+};
+
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ *
+ *
+ * @example
+ * ```ts
+ * const query = graphql(`query GetUser($id: ID!) { user(id: $id) { name } }`);
+ * ```
+ *
+ * The query argument is unknown!
+ * Please regenerate the types.
+ */
+export function graphql(source: string): unknown;
+
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation Signup($input: MemberInput!) {\n\t\tsignup(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation Login($input: LoginInput!) {\n\t\tlogin(input: $input) {\n\t\t\t_id\n\t\t\tmemberType\n\t\t\taccessToken\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation AgreePrivacyConsent($input: PrivacyConsentInput!) {\n\t\tagreePrivacyConsent(input: $input) {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation WithdrawPrivacyConsent($consentType: PrivacyConsentType!) {\n\t\twithdrawPrivacyConsent(consentType: $consentType) {\n\t\t\t_id\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation WithdrawPrivacyConsent($consentType: PrivacyConsentType!) {\n\t\twithdrawPrivacyConsent(consentType: $consentType) {\n\t\t\t_id\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateWorkplace($input: WorkplaceInput!) {\n\t\tcreateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateWorkplace($input: WorkplaceInput!) {\n\t\tcreateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateWorkplace($input: WorkplaceUpdate!) {\n\t\tupdateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateWorkplace($input: WorkplaceUpdate!) {\n\t\tupdateWorkplace(input: $input) {\n\t\t\t...WorkplaceFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RemoveWorkplace($workplaceId: String!) {\n\t\tremoveWorkplace(workplaceId: $workplaceId) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RemoveWorkplace($workplaceId: String!) {\n\t\tremoveWorkplace(workplaceId: $workplaceId) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ClockIn($workplaceId: String!) {\n\t\tclockIn(workplaceId: $workplaceId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation ClockIn($workplaceId: String!) {\n\t\tclockIn(workplaceId: $workplaceId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ClockOut($workLogId: String!) {\n\t\tclockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation ClockOut($workLogId: String!) {\n\t\tclockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UndoClockOut($workLogId: String!) {\n\t\tundoClockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UndoClockOut($workLogId: String!) {\n\t\tundoClockOut(workLogId: $workLogId) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateWorkLog($input: WorkLogInput!) {\n\t\tcreateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateWorkLog($input: WorkLogInput!) {\n\t\tcreateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateWorkLog($input: WorkLogUpdate!) {\n\t\tupdateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateWorkLog($input: WorkLogUpdate!) {\n\t\tupdateWorkLog(input: $input) {\n\t\t\t...WorkLogFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RemoveWorkLog($workLogId: String!) {\n\t\tremoveWorkLog(workLogId: $workLogId) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RemoveWorkLog($workLogId: String!) {\n\t\tremoveWorkLog(workLogId: $workLogId) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UploadEvidence($file: Upload!, $input: EvidenceInput!) {\n\t\tevidenceUploader(file: $file, input: $input) {\n\t\t\t...EvidenceFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UploadEvidence($file: Upload!, $input: EvidenceInput!) {\n\t\tevidenceUploader(file: $file, input: $input) {\n\t\t\t...EvidenceFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RemoveEvidence($evidenceId: String!) {\n\t\tremoveEvidence(evidenceId: $evidenceId) {\n\t\t\t_id\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RemoveEvidence($evidenceId: String!) {\n\t\tremoveEvidence(evidenceId: $evidenceId) {\n\t\t\t_id\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateCase($input: CaseInput!) {\n\t\tcreateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateCase($input: CaseInput!) {\n\t\tcreateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdateCase($input: CaseUpdate!) {\n\t\tupdateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdateCase($input: CaseUpdate!) {\n\t\tupdateCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CloseCase($caseId: String!) {\n\t\tcloseCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CloseCase($caseId: String!) {\n\t\tcloseCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation MarkCaseFiled($input: CaseFiledInput!) {\n\t\tmarkCaseFiled(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation MarkCaseFiled($input: CaseFiledInput!) {\n\t\tmarkCaseFiled(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ResolveCase($input: CaseResolveInput!) {\n\t\tresolveCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation ResolveCase($input: CaseResolveInput!) {\n\t\tresolveCase(input: $input) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CalculateWage($caseId: String!) {\n\t\tcalculateWage(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CalculateWage($caseId: String!) {\n\t\tcalculateWage(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreatePetition($input: PetitionInput!) {\n\t\tcreatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreatePetition($input: PetitionInput!) {\n\t\tcreatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation UpdatePetition($input: PetitionUpdate!) {\n\t\tupdatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation UpdatePetition($input: PetitionUpdate!) {\n\t\tupdatePetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ConfirmPetition($input: PetitionConfirmInput!) {\n\t\tconfirmPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation ConfirmPetition($input: PetitionConfirmInput!) {\n\t\tconfirmPetition(input: $input) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ReadNotification($notificationId: String!) {\n\t\treadNotification(notificationId: $notificationId) {\n\t\t\t_id\n\t\t\tnotificationStatus\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation ReadNotification($notificationId: String!) {\n\t\treadNotification(notificationId: $notificationId) {\n\t\t\t_id\n\t\t\tnotificationStatus\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation ReadAllNotifications {\n\t\treadAllNotifications\n\t}\n"): (typeof documents)["\n\tmutation ReadAllNotifications {\n\t\treadAllNotifications\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetMyProfile {\n\t\tgetMyProfile {\n\t\t\t_id\n\t\t\tmemberNick\n\t\t\tmemberPhone\n\t\t\tmemberType\n\t\t\tmemberLanguage\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetMyProfile {\n\t\tgetMyProfile {\n\t\t\t_id\n\t\t\tmemberNick\n\t\t\tmemberPhone\n\t\t\tmemberType\n\t\t\tmemberLanguage\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetMyPrivacyConsents {\n\t\tgetMyPrivacyConsents {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetMyPrivacyConsents {\n\t\tgetMyPrivacyConsents {\n\t\t\t_id\n\t\t\tconsentType\n\t\t\tconsentVersion\n\t\t\tconsentAgreedAt\n\t\t\tconsentWithdrawnAt\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetUnreadNotificationCount {\n\t\tgetUnreadNotificationCount\n\t}\n"): (typeof documents)["\n\tquery GetUnreadNotificationCount {\n\t\tgetUnreadNotificationCount\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetNotifications($input: NotificationsInquiry!) {\n\t\tgetNotifications(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnotificationType\n\t\t\t\tnotificationStatus\n\t\t\t\tnotificationGroup\n\t\t\t\tnotificationRefId\n\t\t\t\tnotificationDate\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetNotifications($input: NotificationsInquiry!) {\n\t\tgetNotifications(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnotificationType\n\t\t\t\tnotificationStatus\n\t\t\t\tnotificationGroup\n\t\t\t\tnotificationRefId\n\t\t\t\tnotificationDate\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetMyWorkplaces($input: OrdinaryInquiry!) {\n\t\tgetMyWorkplaces(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkplaceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkplaceFields on Workplace {\n\t\t_id\n\t\tworkplaceName\n\t\tworkplaceAddress\n\t\tworkplaceRegion\n\t\tworkplaceIndustry\n\t\tworkplaceSize\n\t\tworkplaceExemptType\n\t\temployerName\n\t\temployerPhone\n\t\twageType\n\t\twageAmount\n\t\twageAllowances {\n\t\t\tname\n\t\t\tamount\n\t\t\tisOrdinary\n\t\t}\n\t\twageIncludesWeeklyHoliday\n\t\tweeklyHours\n\t\tworkDays\n\t\tweeklyHolidayDay\n\t\tpayDay\n\t\tpayMonthOffset\n\t\tbreakMinutes\n\t\thasContract\n\t\tcontractMonths\n\t\tprobationMonths\n\t\tovertimeClause\n\t\tisSimpleLabor\n\t\thasDepartureInsurance\n\t\tstartedAt\n\t\tendedAt\n\t}\n"): (typeof documents)["\n\tquery GetMyWorkplaces($input: OrdinaryInquiry!) {\n\t\tgetMyWorkplaces(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkplaceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkplaceFields on Workplace {\n\t\t_id\n\t\tworkplaceName\n\t\tworkplaceAddress\n\t\tworkplaceRegion\n\t\tworkplaceIndustry\n\t\tworkplaceSize\n\t\tworkplaceExemptType\n\t\temployerName\n\t\temployerPhone\n\t\twageType\n\t\twageAmount\n\t\twageAllowances {\n\t\t\tname\n\t\t\tamount\n\t\t\tisOrdinary\n\t\t}\n\t\twageIncludesWeeklyHoliday\n\t\tweeklyHours\n\t\tworkDays\n\t\tweeklyHolidayDay\n\t\tpayDay\n\t\tpayMonthOffset\n\t\tbreakMinutes\n\t\thasContract\n\t\tcontractMonths\n\t\tprobationMonths\n\t\tovertimeClause\n\t\tisSimpleLabor\n\t\thasDepartureInsurance\n\t\tstartedAt\n\t\tendedAt\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetWorkLogs($input: WorkLogsInquiry!) {\n\t\tgetWorkLogs(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkLogFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkLogFields on WorkLog {\n\t\t_id\n\t\tworkplaceId\n\t\tworkDate\n\t\tworkStatus\n\t\tworkStartAt\n\t\tworkEndAt\n\t\tworkBreakMinutes\n\t\tworkDayType\n\t\tworkMemo\n\t\tworkSource\n\t\tworkHistory {\n\t\t\tworkDate\n\t\t\tworkStatus\n\t\t\tworkStartAt\n\t\t\tworkEndAt\n\t\t\tworkBreakMinutes\n\t\t\tchangedAt\n\t\t}\n\t\tupdatedAt\n\t}\n"): (typeof documents)["\n\tquery GetWorkLogs($input: WorkLogsInquiry!) {\n\t\tgetWorkLogs(input: $input) {\n\t\t\tlist {\n\t\t\t\t...WorkLogFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment WorkLogFields on WorkLog {\n\t\t_id\n\t\tworkplaceId\n\t\tworkDate\n\t\tworkStatus\n\t\tworkStartAt\n\t\tworkEndAt\n\t\tworkBreakMinutes\n\t\tworkDayType\n\t\tworkMemo\n\t\tworkSource\n\t\tworkHistory {\n\t\t\tworkDate\n\t\t\tworkStatus\n\t\t\tworkStartAt\n\t\t\tworkEndAt\n\t\t\tworkBreakMinutes\n\t\t\tchangedAt\n\t\t}\n\t\tupdatedAt\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetWorkLogSummary($input: WorkLogSummaryInput!) {\n\t\tgetWorkLogSummary(input: $input) {\n\t\t\tmonth\n\t\t\tworkedMinutes\n\t\t\tregularMinutes\n\t\t\tovertimeMinutes\n\t\t\tholidayMinutes\n\t\t\tnightMinutes\n\t\t\tworkedDays\n\t\t\tabsentDays\n\t\t\tpaidLeaveDays\n\t\t\temployerClosedDays\n\t\t\topenShifts\n\t\t\tneedsWorkplaceSize\n\t\t\tdays {\n\t\t\t\tdate\n\t\t\t\tregularMinutes\n\t\t\t\tovertimeMinutes\n\t\t\t\tholidayMinutes\n\t\t\t\tnightMinutes\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetWorkLogSummary($input: WorkLogSummaryInput!) {\n\t\tgetWorkLogSummary(input: $input) {\n\t\t\tmonth\n\t\t\tworkedMinutes\n\t\t\tregularMinutes\n\t\t\tovertimeMinutes\n\t\t\tholidayMinutes\n\t\t\tnightMinutes\n\t\t\tworkedDays\n\t\t\tabsentDays\n\t\t\tpaidLeaveDays\n\t\t\temployerClosedDays\n\t\t\topenShifts\n\t\t\tneedsWorkplaceSize\n\t\t\tdays {\n\t\t\t\tdate\n\t\t\t\tregularMinutes\n\t\t\t\tovertimeMinutes\n\t\t\t\tholidayMinutes\n\t\t\t\tnightMinutes\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetEvidences($input: EvidencesInquiry!) {\n\t\tgetEvidences(input: $input) {\n\t\t\tlist {\n\t\t\t\t...EvidenceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment EvidenceFields on Evidence {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseId\n\t\tevidenceType\n\t\tevidenceTitle\n\t\tevidenceDate\n\t\tevidenceMime\n\t\tevidenceSize\n\t\tcreatedAt\n\t}\n"): (typeof documents)["\n\tquery GetEvidences($input: EvidencesInquiry!) {\n\t\tgetEvidences(input: $input) {\n\t\t\tlist {\n\t\t\t\t...EvidenceFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment EvidenceFields on Evidence {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseId\n\t\tevidenceType\n\t\tevidenceTitle\n\t\tevidenceDate\n\t\tevidenceMime\n\t\tevidenceSize\n\t\tcreatedAt\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetEvidenceUrl($evidenceId: String!) {\n\t\tgetEvidenceUrl(evidenceId: $evidenceId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetEvidenceUrl($evidenceId: String!) {\n\t\tgetEvidenceUrl(evidenceId: $evidenceId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetMyCases($input: MyCasesInquiry!) {\n\t\tgetMyCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseFields on Case {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseTypes\n\t\tcaseStatus\n\t\tcaseLanguage\n\t\tcasePeriodStart\n\t\tcasePeriodEnd\n\t\tcaseReportedAmount\n\t\tcasePayments {\n\t\t\tmonth\n\t\t\tamount\n\t\t}\n\t\tcaseSeverancePaid\n\t\tcaseDesc\n\t\tcaseCalcAmount\n\t\tcaseCalcVersion\n\t\tcaseExpireAt\n\t\tcaseSettledAmount\n\t\tfiledAt\n\t\tresolvedAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n"): (typeof documents)["\n\tquery GetMyCases($input: MyCasesInquiry!) {\n\t\tgetMyCases(input: $input) {\n\t\t\tlist {\n\t\t\t\t...CaseFields\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n\tfragment CaseFields on Case {\n\t\t_id\n\t\tworkplaceId\n\t\tcaseTypes\n\t\tcaseStatus\n\t\tcaseLanguage\n\t\tcasePeriodStart\n\t\tcasePeriodEnd\n\t\tcaseReportedAmount\n\t\tcasePayments {\n\t\t\tmonth\n\t\t\tamount\n\t\t}\n\t\tcaseSeverancePaid\n\t\tcaseDesc\n\t\tcaseCalcAmount\n\t\tcaseCalcVersion\n\t\tcaseExpireAt\n\t\tcaseSettledAmount\n\t\tfiledAt\n\t\tresolvedAt\n\t\tcreatedAt\n\t\tupdatedAt\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetCase($caseId: String!) {\n\t\tgetCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetCase($caseId: String!) {\n\t\tgetCase(caseId: $caseId) {\n\t\t\t...CaseFields\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetCaseEvents($input: CaseEventsInquiry!) {\n\t\tgetCaseEvents(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\teventType\n\t\t\t\tfromStatus\n\t\t\t\ttoStatus\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetCaseEvents($input: CaseEventsInquiry!) {\n\t\tgetCaseEvents(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\teventType\n\t\t\t\tfromStatus\n\t\t\t\ttoStatus\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetWageCalculations($caseId: String!) {\n\t\tgetWageCalculations(caseId: $caseId) {\n\t\t\t...WageCalculationFields\n\t\t}\n\t}\n\tfragment WageCalculationFields on WageCalculation {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tcalcAsOf\n\t\tcalcEngineVersion\n\t\tcreatedAt\n\t\tcalcScenarios {\n\t\t\tassumedSize\n\t\t\tassumptions\n\t\t\twarnings {\n\t\t\t\tcode\n\t\t\t\tdates\n\t\t\t}\n\t\t\titems {\n\t\t\t\ttype\n\t\t\t\tmonth\n\t\t\t\tamount\n\t\t\t\talternativeAmount\n\t\t\t\thourlyRate\n\t\t\t\tminutes\n\t\t\t\tmultiplier\n\t\t\t\tneedsReview\n\t\t\t\tsources {\n\t\t\t\t\ttitle\n\t\t\t\t\turl\n\t\t\t\t}\n\t\t\t}\n\t\t\tmonths {\n\t\t\t\tmonth\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t\tseverance {\n\t\t\t\tdueAmount\n\t\t\t\tpaidAmount\n\t\t\t\tdifference\n\t\t\t\tdueAt\n\t\t\t\texpireAt\n\t\t\t\tisExpired\n\t\t\t}\n\t\t\ttotals {\n\t\t\t\tdue\n\t\t\t\tpaid\n\t\t\t\tdifference\n\t\t\t\tneedsReview\n\t\t\t\testimatedInterest\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n"): (typeof documents)["\n\tquery GetPetitions($caseId: String!) {\n\t\tgetPetitions(caseId: $caseId) {\n\t\t\t...PetitionFields\n\t\t}\n\t}\n\tfragment PetitionFields on Petition {\n\t\t_id\n\t\tcaseId\n\t\tcalcVersion\n\t\tpetitionStatus\n\t\tpetitionLanguage\n\t\tpetitionStory\n\t\tpetitionContentKo\n\t\tconfirmedAt\n\t\tupdatedAt\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetPetitionPdf($petitionId: String!) {\n\t\tgetPetitionPdf(petitionId: $petitionId) {\n\t\t\turl\n\t\t\texpiresAt\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetWageRules {\n\t\tgetWageRules {\n\t\t\t_id\n\t\t\teffectiveFrom\n\t\t\teffectiveTo\n\t\t\tminHourlyWage\n\t\t\tovertimeRate\n\t\t\tnightRate\n\t\t\tholidayRate\n\t\t\tholidayOver8Rate\n\t\t\tprobationMinRate\n\t\t\tlateInterestRate\n\t\t\tlimitationYears\n\t\t\truleSourceUrls\n\t\t\truleCheckedAt\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery GetNotices($input: NoticesInquiry!) {\n\t\tgetNotices(input: $input) {\n\t\t\tlist {\n\t\t\t\t_id\n\t\t\t\tnoticeCategory\n\t\t\t\tnoticeStatus\n\t\t\t\tnoticeLanguage\n\t\t\t\tnoticeTitle\n\t\t\t\tnoticeContent\n\t\t\t\tcreatedAt\n\t\t\t}\n\t\t\tmetaCounter {\n\t\t\t\ttotal\n\t\t\t}\n\t\t}\n\t}\n"];
+
+export function graphql(source: string) {
+  return (documents as any)[source] ?? {};
+}
+
+export type DocumentType<TDocumentNode extends DocumentNode<any, any>> = TDocumentNode extends DocumentNode<  infer TType,  any>  ? TType  : never;
