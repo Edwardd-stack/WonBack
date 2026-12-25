@@ -4,7 +4,8 @@ import { join } from './worker';
 test('a member asks, corrects and deletes a question', async ({ page }) => {
 	await join(page);
 	await page.goto('/community/write');
-	const title = `주휴수당 질문 ${Date.now()}`;
+	// Not the plain number: 13 digits can look like a registration number, which the API refuses.
+	const title = `주휴수당 질문 ${Date.now().toString(36)}`;
 	await page.getByLabel('제목').fill(title);
 	await page.getByLabel('내용').fill('제 번호는 900101-5123456 이에요');
 	await page.getByRole('button', { name: '저장하기' }).click();
