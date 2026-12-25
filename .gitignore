@@ -16,4 +16,4 @@ next-env.d.ts
 playwright-report/
 test-results/
 # Answers of an unfinished `npm run ai:accuracy`
-server/test/ai-accuracy/.answers.json
+server/test/ai-accuracy/.answers-*.json

@@ -33,14 +33,10 @@ const TRIES = 4;
 /** So many documents in a row without an answer: it is better to come back later. */
 const GIVE_UP_AFTER = 3;
 
-const SAVED = new URL('./.answers.json', import.meta.url);
-const RESULT = new URL('./RESULT.md', import.meta.url);
+/** Then it stops and keeps what it has. */
+const TIME_LIMIT_MS = 5 * 60_000;
 
-interface Saved {
-	/** Changes with everything that has an influence on the answers, so that two setups are never mixed. */
-	setup: string;
-	answers: Record<string, EvidenceData>;
-}
+const RESULT = new URL('./RESULT.md', import.meta.url);
 
 const fieldsOf = ({ type }: Sample) => EXTRACTED_FIELDS[EvidenceType[type]]!;
 
@@ -57,10 +53,12 @@ it('measures how well the AI copies values', async () => {
 		JSON.stringify([gemini.model, THINKING_LEVEL, EXTRACTION_INSTRUCTION, SAMPLES.map(fieldsOf).map(schemaFor)]),
 	);
 	for (const file of files.values()) hash.update(file);
-	const setup = hash.digest('hex');
+	// The name changes with everything that has an influence on the answers, so that two setups are never mixed.
+	const saved = new URL(`./.answers-${gemini.model}-${hash.digest('hex').slice(0, 8)}.json`, import.meta.url);
 
-	const old = existsSync(SAVED) ? (JSON.parse(await readFile(SAVED, 'utf8')) as Saved) : null;
-	const answers = old?.setup === setup ? old.answers : {};
+	const answers: Record<string, EvidenceData> = existsSync(saved)
+		? (JSON.parse(await readFile(saved, 'utf8')) as Record<string, EvidenceData>)
+		: {};
 
 	// The client hides the status from its callers. Here it tells a wrong key from an overload.
 	let status = 0;
@@ -87,6 +85,7 @@ it('measures how well the AI copies values', async () => {
 		});
 		return toEvidenceData(fieldsOf(sample), answer);
 	};
+	const stopAt = Date.now() + TIME_LIMIT_MS;
 	const readPatiently = async (sample: Sample) => {
 		for (let attempt = 1; attempt <= TRIES; attempt++) {
 			try {
@@ -100,6 +99,7 @@ it('measures how well the AI copies values', async () => {
 							: `Google refused the request (${status}). 403: open https://aistudio.google.com/projects and check the project.`,
 					);
 				}
+				if (Date.now() > stopAt) break;
 				if (attempt < TRIES) await wait(PAUSE_MS * 2 ** (attempt - 1));
 			}
 		}
@@ -114,6 +114,10 @@ it('measures how well the AI copies values', async () => {
 			continue;
 		}
 		const startedAt = Date.now();
+		if (startedAt > stopAt) {
+			console.log('Gemini is slow now: stopped after 5 minutes.');
+			break;
+		}
 		const answer = await readPatiently(sample);
 		if (!answer) {
 			console.log(`${name}: no answer`);
@@ -122,7 +126,7 @@ it('measures how well the AI copies values', async () => {
 		}
 		failedInRow = 0;
 		answers[sample.id] = answer;
-		await writeFile(SAVED, JSON.stringify({ setup, answers } satisfies Saved));
+		await writeFile(saved, JSON.stringify(answers));
 		const result = score(sample, answer);
 		const right = result.filter(({ verdict }) => verdict === 'right').length;
 		console.log(`${name}: ${right}/${result.length} (${Math.round((Date.now() - startedAt) / 1000)} s)`);
@@ -142,6 +146,6 @@ it('measures how well the AI copies values', async () => {
 		console.log(`${missing.length} documents are missing. Run the same command again: it asks only for these.`);
 	} else {
 		// The next run measures again from the start.
-		await rm(SAVED, { force: true });
+		await rm(saved, { force: true });
 	}
 });
