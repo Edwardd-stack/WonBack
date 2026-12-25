@@ -5,8 +5,9 @@ import { Message } from '../../libs/enums/common.enum.js';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const API_REVISION = '2026-05-20';
-const DEFAULT_MODEL = 'gemini-helium';
-/** Copying values and translating need no long reasoning. The default, `high`, often takes more than a minute. */
+/** Answers within seconds. How well it reads documents: `test/ai-accuracy/RESULT.md`. */
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+/** Copying values and translating need no long reasoning. */
 export const THINKING_LEVEL = 'minimal';
 
 export type AiInput =

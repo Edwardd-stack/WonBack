@@ -37,7 +37,7 @@ describe('GeminiClient', () => {
 		expect(new Headers(init?.headers).get('x-goog-api-key')).toBe('test-key');
 		expect(JSON.parse(init?.body as string)).toMatchObject({
 			store: false,
-			model: 'gemini-helium',
+			model: 'gemini-3.5-flash-lite',
 			generation_config: { thinking_level: 'minimal' },
 		});
 	});
