@@ -133,6 +133,7 @@
 		"USED_RULE_DATE": "같은 날짜부터 적용되는 기준이 있어요.",
 		"RULE_IS_USED": "계산에 사용된 기준은 수정할 수 없어요. 새 기준을 추가해 주세요.",
 		"WRONG_CHECK_DATE": "확인일은 오늘보다 늦을 수 없어요.",
+		"CLOSED_IN_DEMO": "공개 데모에서는 사용할 수 없는 기능이에요.",
 		"NOT_ALLOWED_REQUEST": "할 수 없는 요청이에요.",
 		"PROVIDE_ALLOWED_FORMAT": "JPG, PNG 이미지만 올릴 수 있어요.",
 		"unavailable": "지금은 불러올 수 없어요. 잠시 후 다시 시도해 주세요.",
@@ -193,6 +194,7 @@
 		"kindUser": "근로자",
 		"kindAgent": "상담 전문가",
 		"demo": "샘플 계정으로 둘러보기",
+		"demoSignup": "공개 데모예요. 실제 이름이나 전화번호 대신 예시 정보를 입력해 주세요.",
 		"demoRole": {
 			"USER": "근로자로 보기",
 			"ADMIN": "관리자로 보기",

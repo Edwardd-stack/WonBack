@@ -133,6 +133,7 @@
 		"USED_RULE_DATE": "There is already a rule from this day.",
 		"RULE_IS_USED": "This rule was used in a calculation. Please add a new one.",
 		"WRONG_CHECK_DATE": "The check date cannot be in the future.",
+		"CLOSED_IN_DEMO": "This is switched off in the public demo.",
 		"NOT_ALLOWED_REQUEST": "This request is not allowed.",
 		"PROVIDE_ALLOWED_FORMAT": "Only JPG and PNG pictures are possible.",
 		"unavailable": "This cannot be loaded right now. Please try again soon.",
@@ -193,6 +194,7 @@
 		"kindUser": "Worker",
 		"kindAgent": "Specialist",
 		"demo": "Look around with a sample account",
+		"demoSignup": "This is a public demo. Please enter made-up details instead of your real name or phone number.",
 		"demoRole": {
 			"USER": "As a worker",
 			"ADMIN": "As an administrator",

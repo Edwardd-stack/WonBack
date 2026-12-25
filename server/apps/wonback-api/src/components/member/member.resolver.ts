@@ -11,6 +11,7 @@ import { ImageTarget } from '../../libs/enums/image.enum.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { saveImage } from '../../libs/image.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
+import { ClosedInDemo } from '../auth/decorators/closed-in-demo.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
@@ -52,6 +53,7 @@ export class MemberResolver {
 		return await this.memberService.getMember(memberId, targetId);
 	}
 
+	@ClosedInDemo()
 	@UseGuards(AuthGuard)
 	@Mutation(() => Member)
 	public async updateMember(
@@ -83,6 +85,7 @@ export class MemberResolver {
 	/** UPLOADER **/
 
 	/** Profile and article images only. Evidence files are private and never go here. */
+	@ClosedInDemo()
 	@UseGuards(AuthGuard)
 	@Mutation(() => String)
 	public async imageUploader(

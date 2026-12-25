@@ -133,6 +133,7 @@
 		"USED_RULE_DATE": "Shu kundan boshlanadigan qoida allaqachon bor.",
 		"RULE_IS_USED": "Hisobda ishlatilgan qoida oʻzgartirilmaydi. Yangisini qoʻshing.",
 		"WRONG_CHECK_DATE": "Tekshirilgan sana bugundan kech boʻlishi mumkin emas.",
+		"CLOSED_IN_DEMO": "Bu imkoniyat ochiq demoda oʻchirilgan.",
 		"NOT_ALLOWED_REQUEST": "Bu amalga ruxsat yoʻq.",
 		"PROVIDE_ALLOWED_FORMAT": "Faqat JPG va PNG rasmlar yuklanadi.",
 		"unavailable": "Hozir yuklab boʻlmadi. Birozdan keyin qayta urinib koʻring.",
@@ -193,6 +194,7 @@
 		"kindUser": "Ishchi",
 		"kindAgent": "Mutaxassis",
 		"demo": "Namuna hisob bilan koʻrish",
+		"demoSignup": "Bu ochiq demo. Haqiqiy ism yoki telefon oʻrniga namuna maʼlumot kiriting.",
 		"demoRole": {
 			"USER": "Ishchi sifatida",
 			"ADMIN": "Administrator sifatida",

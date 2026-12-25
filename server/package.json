@@ -25,6 +25,7 @@
 		"start:dev:batch": "nest start wonback-batch --watch",
 		"start:prod:batch": "node dist/apps/wonback-batch/main",
 		"demo": "nest build wonback-api && node scripts/demo.mjs",
+		"demo:seed": "nest build wonback-api && node scripts/demo-seed.mjs",
 		"ai:accuracy": "vitest run --config ./vitest.config.ai.ts"
 	},
 	"dependencies": {

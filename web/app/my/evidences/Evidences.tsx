@@ -10,7 +10,7 @@ import { GET_EVIDENCE_URL, GET_EVIDENCES } from '@/apollo/user/query';
 import type { EvidenceFieldsFragment } from '@/gql/graphql';
 import { ConfirmDialog } from '@/libs/components/ConfirmDialog';
 import { Icon } from '@/libs/components/icons';
-import { Empty, ErrorNote, Loading, Page, Section } from '@/libs/components/ui';
+import { Empty, ErrorNote, Loading, Note, Page, Section } from '@/libs/components/ui';
 import { WorkplacePicker } from '@/libs/components/WorkplacePicker';
 import { toKstDate } from '@/libs/date';
 import { formatBytes, openFile } from '@/libs/files';
@@ -146,9 +146,10 @@ const List = ({ workplaceId }: { workplaceId: string }) => {
 	);
 };
 
-export const Evidences = ({ caseId }: { caseId?: string }) => {
+export const Evidences = ({ caseId, isClosed }: { caseId?: string; isClosed: boolean }) => {
 	const t = useTranslations('evidence');
 	const dash = useTranslations('dash');
+	const errors = useTranslations('error');
 	const places = useWorkplace();
 	const { workplace, isLoading, error, refetch } = places;
 	if (isLoading) return <Loading />;
@@ -177,7 +178,11 @@ export const Evidences = ({ caseId }: { caseId?: string }) => {
 						{t('intro')}
 					</Typography>
 					<Typography sx={{ color: 'text.secondary', fontSize: 15, mb: 1 }}>{t('introText')}</Typography>
-					<Uploader workplaceId={workplace._id} caseId={caseId} />
+					{isClosed ? (
+						<Note icon="lock">{errors('CLOSED_IN_DEMO')}</Note>
+					) : (
+						<Uploader workplaceId={workplace._id} caseId={caseId} />
+					)}
 				</Section>
 				<List key={workplace._id} workplaceId={workplace._id} />
 			</Box>

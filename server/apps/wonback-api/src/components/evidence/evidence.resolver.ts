@@ -14,6 +14,7 @@ import {
 import type { Member } from '../../libs/dto/member/member.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/auth-member.decorator.js';
+import { ClosedInDemo } from '../auth/decorators/closed-in-demo.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { EvidenceService } from './evidence.service.js';
@@ -23,6 +24,7 @@ export class EvidenceResolver {
 	constructor(private readonly evidenceService: EvidenceService) {}
 
 	@Roles([MemberType.USER])
+	@ClosedInDemo()
 	@UseGuards(RolesGuard)
 	@Mutation(() => Evidence, { description: 'jpg, png or pdf, 10 MB at most' })
 	public async evidenceUploader(

@@ -18,6 +18,12 @@ describe('validateEnv', () => {
 		},
 	);
 
+	it('accepts only the known demo mode', () => {
+		expect(() => validateEnv({ ...env, DEMO_MODE: 'Public' })).toThrow('DEMO_MODE');
+		expect(() => validateEnv({ ...env, DEMO_MODE: 'public' })).not.toThrow();
+		expect(() => validateEnv({ ...env, DEMO_MODE: '' })).not.toThrow();
+	});
+
 	it('returns the settings unchanged when complete', () => {
 		expect(validateEnv(env)).toBe(env);
 	});

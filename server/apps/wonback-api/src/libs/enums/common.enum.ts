@@ -102,5 +102,6 @@ export enum Message {
 	CONSENT_SCOPES_REQUIRED = 'Please choose what you want to share!',
 	SENDER_AI_CONSENT_REQUIRED = 'The sender has not agreed to the AI processing of their messages!',
 	NOT_ALLOWED_REQUEST = 'Not Allowed Request!',
+	CLOSED_IN_DEMO = 'This is switched off in the public demo!',
 	PROVIDE_ALLOWED_FORMAT = 'Please provide jpg, jpeg or png format images!',
 }

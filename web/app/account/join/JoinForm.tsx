@@ -10,19 +10,21 @@ import { AGREE_PRIVACY_CONSENT, LOGIN, SIGN_UP } from '@/apollo/user/mutation';
 import type { Language, LoginInput, MemberType } from '@/gql/graphql';
 import { ConsentText } from '@/libs/components/ConsentText';
 import { Check, Choice, Field } from '@/libs/components/fields';
-import { ErrorNote, Page, Section } from '@/libs/components/ui';
+import { ErrorNote, Note, Page, Section } from '@/libs/components/ui';
 import { CONSENT_VERSION } from '@/libs/consent';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@/libs/demo';
+import { DEMO_PASSWORD, type DemoAccount } from '@/libs/demo';
 import { homeOf } from '@/libs/hooks/useRole';
 
 export const JoinForm = ({
 	startsWithLogin,
 	next,
-	isDemo,
+	demoAccounts,
+	isPublicDemo,
 }: {
 	startsWithLogin: boolean;
 	next: string;
-	isDemo: boolean;
+	demoAccounts: DemoAccount[];
+	isPublicDemo: boolean;
 }) => {
 	const t = useTranslations('join');
 	const common = useTranslations('common');
@@ -112,11 +114,12 @@ export const JoinForm = ({
 					{t(isLogin ? 'loginTitle' : 'signupTitle')}
 				</Typography>
 				{!isLogin && <Typography sx={{ color: 'text.secondary' }}>{t('signupText')}</Typography>}
+				{!isLogin && isPublicDemo && <Note>{t('demoSignup')}</Note>}
 			</Section>
-			{isDemo && (
+			{demoAccounts.length > 0 && (
 				<Section title={t('demo')} sx={{ pt: 0 }}>
 					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-						{DEMO_ACCOUNTS.map(({ role, memberNick: nick }) => (
+						{demoAccounts.map(({ role, memberNick: nick }) => (
 							<Button
 								key={role}
 								variant="soft"
