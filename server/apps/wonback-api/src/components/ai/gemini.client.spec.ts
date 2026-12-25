@@ -52,4 +52,11 @@ describe('GeminiClient', () => {
 		expect(log).toHaveBeenCalledOnce();
 		expect(JSON.stringify(log.mock.calls)).not.toMatch(/private|test-key/);
 	});
+
+	it('logs why Google refused a request, but not the message', async () => {
+		const error = { message: 'private words', details: [{ reason: 'API_KEY_INVALID' }] };
+		fetchMock.mockResolvedValue(Response.json([{ error }], { status: 400 }));
+		await expect(clientWith({ GEMINI_API_KEY: 'test-key' }).generate(REQUEST)).rejects.toThrow(Message.AI_FAILED);
+		expect(log).toHaveBeenCalledExactlyOnceWith('Error: Gemini answered with 400 (API_KEY_INVALID)');
+	});
 });

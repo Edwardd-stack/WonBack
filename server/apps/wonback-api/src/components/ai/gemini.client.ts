@@ -57,8 +57,11 @@ export class GeminiClient {
 				}),
 				signal: AbortSignal.timeout(AI_TIMEOUT_MS),
 			});
-			// The body of an error can repeat what was sent, so only the status is logged.
-			if (!response.ok) throw new Error(`Gemini answered with ${response.status}`);
+			if (!response.ok) {
+				// The body of an error can repeat what was sent, so only the status and the code of the reason are logged.
+				const reason = /"reason":\s*"([A-Z_]+)"/.exec(await response.text())?.[1] ?? 'no reason given';
+				throw new Error(`Gemini answered with ${response.status} (${reason})`);
+			}
 			const { steps } = (await response.json()) as InteractionAnswer;
 			const text = steps
 				?.at(-1)

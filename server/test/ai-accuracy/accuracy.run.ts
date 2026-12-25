@@ -62,6 +62,17 @@ it('measures how well the AI copies values', async () => {
 	const old = existsSync(SAVED) ? (JSON.parse(await readFile(SAVED, 'utf8')) as Saved) : null;
 	const answers = old?.setup === setup ? old.answers : {};
 
+	// The client hides the status from its callers. Here it tells a wrong key from an overload.
+	let status = 0;
+	const realFetch = globalThis.fetch;
+	globalThis.fetch = async (...args) => {
+		status = 0;
+		const response = await realFetch(...args);
+		status = response.status;
+		return response;
+	};
+	const isRefused = () => status >= 400 && status < 500 && status !== 408 && status !== 429;
+
 	const read = async (sample: Sample) => {
 		const answer = await gemini.generate({
 			instruction: EXTRACTION_INSTRUCTION,
@@ -82,6 +93,13 @@ it('measures how well the AI copies values', async () => {
 				return await read(sample);
 			} catch {
 				// The client has already logged the reason.
+				if (isRefused()) {
+					throw new Error(
+						status === 400 || status === 401
+							? `Google refused the request (${status}). API_KEY_INVALID above: copy GEMINI_API_KEY in server/.env again.`
+							: `Google refused the request (${status}). 403: open https://aistudio.google.com/projects and check the project.`,
+					);
+				}
 				if (attempt < TRIES) await wait(PAUSE_MS * 2 ** (attempt - 1));
 			}
 		}
@@ -113,7 +131,7 @@ it('measures how well the AI copies values', async () => {
 
 	const missing = SAMPLES.filter(({ id }) => !answers[id]);
 	if (missing.length === SAMPLES.length) {
-		throw new Error('No answer from Gemini. 400 or 401 above: check the key. 429 or 503: try again later.');
+		throw new Error('No answer from Gemini. The reasons are above. 429 or 503: try again later.');
 	}
 	const scores = SAMPLES.flatMap((sample) => (answers[sample.id] ? score(sample, answers[sample.id]) : []));
 	const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
