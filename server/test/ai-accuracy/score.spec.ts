@@ -46,7 +46,11 @@ describe.each(SAMPLES.map((sample) => [sample.id, sample] as const))('%s', (_, s
 
 it('lists every mistake and every document without an answer', () => {
 	const [first, second] = SAMPLES;
-	const text = report(score(first, { ...perfect(first), netAmount: 1 }), [second], { model: 'm', date: '2026-12-25' });
+	const text = report(score(first, { ...perfect(first), netAmount: 1 }), [second], {
+		model: 'm',
+		thinking: 't',
+		date: '2026-12-25',
+	});
 	expect(text).toContain('| **전체** | 3 | 2 | 0 | 1 | 0 |');
 	expect(text).toContain(`| ${first.id} | ${first.about} | netAmount | 2169450 | 1 | wrong |`);
 	expect(text).toContain(second.id);

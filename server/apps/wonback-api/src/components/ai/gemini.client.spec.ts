@@ -35,7 +35,11 @@ describe('GeminiClient', () => {
 		const [url, init] = fetchMock.mock.calls[0];
 		expect(url).not.toContain('test-key');
 		expect(new Headers(init?.headers).get('x-goog-api-key')).toBe('test-key');
-		expect(JSON.parse(init?.body as string)).toMatchObject({ store: false, model: 'gemini-helium' });
+		expect(JSON.parse(init?.body as string)).toMatchObject({
+			store: false,
+			model: 'gemini-helium',
+			generation_config: { thinking_level: 'minimal' },
+		});
 	});
 
 	it.each([

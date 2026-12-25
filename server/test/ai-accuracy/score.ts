@@ -55,13 +55,13 @@ const groupTable = (title: string, scores: readonly FieldScore[], keyOf: (score:
 export const report = (
 	scores: readonly FieldScore[],
 	failed: readonly Sample[],
-	{ model, date }: { model: string; date: string },
+	{ model, thinking, date }: { model: string; thinking: string; date: string },
 ): string => {
 	const documents = new Set(scores.map(({ sample }) => sample.id)).size;
 	const mistakes = scores.filter(({ verdict }) => verdict !== 'right');
 	return `# AI 추출 정확도
 
-- 측정일: ${date} · 모델: \`${model}\`
+- 측정일: ${date} · 모델: \`${model}\` (thinking: ${thinking})
 - 가상으로 만든 문서 ${documents}건을 한 번씩 읽은 결과입니다. 문서 수가 적어 실제 문서에서의 정확도를 뜻하지는 않습니다.
 - 손글씨와 실제 카메라 사진은 포함하지 않았습니다. "photo"는 기울기, 어두움, 흐림을 흉내 낸 이미지입니다.
 ${failed.length ? `- 응답을 받지 못해 결과에서 뺀 문서: ${failed.map(({ id }) => id).join(', ')}\n` : ''}

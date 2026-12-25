@@ -1,84 +1,129 @@
 import 'reflect-metadata';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { setTimeout as wait } from 'node:timers/promises';
 import type { ConfigService } from '@nestjs/config';
-import { expect, it } from 'vitest';
-import { GeminiClient } from '../../apps/wonback-api/src/components/ai/gemini.client.js';
+import { it } from 'vitest';
+import { GeminiClient, THINKING_LEVEL } from '../../apps/wonback-api/src/components/ai/gemini.client.js';
 import {
 	EXTRACTED_FIELDS,
 	EXTRACTION_INSTRUCTION,
 	schemaFor,
 	toEvidenceData,
 } from '../../apps/wonback-api/src/components/evidence/evidence-extraction.js';
+import type { EvidenceData } from '../../apps/wonback-api/src/libs/dto/evidence/evidence-data.js';
 import { EvidenceType } from '../../apps/wonback-api/src/libs/enums/evidence.enum.js';
 import { fileOf, type Sample, SAMPLES } from './samples.js';
-import { type FieldScore, report, score } from './score.js';
+import { report, score } from './score.js';
 
 /**
  * Sends the made-up documents to the real Gemini, with the same instruction, schema and checks as the service:
  *
  *   npm run ai:accuracy
  *
- * Reads GEMINI_API_KEY from `.env`. Not part of `npm test`: it needs a key, the network and a few minutes.
+ * Reads GEMINI_API_KEY from `.env`. Not part of `npm test`: it needs a key and the network.
+ * Every answer is saved at once. After a stop or an overload the same command asks only for the missing ones.
  */
 const MIME = { pdf: 'application/pdf', png: 'image/png', photo: 'image/jpeg' } as const;
-/** A free key allows only a few requests in a minute. */
-const PAUSE_MS = Number(process.env.AI_PAUSE_MS ?? 7_000);
-const RETRY_MS = PAUSE_MS * 9;
-const TRIES = 3;
+/** From one request to the next: a free key allows only a few in a minute. */
+const PAUSE_MS = Number(process.env.AI_PAUSE_MS ?? 5_000);
+/** Waits 5, 10 and 20 seconds before the next try, as Google advises for an overload. */
+const TRIES = 4;
+/** So many documents in a row without an answer: it is better to come back later. */
+const GIVE_UP_AFTER = 3;
+
+const SAVED = new URL('./.answers.json', import.meta.url);
+const RESULT = new URL('./RESULT.md', import.meta.url);
+
+interface Saved {
+	/** Changes with everything that has an influence on the answers, so that two setups are never mixed. */
+	setup: string;
+	answers: Record<string, EvidenceData>;
+}
+
+const fieldsOf = ({ type }: Sample) => EXTRACTED_FIELDS[EvidenceType[type]]!;
 
 it('measures how well the AI copies values', async () => {
 	if (existsSync('.env')) process.loadEnvFile('.env');
 	const gemini = new GeminiClient({ get: (key: string) => process.env[key] } as unknown as ConfigService);
 	if (!gemini.isReady) throw new Error('GEMINI_API_KEY is empty in server/.env');
 
+	const files = new Map<string, Buffer>();
+	for (const sample of SAMPLES) {
+		files.set(sample.id, await readFile(new URL(`./files/${fileOf(sample)}`, import.meta.url)));
+	}
+	const hash = createHash('sha256').update(
+		JSON.stringify([gemini.model, THINKING_LEVEL, EXTRACTION_INSTRUCTION, SAMPLES.map(fieldsOf).map(schemaFor)]),
+	);
+	for (const file of files.values()) hash.update(file);
+	const setup = hash.digest('hex');
+
+	const old = existsSync(SAVED) ? (JSON.parse(await readFile(SAVED, 'utf8')) as Saved) : null;
+	const answers = old?.setup === setup ? old.answers : {};
+
 	const read = async (sample: Sample) => {
-		const fields = EXTRACTED_FIELDS[EvidenceType[sample.type]]!;
-		const file = await readFile(new URL(`./files/${fileOf(sample)}`, import.meta.url));
 		const answer = await gemini.generate({
 			instruction: EXTRACTION_INSTRUCTION,
 			input: [
 				{
 					type: sample.format === 'pdf' ? 'document' : 'image',
 					mime_type: MIME[sample.format],
-					data: file.toString('base64'),
+					data: files.get(sample.id)!.toString('base64'),
 				},
 			],
-			schema: schemaFor(fields),
+			schema: schemaFor(fieldsOf(sample)),
 		});
-		return toEvidenceData(fields, answer);
+		return toEvidenceData(fieldsOf(sample), answer);
 	};
-
-	const scores: FieldScore[] = [];
-	const failed: Sample[] = [];
-	for (const [i, sample] of SAMPLES.entries()) {
-		for (let attempt = 1; ; attempt++) {
+	const readPatiently = async (sample: Sample) => {
+		for (let attempt = 1; attempt <= TRIES; attempt++) {
 			try {
-				const result = score(sample, await read(sample));
-				scores.push(...result);
-				const right = result.filter(({ verdict }) => verdict === 'right').length;
-				console.log(`${i + 1}/${SAMPLES.length} ${sample.id}: ${right}/${result.length}`);
-				break;
+				return await read(sample);
 			} catch {
-				// The client has already logged the status. Without any answer so far, the key is the likely reason.
-				if (attempt === TRIES && !scores.length) {
-					throw new Error('No answer from Gemini. Check the key and the status in the log above.');
-				}
-				if (attempt === TRIES) {
-					failed.push(sample);
-					break;
-				}
-				console.log(`${sample.id}: no answer, next try in ${RETRY_MS / 1000} s`);
-				await wait(RETRY_MS);
+				// The client has already logged the reason.
+				if (attempt < TRIES) await wait(PAUSE_MS * 2 ** (attempt - 1));
 			}
 		}
-		await wait(PAUSE_MS);
+		return null;
+	};
+
+	let failedInRow = 0;
+	for (const [i, sample] of SAMPLES.entries()) {
+		const name = `${i + 1}/${SAMPLES.length} ${sample.id}`;
+		if (answers[sample.id]) {
+			console.log(`${name}: already read`);
+			continue;
+		}
+		const startedAt = Date.now();
+		const answer = await readPatiently(sample);
+		if (!answer) {
+			console.log(`${name}: no answer`);
+			if (++failedInRow === GIVE_UP_AFTER) break;
+			continue;
+		}
+		failedInRow = 0;
+		answers[sample.id] = answer;
+		await writeFile(SAVED, JSON.stringify({ setup, answers } satisfies Saved));
+		const result = score(sample, answer);
+		const right = result.filter(({ verdict }) => verdict === 'right').length;
+		console.log(`${name}: ${right}/${result.length} (${Math.round((Date.now() - startedAt) / 1000)} s)`);
+		await wait(Math.max(0, PAUSE_MS - (Date.now() - startedAt)));
 	}
 
+	const missing = SAMPLES.filter(({ id }) => !answers[id]);
+	if (missing.length === SAMPLES.length) {
+		throw new Error('No answer from Gemini. 400 or 401 above: check the key. 429 or 503: try again later.');
+	}
+	const scores = SAMPLES.flatMap((sample) => (answers[sample.id] ? score(sample, answers[sample.id]) : []));
 	const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-	const text = report(scores, failed, { model: gemini.model, date });
-	await writeFile(new URL('./RESULT.md', import.meta.url), text);
+	const text = report(scores, missing, { model: gemini.model, thinking: THINKING_LEVEL, date });
+	await writeFile(RESULT, text);
 	console.log(`\n${text}\nSaved: server/test/ai-accuracy/RESULT.md`);
-	expect(scores.length).toBeGreaterThan(0);
+	if (missing.length) {
+		console.log(`${missing.length} documents are missing. Run the same command again: it asks only for these.`);
+	} else {
+		// The next run measures again from the start.
+		await rm(SAVED, { force: true });
+	}
 });

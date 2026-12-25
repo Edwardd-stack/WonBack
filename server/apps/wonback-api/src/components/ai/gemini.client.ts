@@ -6,6 +6,8 @@ import { Message } from '../../libs/enums/common.enum.js';
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const API_REVISION = '2026-05-20';
 const DEFAULT_MODEL = 'gemini-helium';
+/** Copying values and translating need no long reasoning. The default, `high`, often takes more than a minute. */
+export const THINKING_LEVEL = 'minimal';
 
 export type AiInput =
 	{ type: 'text'; text: string } | { type: 'image' | 'document'; mime_type: string; /** base64 */ data: string };
@@ -49,6 +51,7 @@ export class GeminiClient {
 					system_instruction: instruction,
 					input,
 					response_format: { type: 'text', mime_type: 'application/json', schema },
+					generation_config: { thinking_level: THINKING_LEVEL },
 					// Gemini keeps every request for weeks by default.
 					store: false,
 				}),
