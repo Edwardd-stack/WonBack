@@ -26,7 +26,7 @@ interface InteractionAnswer {
 export class GeminiClient {
 	private readonly logger = new Logger(GeminiClient.name);
 	private readonly key: string | undefined;
-	private readonly model: string;
+	public readonly model: string;
 
 	constructor(config: ConfigService) {
 		this.key = config.get<string>('GEMINI_API_KEY') || undefined;
