@@ -1,11 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { choose, firstMonday, join, lastMonth } from './worker';
-
-const enterAs = async (page: Page, name: string) => {
-	await page.goto('/account/join');
-	await page.getByRole('button', { name }).click();
-	await expect(page).not.toHaveURL(/join/);
-};
+import { choose, enterAs, firstMonday, join, lastMonth } from './worker';
 
 /** Sends data through the same address as the pages do. The forms are tested in pay-check.spec.ts. */
 const api = async (page: Page, query: string, variables: object) => {

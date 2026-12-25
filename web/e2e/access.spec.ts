@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { join } from './worker';
+import { enterAs, join } from './worker';
 
 test('a guest is asked to log in and comes back', async ({ page }) => {
 	await page.goto('/my/cases');
@@ -31,9 +31,8 @@ test('the language and the theme stay after a reload', async ({ page }) => {
 });
 
 test('sample data is marked, and an administrator sees cases without names', async ({ page }) => {
-	await page.goto('/account/join');
+	await enterAs(page, '관리자로 보기');
 	await expect(page.getByText('샘플 데이터예요', { exact: false })).toBeVisible();
-	await page.getByRole('button', { name: '관리자로 보기' }).click();
 	await page.goto('/admin/cases');
 	await expect(page.getByRole('article').filter({ hasText: '경기 · 제조업' }).first()).toBeVisible();
 	await expect(page.getByText('샘플 제조업체')).toHaveCount(0);

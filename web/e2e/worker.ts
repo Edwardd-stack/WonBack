@@ -17,6 +17,13 @@ export const join = async (page: Page) => {
 	await expect(page).toHaveURL('/my');
 };
 
+/** Opens a sample account. Waits for the login: leaving the page earlier would cancel it. */
+export const enterAs = async (page: Page, name: string) => {
+	await page.goto('/account/join');
+	await page.getByRole('button', { name }).click();
+	await expect(page).not.toHaveURL(/join/);
+};
+
 export const choose = async (page: Page, label: string, option: string) => {
 	await page.getByRole('combobox', { name: label }).click();
 	await page.getByRole('option', { name: option, exact: true }).click();
