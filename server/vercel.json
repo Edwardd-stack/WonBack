@@ -1,0 +1,9 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"framework": null,
+	"buildCommand": "nest build wonback-api-serverless",
+	"outputDirectory": "public",
+	"regions": ["icn1"],
+	"functions": { "api/index.js": { "includeFiles": "assets/fonts/*.ttf" } },
+	"rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

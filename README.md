@@ -10,7 +10,7 @@ Clear work-hour records and transparent pay calculation for foreign workers in K
 
 ## 빠른 체험
 
-데이터베이스나 환경 변수 없이 샘플 데이터로 바로 실행할 수 있습니다. (Node.js 22 이상)
+데이터베이스나 환경 변수 없이 샘플 데이터로 바로 실행할 수 있습니다. (Node.js 22)
 
 ```bash
 npm --prefix server install && npm --prefix server run demo   # 임시 DB + API (3003)
@@ -106,7 +106,7 @@ API가 늘면서 Guard를 빠뜨려도 알아채기 어려웠습니다. 테스�
 
 ## 직접 실행
 
-Node.js 22 이상과 MongoDB 연결 주소가 필요합니다.
+Node.js 22와 MongoDB 연결 주소가 필요합니다.
 
 ```bash
 cd server

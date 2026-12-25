@@ -18,6 +18,9 @@
 		"codegen": "graphql-codegen",
 		"test:e2e": "playwright test"
 	},
+	"engines": {
+		"node": "22.x"
+	},
 	"dependencies": {
 		"@apollo/client": "^4.3.12",
 		"@emotion/cache": "^11.14.0",

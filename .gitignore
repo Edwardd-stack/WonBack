@@ -8,6 +8,7 @@ coverage/
 uploads/
 private/
 .next/
+.vercel/
 .DS_Store
 *.log
 .idea/

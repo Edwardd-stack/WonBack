@@ -8,19 +8,19 @@
 	"type": "module",
 	"scripts": {
 		"build": "nest build wonback-api && nest build wonback-batch",
-		"format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\" \"test/**/*.mjs\"",
+		"format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"api/*.js\"",
 		"start": "nest start wonback-api",
 		"start:dev": "nest start wonback-api --watch",
 		"start:debug": "nest start --debug --watch",
 		"start:prod": "node dist/apps/wonback-api/main",
-		"lint": "oxlint --type-aware apps/ libs/ test/ scripts/",
+		"lint": "oxlint --type-aware apps/ libs/ test/ scripts/ api/",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:cov": "vitest run --coverage",
 		"test:debug": "vitest --inspect-brk --no-file-parallelism",
 		"test:e2e": "vitest run --config ./vitest.config.e2e.ts",
 		"schema": "vitest run --config ./vitest.config.e2e.ts apps/wonback-api/test/app.e2e-spec.ts --update",
-		"format:check": "prettier --check \"apps/**/*.ts\" \"libs/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\" \"test/**/*.mjs\"",
+		"format:check": "prettier --check \"apps/**/*.ts\" \"libs/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"api/*.js\"",
 		"typecheck": "tsc -p tsconfig.spec.json",
 		"start:dev:batch": "nest start wonback-batch --watch",
 		"start:prod:batch": "node dist/apps/wonback-batch/main",
@@ -76,7 +76,7 @@
 		"webpack-node-externals": "^3.0.0"
 	},
 	"engines": {
-		"node": ">=22"
+		"node": "22.x"
 	},
 	"overrides": {
 		"@graphql-tools/utils": "^12.1.0"

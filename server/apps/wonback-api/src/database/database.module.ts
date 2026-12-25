@@ -11,6 +11,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 				serverSelectionTimeoutMS: 5000,
 				// The server accepts requests only after the unique indexes exist.
 				waitForModelInit: true,
+				// Every running copy of the function on Vercel has its own pool. A free Atlas cluster allows 500 connections.
+				...(process.env.VERCEL && { maxPoolSize: 5 }),
 			}),
 		}),
 	],

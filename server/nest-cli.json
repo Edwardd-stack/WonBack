@@ -36,6 +36,15 @@
       "compilerOptions": {
         "tsConfigPath": "apps/wonback-batch/tsconfig.app.json"
       }
+    },
+    "wonback-api-serverless": {
+      "type": "application",
+      "root": "apps/wonback-api",
+      "entryFile": "serverless",
+      "sourceRoot": "apps/wonback-api/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/wonback-api/tsconfig.app.json"
+      }
     }
   }
 }
