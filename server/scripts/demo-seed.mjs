@@ -4,7 +4,8 @@
  *   npm run demo:seed               a new database
  *   npm run demo:seed -- --reset    deletes everything in it first, also what visitors have written
  *
- * Needs DEMO_MONGO_URI in `.env`. Its database must be called `wonback-demo`, so that no other one is ever touched.
+ * Needs DEMO_MONGO_URI in `.env`. Its database must be called `wonback-demo` (in capital or small
+ * letters), so that no other one is ever touched.
  * The dates count back from today: run it again with --reset when they look old.
  */
 import { randomBytes } from 'node:crypto';
@@ -28,18 +29,19 @@ const db = await mongoose
 	.createConnection(uri, { serverSelectionTimeoutMS: 15_000 })
 	.asPromise()
 	.catch((err) => fail(`Cannot connect to the database: ${err.message}`));
-if (db.name !== DATABASE) fail(`DEMO_MONGO_URI must end in /${DATABASE}, but it names the database "${db.name}"`);
+if (db.name.toLowerCase() !== DATABASE)
+	fail(`DEMO_MONGO_URI must end in /${DATABASE}, but it names the database "${db.name}"`);
 
 const members = await db.collection('members').countDocuments();
 if (members && !process.argv.includes('--reset')) {
 	fail(
-		`"${DATABASE}" already has ${members} members. To delete everything and start again: npm run demo:seed -- --reset`,
+		`"${db.name}" already has ${members} members. To delete everything and start again: npm run demo:seed -- --reset`,
 	);
 }
 if (members) {
 	const collections = await db.listCollections();
 	await Promise.all(collections.map(({ name }) => db.collection(name).deleteMany({})));
-	console.log(`Deleted the old data of "${DATABASE}"`);
+	console.log(`Deleted the old data of "${db.name}"`);
 }
 await db.close();
 
